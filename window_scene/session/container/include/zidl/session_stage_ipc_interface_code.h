@@ -119,6 +119,7 @@ enum class SessionStageInterfaceCode {
     // Float view
     TRANS_ID_SEND_FW_ACTION_EVENT,
     TRANS_ID_SYNC_FW_WINDOW_INFO,
+    TRANS_ID_SYNC_FW_LIMITS,
 };
 }   // namespace Rosen
 }   // namespace OHOS

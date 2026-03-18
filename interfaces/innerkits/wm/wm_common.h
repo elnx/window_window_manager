@@ -1925,7 +1925,6 @@ struct FloatViewWindowInfo : public Parcelable {
     Rect windowRect_ {};
     Rect titlebarRect_ {};
     float scale_ {1.0f};
-    bool inSidebar_ {false};
 
     FloatViewWindowInfo() {}
 
@@ -1946,7 +1945,7 @@ struct FloatViewWindowInfo : public Parcelable {
         if (!WriteRectParcel(parcel, windowRect_) || !WriteRectParcel(parcel, titlebarRect_)) {
             return false;
         }
-        if (!parcel.WriteFloat(scale_) || !parcel.WriteBool(inSidebar_)) {
+        if (!parcel.WriteFloat(scale_)) {
             return false;
         }
         return true;
@@ -1960,7 +1959,7 @@ struct FloatViewWindowInfo : public Parcelable {
             delete floatViewWindowInfo;
             return nullptr;
         }
-        if (!parcel.ReadFloat(floatViewWindowInfo->scale_) || !parcel.ReadBool(floatViewWindowInfo->inSidebar_)) {
+        if (!parcel.ReadFloat(floatViewWindowInfo->scale_)) {
             delete floatViewWindowInfo;
             return nullptr;
         }
@@ -1975,12 +1974,69 @@ struct FloatViewWindowInfo : public Parcelable {
             << windowRect_.width_ << " " << windowRect_.height_ << "]"
             << " titlebar rect [" << titlebarRect_.posX_ << " " << titlebarRect_.posY_ << " "
             << titlebarRect_.width_ << " " << titlebarRect_.height_ << "]"
-            << " scale [" << std::fixed << std::setprecision(precision) << scale_ << "]"
-            << " in sidebar [" << std::boolalpha << inSidebar_ << "]";
+            << " scale [" << std::fixed << std::setprecision(precision) << scale_ << "]";
         return oss.str();
     }
 };
 
+struct FloatViewLimits : public Parcelable {
+    uint32_t maxWidth_ {0};
+    uint32_t maxHeight_ {0};
+    uint32_t minWidth_ {0};
+    uint32_t minHeight_ {0};
+    std::vector<std::pair<float, float>> ratioLimits_ {};
+    uint32_t ratioLimitsCount_ {0};
+    FloatViewLimits() {}
+
+    bool Marshalling(Parcel& parcel) const override
+    {
+        if (!parcel.WriteUint32(maxWidth_) || !parcel.WriteUint32(maxHeight_) ||
+            !parcel.WriteUint32(minWidth_) || !parcel.WriteUint32(minHeight_)) {
+            return false;
+        }
+        if (!parcel.WriteUint32(ratioLimits_.size())) {
+            return false;
+        }
+        for (const auto& ratioLimit : ratioLimits_) {
+            if (!parcel.WriteFloat(ratioLimit.first) || !parcel.WriteFloat(ratioLimit.second)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    static FloatViewLimits* Unmarshalling(Parcel& parcel)
+    {
+        auto* floatViewLimits = new FloatViewLimits();
+        if (!parcel.ReadUint32(floatViewLimits->maxWidth_) ||
+            !parcel.ReadUint32(floatViewLimits->maxHeight_) ||
+            !parcel.ReadUint32(floatViewLimits->minWidth_) ||
+            !parcel.ReadUint32(floatViewLimits->minHeight_)) {
+            delete floatViewLimits;
+            return nullptr;
+        }
+        if (!parcel.ReadUint32(floatViewLimits->ratioLimitsCount_)) {
+            delete floatViewLimits;
+            return nullptr;
+        }
+        floatViewLimits->ratioLimits_.resize(floatViewLimits->ratioLimitsCount_);
+        for (auto& ratioLimit : floatViewLimits->ratioLimits_) {
+            if (!parcel.ReadFloat(ratioLimit.first) || !parcel.ReadFloat(ratioLimit.second)) {
+                delete floatViewLimits;
+                return nullptr;
+            }
+        }
+        return floatViewLimits;
+    }
+
+    std::string ToString() const
+    {
+        std::ostringstream oss;
+        oss << "width limit [" << minWidth_ << " " << maxWidth_ << "]"
+            << " height limit [" << minHeight_ << " " << maxHeight_ << "]";
+        return oss.str();
+    }
+};
 
 /**
  * @brief Enumerates floating ball state.

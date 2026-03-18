@@ -370,6 +370,12 @@ public:
     WSError SendAxisEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
 
     /*
+     * Float view
+     */
+    WSError SyncFloatViewLimits(const FloatViewLimits &limits);
+    WMError GetFloatViewLimits(FloatViewLimits& limits) override;
+
+    /*
      * Multi User
      */
     WSError InitUserInfo(int32_t userId, std::string& fileDir);
@@ -2006,6 +2012,12 @@ private:
     PageEnableFunc pageEnableFunc_;
     WSError NotifyPageEnableFunc(const std::string& bundleName, int32_t windowId,
         const std::string& action, const std::string& message);
+    
+    /*
+     * Float view
+     */
+    std::mutex floatViewLimitsMutex_;
+    FloatViewLimits floatViewLimits_ {};
 };
 } // namespace OHOS::Rosen
 

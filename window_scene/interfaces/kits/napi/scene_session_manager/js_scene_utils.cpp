@@ -3152,4 +3152,78 @@ bool convertAnimConfigFromJs(napi_env env, napi_value jsObject, SceneAnimationCo
     }
     return true;
 }
+
+bool ConvertFloatViewLimitsFromJs(napi_env env, napi_value jsLimits, FloatViewLimits& limits)
+{
+    napi_value jsMinWidth = nullptr;
+    napi_get_named_property(env, jsLimits, "minWidth", &jsMinWidth);
+    napi_value jsMinHeight = nullptr;
+    napi_get_named_property(env, jsLimits, "minHeight", &jsMinHeight);
+    napi_value jsMaxWidth = nullptr;
+    napi_get_named_property(env, jsLimits, "maxWidth", &jsMaxWidth);
+    napi_value jsMaxHeight = nullptr;
+    napi_get_named_property(env, jsLimits, "maxHeight", &jsMaxHeight);
+    double minWidth = 0.0;
+    double minHeight = 0.0;
+    double maxWidth = 0.0;
+    double maxHeight = 0.0;
+    if (jsMinWidth == nullptr || !ConvertFromJsValue(env, jsMinWidth, minWidth)) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to convert parameter to minWidth");
+        return false;
+    }
+    limits.minWidth_ = static_cast<float>(minWidth);
+    if (jsMinHeight == nullptr || !ConvertFromJsValue(env, jsMinHeight, minHeight)) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to convert parameter to minHeight");
+        return false;
+    }
+    limits.minHeight_ = static_cast<float>(minHeight);
+    if (jsMaxWidth == nullptr || !ConvertFromJsValue(env, jsMaxWidth, maxWidth)) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to convert parameter to maxWidth");
+        return false;
+    }
+    limits.maxWidth_ = static_cast<float>(maxWidth);
+    if (jsMaxHeight == nullptr || !ConvertFromJsValue(env, jsMaxHeight, maxHeight)) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to convert parameter to maxHeight");
+        return false;
+    }
+    limits.maxHeight_ = static_cast<float>(maxHeight);
+    return ConvertRatioLimitsFromJs(env, jsLimits, limits);
+}
+
+bool ConvertRatioLimitsFromJs(napi_env env, napi_value jsLimits, FloatViewLimits& limits)
+{
+    napi_value jsRatio = nullptr;
+    napi_get_named_property(env, jsLimits, "ratioLimits", &jsRatio);
+    bool isArray = false;
+    if (napi_is_array(env, jsRatio, &isArray) != napi_ok || !isArray) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Params ratio is not array");
+        return false;
+    }
+    uint32_t arrayLen = 0;
+    napi_get_array_length(env, jsRatio, &arrayLen);
+    if (arrayLen == 0) {
+        return true;
+    }
+    for (uint32_t i = 0; i < arrayLen; ++i) {
+        napi_value element = nullptr;
+        double paramValue = 0.0;
+        if (napi_get_element(env, jsRatio, i, &element) != napi_ok) {
+            return false;
+        }
+        napi_value jsMinRatio = nullptr;
+        napi_get_named_property(env, element, "minRatio", &jsMinRatio);
+        napi_value jsMaxRatio = nullptr;
+        napi_get_named_property(env, element, "maxRatio", &jsMaxRatio);
+        double minRatio = 0.0;
+        double maxRatio = 0.0;
+        if (jsMinRatio == nullptr || !ConvertFromJsValue(env, jsMinRatio, minRatio)) {
+            return false;
+        }
+        if (jsMaxRatio == nullptr || !ConvertFromJsValue(env, jsMaxRatio, maxRatio)) {
+            return false;
+        }
+        limits.ratioLimits_.emplace_back(std::make_pair(static_cast<float>(minRatio), static_cast<float>(maxRatio)));
+    }
+    return true;
+}
 } // namespace OHOS::Rosen

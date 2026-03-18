@@ -915,4 +915,13 @@ void SystemSession::SetFloatViewUpdateCallback(NotifyUpdateFloatViewFunc&& func)
         }
     }, __func__);
 }
+
+WSError SystemSession::SyncFloatViewLimits(const FloatViewLimits& limits)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "SyncFloatViewLimits");
+    if (!sessionStage_) {
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    return sessionStage_->SyncFwLimits(limits);
+}
 } // namespace OHOS::Rosen

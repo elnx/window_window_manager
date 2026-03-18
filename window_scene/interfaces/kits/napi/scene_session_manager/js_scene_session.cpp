@@ -6624,12 +6624,6 @@ napi_value JsSceneSession::OnSyncFwWindowInfo(napi_env env, napi_callback_info i
         ConvertFromJsValue(env, jsScale, scale);
         windowInfo.scale_ = static_cast<float>(scale);
     }
-    napi_has_named_property(env, jsWindowInfo, "inSidebar", &hasProperty);
-    if (hasProperty) {
-        napi_value jsInSidebar = nullptr;
-        napi_get_named_property(env, jsWindowInfo, "inSidebar", &jsInSidebar);
-        ConvertFromJsValue(env, jsInSidebar, windowInfo.inSidebar_);
-    }
 
     auto session = weakSession_.promote();
     if (session == nullptr) {
