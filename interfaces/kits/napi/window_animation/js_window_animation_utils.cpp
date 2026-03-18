@@ -19,6 +19,15 @@
 #include <ipc_skeleton.h>
 #include <tokenid_kit.h>
 #include "window_manager_hilog.h"
+
+#define RETURN_IF_NULL(param, ...)                                             \
+    do {                                                                       \
+        if (!param) {                                                          \
+            TLOGE(WmsLogTag::DEFAULT, "[ANI] The %{public}s is null", #param); \
+            return __VA_ARGS__;                                                \
+        }                                                                      \
+    } while (0)
+
 namespace {
     #define NAPI_CALL_NO_THROW(theCall, retVal)      \
     do {                                         \
@@ -26,6 +35,67 @@ namespace {
             return retVal;                       \
         }                                        \
     } while (0)
+
+/**
+ * @brief Parse an optional property from a NAPI object.
+ *
+ * This function retrieves a named property from the given NAPI object.
+ * If the property does not exist or an error occurs, nullptr is returned.
+ *
+ * @param env        N-API environment.
+ * @param napiObject Source NAPI object.
+ * @param propName   Property name.
+ * @return napi_value NAPI value to the property, or nullptr if not present/undefined/error.
+ */
+napi_value ParseOptionalProp(napi_env env, napi_value napiObject, const char* propName)
+{
+    RETURN_IF_NULL(env, nullptr);
+    RETURN_IF_NULL(napiObject, nullptr);
+    RETURN_IF_NULL(propName, nullptr);
+
+    napi_value napiVal = nullptr;
+    napi_status ret = napi_get_named_property(env, napiObject, propName, &napiVal);
+    if (ret != napi_ok) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Failed to get property %{public}s. ret: %{public}d", propName, ret);
+        return nullptr;
+    }
+    RETURN_IF_NULL(napiVal, nullptr);
+
+    napi_valuetype type = napi_undefined;
+    if (napi_typeof(env, napiVal, &type) != napi_ok) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Failed to check undefined for %{public}s. ret: %{public}d", propName, ret);
+        return nullptr;
+    }
+    if (type == napi_undefined) {
+        TLOGD(WmsLogTag::DEFAULT, "[ANI] %{public}s is undefined.", propName);
+        return nullptr;
+    }
+    return napiVal;
+}
+
+/**
+ * @brief Parse an optional boolean property from a NAPI object.
+ *
+ * If the property is not present or not a boolean, std::nullopt is returned.
+ *
+ * @param env N-API environment.
+ * @param napiObject NAPI object.
+ * @param propName Property name.
+ * @return std::optional<bool> Parsed boolean value, or std::nullopt if not available.
+ */
+std::optional<bool> ParseOptionalBoolProp(napi_env env, napi_value napiObject, const char* propName)
+{
+    napi_value napiVal = ParseOptionalProp(env, napiObject, propName);
+    RETURN_IF_NULL(napiVal, std::nullopt);
+
+    bool result = false;
+    napi_status ret = napi_get_value_bool(env, napiVal, &result);
+    if (ret != napi_ok) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Failed to convert %{public}s to boolean. ret: %{public}d", propName, ret);
+        return std::nullopt;
+    }
+    return result;
+}
 
 template <typename T>
 napi_value CreateJsNumber(napi_env env, T value)
@@ -344,6 +414,10 @@ bool ConvertWindowCreateParamsFromJsValue(napi_env env, napi_value jsObject,
     } else {
         windowCreateParams.needAnimation = nullptr;
     }
+    windowCreateParams.isWindowLimitsForcible =
+        ParseOptionalBoolProp(env, jsObject, "isWindowLimitsForcible").value_or(false);
+    TLOGD(WmsLogTag::WMS_LAYOUT,
+        "[NAPI] isWindowLimitsForcible: %{public}d", windowCreateParams.isWindowLimitsForcible);
     return true;
 }
 
