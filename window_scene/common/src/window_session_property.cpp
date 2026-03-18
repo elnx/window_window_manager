@@ -2849,14 +2849,14 @@ bool WindowSessionProperty::GetIsShowDecorInFreeMultiWindow() const
     return isShowDecorInFreeMultiWindow_;
 }
 
-void WindowSessionProperty::SetIsShowDecorInFreeMultiWindowByApi(bool isByApi)
+void WindowSessionProperty::SetIsNeedUpdateShowDecor(bool isNeed)
 {
- 	isShowDecorInFreeMultiWindowByApi_ = isByApi;
+ 	isNeedUpdateShowDecor_ = isNeed;
 }
  	 
-bool WindowSessionProperty::GetIsShowDecorInFreeMultiWindowByApi() const
+bool WindowSessionProperty::GetIsNeedUpdateShowDecor() const
 {
- 	return isShowDecorInFreeMultiWindowByApi_;
+ 	return isNeedUpdateShowDecor_;
 }
 
 void WindowSessionProperty::SetAspectRatio(float ratio)
