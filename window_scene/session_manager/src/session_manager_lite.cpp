@@ -487,7 +487,7 @@ WMError SessionManagerLite::InitSceneSessionManagerLiteProxy()
     return WMError::WM_OK;
 }
 
-void SessionManagerLite::RemoveSSMDeathRecipient()
+void SessionManager;Lite::RemoveSSMDeathRecipient()
 {
     sptr<IRemoteObject> remoteObject = nullptr;
     sptr<SSMDeathRecipientLite> deathRecipient = nullptr;
