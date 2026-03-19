@@ -1,3 +1,4 @@
+
 /*
  * Copyright (c) 2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -166,6 +167,18 @@ HWTEST_F(SceneSessionManagerLiteTest, GetDisplayIdByWindowId01, TestSize.Level1)
     std::unordered_map<uint64_t, DisplayId> windowDisplayIdMap;
     EXPECT_EQ(SceneSessionManagerLite::GetInstance().GetDisplayIdByWindowId(windowIds, windowDisplayIdMap),
         WMError::WM_OK);
+}
+
+/**
+ * @tc.name: GetWindowIdentityInfo01
+ * @tc.desc: test function : GetWindowIdentityInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteTest, GetWindowIdentityInfo01, TestSize.Level1)
+{
+    WindowIdentityInfo windowInfo;
+    EXPECT_EQ(SceneSessionManagerLite::GetInstance().GetWindowIdentityInfo(static_cast<int32_t>(INVALID_WINDOW_ID),
+        windowInfo), WMError::WM_ERROR_INVALID_PARAM);
 }
 
 /**

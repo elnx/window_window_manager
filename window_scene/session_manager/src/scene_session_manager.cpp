@@ -18506,6 +18506,45 @@ WMError SceneSessionManager::GetDisplayIdByWindowId(const std::vector<uint64_t>&
     return taskScheduler_->PostSyncTask(task, __func__);
 }
 
+WMError SceneSessionManager::GetWindowIdentityInfo(int32_t windowId, WindowIdentityInfo& windowInfo)
+{
+    if (!SessionPermission::IsSystemCalling()) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "permission denied!");
+        return WMError::WM_ERROR_INVALID_PERMISSION;
+    }
+    if (windowId == static_cast<int32_t>(INVALID_WINDOW_ID)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "windowId is invalid");
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+
+    auto task = [this, windowId, &windowInfo, where = __func__] {
+        std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
+        for (const auto& [_, sceneSession] : sceneSessionMap_) {
+            if (sceneSession == nullptr || sceneSession->GetWindowId() != windowId) {
+                continue;
+            }
+            windowInfo.windowId = sceneSession->GetWindowId();
+            windowInfo.windowName = sceneSession->GetWindowName();
+            DisplayId displayId = sceneSession->GetSessionProperty()->GetDisplayId();
+            if (PcFoldScreenManager::GetInstance().IsHalfFoldedOnMainDisplay(displayId)) {
+                displayId = sceneSession->GetClientDisplayId();
+            }
+            windowInfo.displayId = displayId;
+            auto display = DisplayManager::GetInstance().GetDisplayById(windowInfo.displayId);
+            if (display == nullptr) {
+                TLOGE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: display is null, displayId:%{public}" PRIu64,
+                    where, windowInfo.displayId);
+                return WMError::WM_ERROR_INVALID_WINDOW;
+            }
+            windowInfo.displayName = display->GetName();
+            return WMError::WM_OK;
+        }
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: window info is empty, windowId:%{public}d", where, windowId);
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    };
+    return taskScheduler_->PostSyncTask(task, __func__);
+}
+
 WSError SceneSessionManager::IsLastFrameLayoutFinished(bool& isLayoutFinished)
 {
     if (isRootSceneLastFrameLayoutFinishedFunc_ == nullptr) {

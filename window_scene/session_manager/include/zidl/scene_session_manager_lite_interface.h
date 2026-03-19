@@ -131,6 +131,7 @@ public:
         TRANS_ID_SET_SESSION_ICON_FOR_THIRD_PARTY,
         TRANS_ID_GET_MAIN_WINDOW_INFO_BY_TOKEN,
         TRANS_ID_NOTIFY_APP_USE_CONTROL_DISPLAY,
+        TRANS_ID_GET_WINDOW_IDENTITY_INFO,
     };
 
     /*
@@ -441,7 +442,8 @@ public:
      */
     virtual WSError SendPointerEventForHover(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
         { return WSError::WS_OK; }
-    
+    virtual WMError GetWindowIdentityInfo(int32_t windowId, WindowIdentityInfo& windowInfo)
+        { return WMError::WM_OK; }
     virtual WMError SetPipEnableByScreenId(int32_t screenId, bool enabled) { return WMError::WM_OK; }
     virtual WMError UnsetPipEnableByScreenId(int32_t screenId) { return WMError::WM_OK; }
     virtual WMError RegisterPipChgListenerByScreenId(int32_t screenId, const sptr<IPipChangeListener>& listener)

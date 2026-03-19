@@ -112,6 +112,7 @@ private:
     int HandleEnterKioskMode(MessageParcel& data, MessageParcel& reply);
     int HandleExitKioskMode(MessageParcel& data, MessageParcel& reply);
     int HandleSendPointerEventForHover(MessageParcel& data, MessageParcel& reply);
+    int HandleGetWindowIdentityInfo(MessageParcel& data, MessageParcel& reply);
     int HandleGetDisplayIdByWindowId(MessageParcel& data, MessageParcel& reply);
     int HandleSetPipEnableByScreenId(MessageParcel& data, MessageParcel& reply);
     int HandleUnsetPipEnableByScreenId(MessageParcel& data, MessageParcel& reply);

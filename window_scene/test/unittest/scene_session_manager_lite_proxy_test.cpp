@@ -1088,6 +1088,11 @@ HWTEST_F(sceneSessionManagerLiteProxyTest, UnsetPipEnableByScreenId_ReadIntFaile
     MockMessageParcel::SetReadInt32ErrorFlag(true);
     EXPECT_EQ(sceneSessionManagerLiteProxy_->UnsetPipEnableByScreenId(1), WMError::WM_ERROR_IPC_FAILED);
 }
+HWTEST_F(sceneSessionManagerLiteProxyTest, GetWindowIdentityInfo, TestSize.Level1)
+{
+    WindowIdentityInfo windowInfo;
+    EXPECT_EQ(sceneSessionManagerLiteProxy_->GetWindowIdentityInfo(1, windowInfo), WMError::WM_ERROR_IPC_FAILED);
+}
 }
 }
 }

@@ -12,7 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 #include "session_manager/include/scene_session_manager.h"
 #include "session_manager/include/scene_session_manager_lite.h"
 
@@ -486,6 +485,12 @@ WMError SceneSessionManagerLite::ExitKioskMode(const sptr<IRemoteObject>& token)
 WSError SceneSessionManagerLite::SendPointerEventForHover(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
     return SceneSessionManager::GetInstance().SendPointerEventForHover(pointerEvent);
+}
+
+WMError SceneSessionManagerLite::GetWindowIdentityInfo(int32_t windowId, WindowIdentityInfo& windowInfo)
+{
+    WLOGFD("in");
+    return SceneSessionManager::GetInstance().GetWindowIdentityInfo(windowId, windowInfo);
 }
 
 WMError SceneSessionManagerLite::GetDisplayIdByWindowId(const std::vector<uint64_t>& windowIds,
