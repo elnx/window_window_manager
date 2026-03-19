@@ -563,6 +563,7 @@ enum class WindowSizeChangeReason : uint32_t {
     SCENE_WITH_ANIMATION,
     LS_STATE_CHANGE,
     FULL_SCREEN_IN_FORCE_SPLIT,
+    HOOK_INFO_CHANGE,
     END,
 };
 
@@ -712,6 +713,12 @@ struct HookWindowInfo : public Parcelable {
             << "enableHookWindow: " << enableHookWindow
             << ", widthHookRatio: " << std::fixed << std::setprecision(precision) << widthHookRatio;
         return oss.str();
+    }
+
+    bool IsEquals(const HookWindowInfo& hookWindowInfo) const
+    {
+        return enableHookWindow == hookWindowInfo.enableHookWindow &&
+            MathHelper::NearEqual(widthHookRatio, hookWindowInfo.widthHookRatio);
     }
 
 private:
