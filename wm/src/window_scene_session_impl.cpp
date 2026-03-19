@@ -1466,7 +1466,9 @@ void WindowSceneSessionImpl::GetConfigurationFromAbilityInfo()
     }
     auto abilityInfo = abilityContext->GetAbilityInfo();
     if (abilityInfo != nullptr) {
-        // TODO: 这里的 windowLimits 是从服务端读取的？也就是 startAbility 传入的吗？
+        // NOTE: The windowSizeLimits are retrieved from the window server.
+        // One of their sources is the configuration passed when launching
+        // the application via the startAbility API.
         WindowSizeLimits windowSizeLimits = property_->GetWindowSizeLimits();
         GetWindowSizeLimits(abilityInfo, windowSizeLimits);
         property_->SetConfigWindowLimitsVP({
@@ -1476,6 +1478,7 @@ void WindowSceneSessionImpl::GetConfigurationFromAbilityInfo()
             1.0f, PixelUnit::VP
         });
         UpdateWindowSizeLimits();
+        // Sync the updated WindowLimits to the window server.
         UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS);
         // get support modes configuration
         uint32_t windowModeSupportType = GetSupportedWindowModesConfiguration(abilityInfo);
@@ -1566,6 +1569,7 @@ void WindowSceneSessionImpl::SetMinimumDimensions(WindowLimits& systemLimits, Wi
                                        windowSystemConfig_.miniWidthOfDialogWindow_,
                                        windowSystemConfig_.miniHeightOfDialogWindow_);
     } else if (WindowHelper::IsSystemWindow(windowType)) {
+        // TODO: 这里为什么允许系统最小值为 0 呢？
         systemLimits.minWidth_ = 0;
         systemLimits.minHeight_ = 0;
         systemLimitsVP.minWidth_ = 0;
@@ -1623,6 +1627,7 @@ void WindowSceneSessionImpl::CalculateNewLimitsByLimits(WindowLimits& newLimits,
     // systemLimits: physical pixels, systemLimitsVP: virtual pixels
     const auto& [systemLimits, systemLimitsVP] = GetSystemSizeLimits(displayWidth, displayHeight, virtualPixelRatio);
 
+    // TODO
     customizedLimits = userLimitsSet_ ? property_->GetUserWindowLimits() : property_->GetConfigWindowLimitsVP();
 
     newLimits = systemLimits;
