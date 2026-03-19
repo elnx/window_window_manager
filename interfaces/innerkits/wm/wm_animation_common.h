@@ -245,7 +245,7 @@ struct StartAnimationSystemOptions : public Parcelable {
 struct WindowCreateParams : public Parcelable {
     std::shared_ptr<StartAnimationOptions> animationParams = nullptr;
     std::shared_ptr<StartAnimationSystemOptions> animationSystemParams = nullptr;
-    std::shared_ptr<bool> needAnimation = nullptr; // 这里空指针等同于 true
+    std::shared_ptr<bool> needAnimation = nullptr;
     bool isWindowLimitsForcible = false;
 
     // LCOV_EXCL_START
@@ -280,7 +280,6 @@ struct WindowCreateParams : public Parcelable {
             std::shared_ptr<StartAnimationOptions>(parcel.ReadParcelable<StartAnimationOptions>());
         windowCreateParams->animationSystemParams =
             std::shared_ptr<StartAnimationSystemOptions>(parcel.ReadParcelable<StartAnimationSystemOptions>());
-        // TODO: 这里的 flag 应该被优化，且不应该直接 delete windowCreateParams
         bool hasNeedAnimation = false;
         if (!parcel.ReadBool(hasNeedAnimation)) {
             return nullptr;
