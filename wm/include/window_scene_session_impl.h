@@ -388,6 +388,21 @@ protected:
     WMError NotifyWindowSessionProperty();
     WMError NotifyWindowNeedAvoid(bool status = false);
     WMError SetLayoutFullScreenByApiVersion(bool status) override;
+
+    /**
+     * 窗口尺寸限制存在多个来源，按优先级从高到低依次为：
+     * 1. 通过 `setWindowLimits` 接口设置的窗口尺寸限制
+     * 2. 通过 `startAbility` 拉起窗口时，在 `StartOptions` 中指定的窗口尺寸限制
+     * 3. 在 `module.json5` 配置文件的 `abilities` 标签中配置的窗口尺寸限制
+     * 4. 系统限制（产品配置或默认值）
+     *
+     * 约束规则：
+     * 1. 默认规则：所有开发者设置的窗口尺寸限制（1～3），最终都会被约束在系统限制（4）的范围内，超出部分将使用系统限制值。
+     * 2. 例外规则：
+     *  - startAbility 强制设置：当通过 `startAbility` 拉起窗口，且 `startOptions.windowCreateParams.isWindowLimitsForcible = true` 时，所有开发者设置的限制（1～3）将不再受系统限制（4）约束。
+     *  - setWindowLimits 有限强制设置：当通过 `setWindowLimits` 设置，窗口尺寸限制的单位为 **px** 且参数 `isForcible` 为 true 时，最小尺寸可突破系统限制，取系统限制值和 **40vp** 中的较小值；其余情况仍受系统限制约束。
+     *
+     */
     void UpdateWindowSizeLimits();
     // First windowLimits uses px(physical pixels), second uses vp(virtual pixels)
     std::pair<WindowLimits, WindowLimits> GetSystemSizeLimits(uint32_t displayWidth,
