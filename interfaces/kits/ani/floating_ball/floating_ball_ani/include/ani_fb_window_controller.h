@@ -73,6 +73,7 @@ private:
     static inline std::unordered_map<FbListenerType, std::unordered_map<ani_ref, sptr<AniFbWindowListener>>>
         typeCallbackListenerMap_;
     static inline std::mutex mtxListener_;
+    static inline std::sharedMtxListener_;
 
     bool CheckParams(ani_env* env, const FbOption& option);
     void OnstartFloatingBallAni(ani_env *env, ani_object paramsInterface);
