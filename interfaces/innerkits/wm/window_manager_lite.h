@@ -531,7 +531,7 @@ private:
     void UpdateCameraWindowStatus(uint32_t accessTokenId, bool isShowing) const;
     void UpdatePiPWindowStateChanged(const std::string& bundleName, bool isForeground) const;
     void OnRemoteDied();
-    void OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected) const;
+    void OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected, int32_t pid) const;
     WMError NotifyWindowStyleChange(WindowStyleType type);
     void NotifyAccessibilityWindowInfo(const std::vector<sptr<AccessibilityWindowInfo>>& infos,
         WindowUpdateType type) const;
