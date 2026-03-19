@@ -26,6 +26,7 @@
 #include "rs_adapter.h"
 #include "sensor_agent.h"
 #include "sensor_agent_type.h"
+#include "bundle_info_helper.h"
 
 #ifdef POWER_MANAGER_ENABLE
 #include <power_mgr_client.h>
@@ -90,10 +91,11 @@ void FoldScreenBasePolicy::LockDisplayStatus(bool locked)
 
 FoldStatus FoldScreenBasePolicy::GetFoldStatus()
 {
-    if (!GetPhysicalFoldLockFlag()) {
-        return lastFoldStatus_;
+    FoldStatus status = GetPhysicalFoldLockFlag() ? GetForceFoldStatus() : lastFoldStatus_
+    if (IsHoverBlockApp() && status == FoldStatus::HALF_FOLD) {
+        status = FoldStatus::EXPAND;
     }
-    return GetForceFoldStatus();
+    return status;
 }
 
 void FoldScreenBasePolicy::SetFoldStatus(FoldStatus foldStatus)
@@ -907,5 +909,45 @@ FoldDisplayMode FoldScreenBasePolicy::GetCurrentDisplayMode() const
 {
     std::lock_guard<std::recursive_mutex> lock_mode(displayModeMutex_);
     return currentDisplayMode_;
+}
+
+void FoldScreenBasePolicy::SetHoverBlockList(const std::vector<std::string>& hoverBlockList)
+{
+    std::lock_guard<std::mutex> lock(hoverBlockListMutex_);
+    TLOGI(WmsLogTag::DMS, "hoverBlockList acquired, list size before: %{public}lu, list size after: %{public}lu",
+        hoverBlockList_.size(), hoverBlockList.size());
+    hoverBlockList_ = hoverBlockList;
+}
+
+bool FoldScreenBasePolicy::IsHoverBlockApp()
+{
+    {
+        std::lock_guard<std::mutex> lock(hoverBlockListMutex_);
+        if(hoverBlockList_.empty()) {
+            return false;
+        }
+    }
+    std::string bundleName = BundleInfoHelper::GetCurBundleName();
+    {
+        std::lock_guard<std::mutex> lock(hoverBlockListMutex_);
+        auto it = std::find(hoverBlockList_.begin(), hoverBlockList_.end(), bundleName);
+        return it != hoverBlockList_.end();
+    }
+}
+
+bool FoldScreenBasePolicy::IsHoverBlockPid(const int32_t agentPid)
+{
+    {
+        std::lock_guard<std::mutex> lock(hoverBlockListMutex_);
+        if(hoverBlockList_.empty()) {
+            return false;
+        }
+    }
+    std::string bundleName = BundleInfoHelper::GetBundleNameByPid(agentPid);
+    {
+        std::lock_guard<std::mutex> lock(hoverBlockListMutex_);
+        auto it = std::find(hoverBlockList_.begin(), hoverBlockList_.end(), bundleName);
+        return it != hoverBlockList_.end();
+    }
 }
 } // namespace OHOS::Rosen

@@ -271,6 +271,7 @@ public:
     void NotifySwitchUserAnimationFinish() override;
     DMError SyncScreenPropertyChangedToServer(ScreenId screenId, const ScreenProperty& screenProperty) override;
     DMError GetRoundedCorner(DisplayId displayId, int& radius) override;
+    void SetHoverBlockList(const std::vector<std::string>& hoverBlockList) override;
 
 private:
     static inline BrokerDelegator<ScreenSessionManagerProxy> delegator_;

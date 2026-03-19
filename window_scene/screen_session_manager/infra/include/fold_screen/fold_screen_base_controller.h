@@ -69,6 +69,9 @@ public:
     virtual nlohmann::ordered_json GetFoldCreaseRegionJson();
     virtual void NotifyRunSensorFoldStateManager();
     virtual float GetSpecialVirtualPixelRatio();
+    virtual void SetHoverBlockList(const std::vector<std::string>& hoverBlockList);
+    virtual bool IsHoverBlockApp();
+    virtual bool IsHoverBlockPid(const int32_t agentPid);
 private:
     std::vector<FoldCreaseRegionItem> foldCreaseRegionItems_;
 };

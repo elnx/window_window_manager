@@ -1583,4 +1583,13 @@ bool ScreenSessionManagerClient::GetSupportsFocus(DisplayId displayId)
     TLOGD(WmsLogTag::DMS, "displayId:%{public}" PRIu64", supportsFocus:%{public}d", displayId, supportsFocus);
     return supportsFocus;
 }
+
+void ScreenSessionManagerClient::SetHoverBlockList(const std::vector<std::string>& hoverBlockList)
+{
+    if (!screenSessionManager_) {
+        TLOGE(WmsLogTag::DMS, "screenSessionManager_ is null");
+        return;
+    }
+    return screenSessionManager_->SetHoverBlockList(hoverBlockList);
+}
 } // namespace OHOS::Rosen

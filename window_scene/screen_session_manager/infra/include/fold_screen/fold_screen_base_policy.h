@@ -118,6 +118,9 @@ public:
     bool IsFoldStatusSupported(const std::unordered_set<FoldStatus>& supportedFoldStatus,
         FoldStatus targetFoldStatus) const;
     virtual float GetSpecialVirtualPixelRatio();
+    void SetHoverBlockList(const std::vector<std::string>& hoverBlockList);
+    bool IsHoverBlockApp();
+    bool IsHoverBlockPid(const int32_t agentPid);
 
 protected:
     FoldScreenBasePolicy();
@@ -142,6 +145,7 @@ protected:
     ScreenProperty screenProperty_;
     mutable std::recursive_mutex displayModeMutex_;
     mutable std::mutex liveCreaseRegionMutex_;
+    mutable std::mutex hoverBlockListMutex_;
     FoldDisplayMode currentDisplayMode_ = FoldDisplayMode::UNKNOWN;
     FoldStatus currentFoldStatus_ = FoldStatus::UNKNOWN;
     FoldDisplayMode lastDisplayMode_ = FoldDisplayMode::UNKNOWN;
@@ -153,6 +157,7 @@ protected:
     std::atomic<bool> isClearingBootAnimation_ = false;
     bool isFirstFrameCommitReported_ = false;
     std::vector<uint32_t> screenParams_ = {};
+    std::vector<std::string> hoverBlockList_ = {};
 };
 } // namespace OHOS::Rosen
 #endif //OHOS_ROSEN_WINDOW_SCENE_FOLD_SCREEN_BASE_POLICY_H

@@ -151,6 +151,7 @@ public:
     std::shared_ptr<RSUIDirector> GetRSUIDirector(ScreenId screenId);
     std::shared_ptr<RSUIContext> GetRSUIContext(ScreenId screenId);
     bool GetSupportsFocus(DisplayId displayId);
+    void SetHoverBlockList(const std::vector<std::string>& hoverBlockList);
 
 protected:
     ScreenSessionManagerClient() = default;
