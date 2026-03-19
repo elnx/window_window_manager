@@ -2511,9 +2511,16 @@ void WindowSessionImpl::SetForceSplitConfig(const AppForceLandscapeConfig& confi
 void WindowSessionImpl::SetAppHookWindowInfo(const HookWindowInfo& hookWindowInfo)
 {
     std::unique_lock<std::shared_mutex> lock(hookWindowInfoMutex_);
+    if (hookWindowInfo_.IsEquals(hookWindowInfo)) {
+        TLOGI(WmsLogTag::WMS_LAYOUT, "Id:%{public}u, hookInfo not change", GetWindowId());
+        return;
+    }
     TLOGI(WmsLogTag::WMS_LAYOUT, "Id:%{public}u, preHookWindowInfo:[%{public}s], newHookWindowInfo:[%{public}s]",
         GetWindowId(), hookWindowInfo_.ToString().c_str(), hookWindowInfo.ToString().c_str());
     hookWindowInfo_ = hookWindowInfo;
+    const auto& windowRect = GetRect();
+    NotifySizeChange(windowRect, WindowSizeChangeReason::HOOK_INFO_CHANGE);
+    NotifyGlobalDisplayRectChange(windowRect, WindowSizeChangeReason::HOOK_INFO_CHANGE);
 }
 
 HookWindowInfo WindowSessionImpl::GetAppHookWindowInfo()
