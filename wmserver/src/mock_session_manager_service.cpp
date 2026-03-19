@@ -1440,7 +1440,6 @@ void MockSessionManagerService::ProcessPendingListeners(int32_t userId, DisplayI
             pid = iter->second;
         }
     }
-    smsListener->OnWMSConnectionChanged(userId, screenId, true, sessionManagerService);
     for (const auto& info : pendingListeners) {
         auto clientDeathListener = sptr<ClientListenerDeathRecipient>::MakeSptr(SYSTEM_USERID, displayId, info.pid, info.isLite);
         if (info.listener->AsObject()->IsProxyObject() && 
