@@ -182,6 +182,19 @@ HWTEST_F(SceneSessionManagerLiteTest, GetWindowIdentityInfo01, TestSize.Level1)
 }
 
 /**
+ * @tc.name: GetWindowIdentityInfo02
+ * @tc.desc: test function : GetWindowIdentityInfo with invalid window
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteTest, GetWindowIdentityInfo02, TestSize.Level1)
+{
+    SceneSessionManager::GetInstance().sceneSessionMap_.clear();
+    WindowIdentityInfo windowInfo;
+    EXPECT_EQ(SceneSessionManagerLite::GetInstance().GetWindowIdentityInfo(123456, windowInfo),
+        WMError::WM_ERROR_INVALID_WINDOW);
+}
+
+/**
  * @tc.name: UnregisterPipChgListenerByScreenId
  * @tc.desc: test function : UnregisterPipChgListenerByScreenId
  * @tc.type: FUNC

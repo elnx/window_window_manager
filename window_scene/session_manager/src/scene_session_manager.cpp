@@ -18523,13 +18523,11 @@ WMError SceneSessionManager::GetWindowIdentityInfo(int32_t windowId, WindowIdent
             if (sceneSession == nullptr || sceneSession->GetWindowId() != windowId) {
                 continue;
             }
-            windowInfo.windowId = sceneSession->GetWindowId();
-            windowInfo.windowName = sceneSession->GetWindowName();
-            DisplayId displayId = sceneSession->GetSessionProperty()->GetDisplayId();
-            if (PcFoldScreenManager::GetInstance().IsHalfFoldedOnMainDisplay(displayId)) {
-                displayId = sceneSession->GetClientDisplayId();
-            }
-            windowInfo.displayId = displayId;
+            WindowMetaInfo windowMetaInfo = sceneSession->GetWindowMetaInfoForWindowInfo();
+            WindowDisplayInfo windowDisplayInfo = sceneSession->GetWindowDisplayInfoForWindowInfo();
+            windowInfo.windowId = windowMetaInfo.windowId;
+            windowInfo.windowName = windowMetaInfo.windowName;
+            windowInfo.displayId = windowDisplayInfo.displayId;
             auto display = DisplayManager::GetInstance().GetDisplayById(windowInfo.displayId);
             if (display == nullptr) {
                 TLOGE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s: display is null, displayId:%{public}" PRIu64,

@@ -15,6 +15,7 @@
 
 #include <gtest/gtest.h>
 
+#include "display_manager.h"
 #include "interfaces/include/ws_common.h"
 #include "iremote_object_mocker.h"
 #include "mock/mock_accesstoken_kit.h"
@@ -1836,6 +1837,66 @@ HWTEST_F(SceneSessionManagerTest7, GetDisplayIdByWindowId02, TestSize.Level1)
     ssm_->GetDisplayIdByWindowId(windowIds, windowDisplayIdMap);
     ssm_->sceneSessionMap_.clear();
     ASSERT_EQ(windowDisplayIdMap[sceneSession1->GetPersistentId()], 999);
+}
+
+/**
+ * @tc.name: GetWindowIdentityInfo01
+ * @tc.desc: Test GetWindowIdentityInfo with app window
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, GetWindowIdentityInfo01, TestSize.Level1)
+{
+    auto defaultDisplay = DisplayManager::GetInstance().GetDefaultDisplay();
+    ASSERT_NE(defaultDisplay, nullptr);
+    MockAccesstokenKit::MockIsSystemApp(true);
+
+    SessionInfo info;
+    info.isSystem_ = false;
+    info.abilityName_ = "testAbility";
+    info.bundleName_ = "testBundle";
+    info.persistentId_ = 1001;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    sceneSession->property_->SetWindowName("appWindowName");
+    sceneSession->property_->SetDisplayId(defaultDisplay->GetId());
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), sceneSession });
+
+    WindowIdentityInfo windowInfo;
+    ASSERT_EQ(ssm_->GetWindowIdentityInfo(sceneSession->GetWindowId(), windowInfo), WMError::WM_OK);
+    EXPECT_EQ(windowInfo.windowId, sceneSession->GetWindowId());
+    EXPECT_EQ(windowInfo.windowName, "appWindowName");
+    EXPECT_EQ(windowInfo.displayId, defaultDisplay->GetId());
+    EXPECT_EQ(windowInfo.displayName, defaultDisplay->GetName());
+}
+
+/**
+ * @tc.name: GetWindowIdentityInfo02
+ * @tc.desc: Test GetWindowIdentityInfo with system window name
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, GetWindowIdentityInfo02, TestSize.Level1)
+{
+    auto defaultDisplay = DisplayManager::GetInstance().GetDefaultDisplay();
+    ASSERT_NE(defaultDisplay, nullptr);
+    MockAccesstokenKit::MockIsSystemApp(true);
+
+    SessionInfo info;
+    info.isSystem_ = true;
+    info.abilityName_ = "systemAbilityName";
+    info.bundleName_ = "systemBundle";
+    info.persistentId_ = 1002;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    sceneSession->property_->SetWindowName("propertyWindowName");
+    sceneSession->property_->SetDisplayId(defaultDisplay->GetId());
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), sceneSession });
+
+    WindowIdentityInfo windowInfo;
+    ASSERT_EQ(ssm_->GetWindowIdentityInfo(sceneSession->GetWindowId(), windowInfo), WMError::WM_OK);
+    EXPECT_EQ(windowInfo.windowId, sceneSession->GetWindowId());
+    EXPECT_EQ(windowInfo.windowName, "systemAbilityName");
+    EXPECT_EQ(windowInfo.displayId, defaultDisplay->GetId());
+    EXPECT_EQ(windowInfo.displayName, defaultDisplay->GetName());
 }
 
 /**
