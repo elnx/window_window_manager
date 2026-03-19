@@ -49,15 +49,16 @@ int32_t SessionManagerServiceLiteRecoverListener::OnRemoteRequest(uint32_t code,
             int32_t wmsUserId = INVALID_USER_ID;
             int32_t screenId = DEFAULT_SCREEN_ID;
             bool isConnected = false;
-            if (!data.ReadInt32(wmsUserId) || !data.ReadInt32(screenId) || !data.ReadBool(isConnected)) {
+            int32_t pid = INVALID_PID;
+            if (!data.ReadInt32(wmsUserId) || !data.ReadInt32(screenId) || !data.ReadBool(isConnected) || !data.ReadInt32(pid)) {
                 TLOGE(WmsLogTag::WMS_MULTI_USER, "Read data failed in lite, userId=%{public}d", userId_);
                 return ERR_TRANSACTION_FAILED;
             }
             if (isConnected) {
-                // Even if data.ReadRemoteObject() is null, the WMS connection still needs to be notified.
-                OnWMSConnectionChanged(wmsUserId, screenId, isConnected, data.ReadRemoteObject());
+                // Even if data.ReadRemoteObject() is null, WMS connection still needs to be notified.
+                OnWMSConnectionChanged(wmsUserId, screenId, isConnected, data.ReadRemoteObject(), pid);
             } else {
-                OnWMSConnectionChanged(wmsUserId, screenId, isConnected, nullptr);
+                OnWMSConnectionChanged(wmsUserId, screenId, isConnected, nullptr, pid);
             }
             break;
         }
@@ -535,7 +536,7 @@ WMError SessionManagerLite::RegisterWMSConnectionChangedListener(const WMSConnec
     }
     if (isWMSAlreadyConnected) {
         TLOGD(WmsLogTag::WMS_MULTI_USER, "Lite WMS already connected, notify immediately, userId=%{public}d", userId_);
-        OnWMSConnectionChangedCallback(userId, screenId, true);
+        OnWMSConnectionChangedCallback(userId, screenId, true, INVALID_PID);
     }
     WMError ret = RegisterSMSRecoverListener();
     if (ret != WMError::WM_OK) {

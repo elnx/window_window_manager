@@ -1892,12 +1892,12 @@ HWTEST_F(WindowManagerTest, OnWMSConnectionChanged, TestSize.Level1)
 
     WMError ret_1 = WindowManager::GetInstance().ShiftAppWindowFocus(0, 1);
     ASSERT_NE(WMError::WM_OK, ret_1);
-    WindowManager::GetInstance().OnWMSConnectionChanged(userId, screenId, isConnected);
+    WindowManager::GetInstance().OnWMSConnectionChanged(userId, screenId, isConnected, INVALID_PID);
 
     isConnected = 0;
     WMError ret_2 = WindowManager::GetInstance().ShiftAppWindowFocus(0, 1);
     ASSERT_NE(WMError::WM_OK, ret_2);
-    WindowManager::GetInstance().OnWMSConnectionChanged(userId, screenId, isConnected);
+    WindowManager::GetInstance().OnWMSConnectionChanged(userId, screenId, isConnected, INVALID_PID);
 }
 
 /**

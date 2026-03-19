@@ -1048,11 +1048,11 @@ HWTEST_F(WindowManagerLiteTest, OnWMSConnectionChanged, TestSize.Level1)
 
     // branch 1: Set isConnected=true
     isConnected = true;
-    instance_->OnWMSConnectionChanged(userId, screenId, isConnected);
+    instance_->OnWMSConnectionChanged(userId, screenId, isConnected, INVALID_PID);
 
     // branch 2: Set isConnected=false
     isConnected = false;
-    instance_->OnWMSConnectionChanged(userId, screenId, isConnected);
+    instance_->OnWMSConnectionChanged(userId, screenId, isConnected, INVALID_PID);
 }
 
 /**
