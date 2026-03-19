@@ -447,7 +447,7 @@ void ScreenSessionManagerAdapter::OnScreenshot(sptr<ScreenshotInfo> info)
     }
 }
 
-void ScreenSessionManagerAdapter::NotifyFoldStatusChanged(FoldStatus foldStatus)
+void ScreenSessionManagerAdapter::NotifyFoldStatusChanged(FoldStatus foldStatus, FoldStatus oldFoldStatus)
 {
     INIT_PROXY_CHECK_RETURN();
     auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::FOLD_STATUS_CHANGED_LISTENER);
@@ -463,11 +463,18 @@ void ScreenSessionManagerAdapter::NotifyFoldStatusChanged(FoldStatus foldStatus)
                                                           DisplayManagerAgentType::FOLD_STATUS_CHANGED_LISTENER)) {
             continue;
         }
-        if (ScreenSessionManager::GetInstance().IsHoverBlockPid(agentPid) && foldStatus == FoldStatus::HALF_FOLD) {
-            agent->NotifyFoldStatusChanged(FoldStatus::EXPAND);
-        } else {
+        if (oldFoldStatus == FoldStatus::UNKNOWN) {
             agent->NotifyFoldStatusChanged(foldStatus);
         }
+        bool isBlocked = ScreenSessionManager::GetInstance().IsHoverBlockPid(agentPid);
+        FoldStatus actualNewStatus =
+            (isBlocked && foldStatus == FoldStatus::HALF_FOLD) ? FoldStatus::EXPAND : foldStatus;
+        FoldStatus actualOldStatus =
+            (isBlocked && oldFoldStatus == FoldStatus::HALF_FOLD) ? FoldStatus::EXPAND : oldFoldStatus;
+        if (actualNewStatus == actualOldStatus) {
+            continue;
+        }
+        agent->NotifyFoldStatusChanged(actualNewStatus);
     }
 }
 

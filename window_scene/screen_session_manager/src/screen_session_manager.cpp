@@ -185,6 +185,10 @@ const std::string SETTING_OFF_SCREEN_RENDERING_SWITCH_KEY = "off_screen_renderin
 constexpr float PHYSICAL_MASS = 1.6f;
 const std::vector<std::string> ROTATION_DEFAULT = {"0", "1", "2", "3"};
 const std::vector<std::string> ORIENTATION_DEFAULT = {"0", "1", "2", "3"};
+const uint32_t MAX_INTERVAL_US = 1800000000; // 30分钟
+const int32_t MAP_SIZE = 300;
+const std::string NO_EXIST_BUNDLE_MANE = "null";
+ScreenCache<int32_t, std::string> g_uidVersionMap(MAP_SIZE, NO_EXIST_BUNDLE_MANE);
 
 const int32_t SCREEN_SCAN_TYPE = system::GetIntParameter<int32_t>("const.window.screen.scan_type", 0);
 constexpr int32_t SCAN_TYPE_VERTICAL = 1;
@@ -13779,7 +13783,22 @@ bool ScreenSessionManager::IsSpecialApp()
     if (!FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice()) {
         return false;
     }
-    std::string bundleName = BundleInfoHelper::GetCurBundleName();
+    static std::chrono::steady_clock::time_point lastRequestTime = std::chrono::steady_clock::now();
+    auto currentTime = std::chrono::steady_clock::now();
+    auto interval = std::chrono::duration_cast<std::chrono::microseconds>(currentTime - lastRequestTime).count();
+    std::string bundleName = NO_EXIST_BUNDLE_MANE;
+    int32_t currentPid = IPCSkeleton::GetCallingPid();
+    if (interval < MAX_INTERVAL_US) {
+        bundleName = g_uidVersionMap.Get(currentPid);
+    }
+    if (bundleName == NO_EXIST_BUNDLE_MANE) {
+        bundleName = SysCapUtil::GetBundleName();
+        TLOGNFI(WmsLogTag::DMS, "Get BundleName from IPC pid: %{public}d name: %{public}s",
+            currentPid, bundleName.c_str());
+        g_uidVersionMap.Set(currentPid, bundleName);
+    }
+    lastRequestTime = currentTime;
+    TLOGD(WmsLogTag::DMS, "bundleName: %{public}s", bundleName.c_str());
     auto it = g_packageNames_.find(bundleName);
     if (it != g_packageNames_.end()) {
         TLOGNFI(WmsLogTag::DMS, "Is Special App");
@@ -15548,12 +15567,24 @@ void ScreenSessionManager::ProcessVirtualScreenDestroy(ScreenId screenId, Screen
 
 void ScreenSessionManager::SetHoverBlockList(const std::vector<std::string>& hoverBlockList)
 {
-    FoldScreenController_->SetHoverBlockList(hoverBlockList);
+#ifdef FOLD_ABILITY_ENABLE
+    if (foldScreenController_ == nullptr) {
+        return;
+    }
+    foldScreenController_->SetHoverBlockList(hoverBlockList);
+#endif
 }
 
 bool ScreenSessionManager::IsHoverBlockPid(const int32_t agentPid)
 {
-    FoldScreenController_->IsHoverBlockPid(agentPid);
+#ifdef FOLD_ABILITY_ENABLE
+    if (foldScreenController_ == nullptr) {
+        return false;
+    }
+    return foldScreenController_->IsHoverBlockPid(agentPid);
+#else
+    return false;
+#endif
 }
 // LCOV_EXCL_STOP
 } // namespace OHOS::Rosen

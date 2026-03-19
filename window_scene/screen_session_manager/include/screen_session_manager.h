@@ -505,6 +505,7 @@ public:
     DMError SetVirtualScreenMaxRefreshRate(ScreenId id, uint32_t refreshRate,
         uint32_t& actualRefreshRate) override;
     void OnScreenModeChange(ScreenModeChangeEvent screenModeChangeEvent) override;
+
     void SetLastScreenMode(sptr<ScreenSession> firstSession, sptr<ScreenSession> secondarySession);
     void SetHoverBlockList(const std::vector<std::string>& hoverBlockList) override;
     bool IsHoverBlockPid(const int32_t agentPid);

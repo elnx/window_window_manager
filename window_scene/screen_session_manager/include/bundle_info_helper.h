@@ -22,8 +22,7 @@
 
 namespace OHOS {
 namespace Rosen {
-class BundleInfoHelper
-{
+class BundleInfoHelper {
 public:
     static std::string GetCurBundleName();
     static std::string GetBundleNameByPid(const int32_t agentPid);
