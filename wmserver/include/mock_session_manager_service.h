@@ -122,6 +122,10 @@ private:
     void RegisterListenerToMap(DisplayId displayId, int32_t userId, int32_t pid, bool isLite,
         const sptr<ISessionManagerServiceRecoverListener>& smsListener, int32_t clientUserId);
 
+    void ProcessPendingListeners(int32_t userId, DisplayId displayId);
+    void RegisterListenerToMap(DisplayId displayId, int32_t userId, int32_t pid, bool isLite,
+        const sptr<ISessionManagerServiceRecoverListener>& smsListener, int32_t clientUserId);
+
     int DumpSessionInfo(const std::vector<std::string>& args, std::string& dumpInfo);
     void ShowHelpInfo(std::string& dumpInfo);
     void ShowAceDumpHelp(std::string& dumpInfo);
