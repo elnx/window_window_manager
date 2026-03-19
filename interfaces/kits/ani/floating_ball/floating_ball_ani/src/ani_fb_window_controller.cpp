@@ -781,6 +781,7 @@ void AniFbController::OnUnRegisterCallback(ani_env* env,
 
 void AniFbController::LogTypeCallbackListenerMapSize(FbListenerType fbListenerType)
 {
+    std::lock_guard<std::mutex> lock(mtxListener_);
     auto it = typeCallbackListenerMap_.find(fbListenerType);
     if (it != typeCallbackListenerMap_.end()) {
         TLOGI(WmsLogTag::DEFAULT, "[FB]latest 【%{public}u】 callback map size: %{public}zu",
