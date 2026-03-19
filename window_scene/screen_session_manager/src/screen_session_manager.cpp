@@ -15548,12 +15548,24 @@ void ScreenSessionManager::ProcessVirtualScreenDestroy(ScreenId screenId, Screen
 
 void ScreenSessionManager::SetHoverBlockList(const std::vector<std::string>& hoverBlockList)
 {
-    FoldScreenController_->SetHoverBlockList(hoverBlockList);
+#ifdef FOLD_ABILITY_ENABLE
+    if (foldScreenController_ == nullptr) {
+        return;
+    }
+    foldScreenController_->SetHoverBlockList(hoverBlockList);
+#endif
 }
 
 bool ScreenSessionManager::IsHoverBlockPid(const int32_t agentPid)
 {
-    FoldScreenController_->IsHoverBlockPid(agentPid);
+#ifdef FOLD_ABILITY_ENABLE
+    if (foldScreenController_ == nullptr) {
+        return false;
+    }
+    return foldScreenController_->IsHoverBlockPid(agentPid);
+#else
+    return false;
+#endif
 }
 // LCOV_EXCL_STOP
 } // namespace OHOS::Rosen

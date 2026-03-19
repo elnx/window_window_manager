@@ -119,7 +119,6 @@ public:
         FoldStatus targetFoldStatus) const;
     virtual float GetSpecialVirtualPixelRatio();
     void SetHoverBlockList(const std::vector<std::string>& hoverBlockList);
-    bool IsHoverBlockApp();
     bool IsHoverBlockPid(const int32_t agentPid);
 
 protected:

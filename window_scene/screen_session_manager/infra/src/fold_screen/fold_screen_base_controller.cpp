@@ -262,11 +262,6 @@ void FoldScreenBaseController::SetHoverBlockList(const std::vector<std::string>&
     FoldScreenBasePolicy::GetInstance().SetHoverBlockList(hoverBlockList);
 }
 
-bool FoldScreenBaseController::IsHoverBlockApp()
-{
-    return FoldScreenBasePolicy::GetInstance().IsHoverBlockApp();
-}
-
 bool FoldScreenBaseController::IsHoverBlockPid(const int32_t agentPid)
 {
     return FoldScreenBasePolicy::GetInstance().IsHoverBlockPid(agentPid);

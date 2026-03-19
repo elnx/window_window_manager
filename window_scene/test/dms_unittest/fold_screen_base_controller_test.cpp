@@ -401,21 +401,6 @@ HWTEST_F(FoldScreenBaseControllerTest, SetHoverBlockList, TestSize.Level1)
     controller.SetHoverBlockList({"11", "22"});
     EXPECT_EQ(FoldScreenBasePolicy::GetInstance().hoverBlockList_.size(), 2);
 }
-
-/**
- * @tc.name: IsHoverBlockApp
- * @tc.desc: test function : IsHoverBlockApp
- * @tc.type: FUNC
- */
-HWTEST_F(FoldScreenBaseControllerTest, IsHoverBlockApp, TestSize.Level1)
-{
-    auto controller = FoldScreenBaseController();
-    FoldScreenBasePolicy::GetInstance().hoverBlockList_ = {};
-    EXPECT_FALSE(controller.IsHoverBlockApp());
-    FoldScreenBasePolicy::GetInstance().hoverBlockList_ = {"11", "22"};
-    controller.IsHoverBlockApp();
-    EXPECT_EQ(FoldScreenBasePolicy::GetInstance().hoverBlockList_.size(), 2);
-}
 } // namespace
 } // namespace DMS
 } // namespace Rosen
