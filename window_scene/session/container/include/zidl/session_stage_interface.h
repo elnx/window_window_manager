@@ -302,6 +302,7 @@ public:
     virtual WSError NotifyAppForceLandscapeConfigUpdated() = 0;
     virtual WSError NotifyAppForceLandscapeConfigEnableUpdated(bool needUpdateViewport = false) = 0;
     virtual WSError NotifyAppHookWindowInfoUpdated() = 0;
+    virtual WSError UpdateAppHookWindowInfo() = 0;
     virtual WSError CloseSpecificScene() { return WSError::WS_DO_NOTHING; }
     virtual WSError UpdateBrightness(float brightness) = 0;
 
