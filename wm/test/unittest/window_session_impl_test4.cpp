@@ -2619,6 +2619,83 @@ HWTEST_F(WindowSessionImplTest4, NotifySystemDensityChange01, TestSize.Level1)
 }
 
 /**
+ * @tc.name: RegisterWindowDensityChangeListener01
+ * @tc.desc: RegisterWindowDensityChangeListener01
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, RegisterWindowDensityChangeListener01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("RegisterWindowDensityChangeListener01");
+
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    sptr<IWindowDensityChangeListener> listener = nullptr;
+    WMError ret = window->RegisterWindowDensityChangeListener(listener);
+    ASSERT_EQ(ret, WMError::WM_ERROR_NULLPTR);
+
+    listener = sptr<IWindowDensityChangeListener>::MakeSptr();
+    std::vector<sptr<IWindowDensityChangeListener>> holder;
+    window->windowDensityChangeListeners_[window->property_->GetPersistentId()] = holder;
+    ret = window->RegisterWindowDensityChangeListener(listener);
+    ASSERT_EQ(ret, WMError::WM_OK);
+    holder = window->windowDensityChangeListeners_[window->property_->GetPersistentId()];
+    auto existsListener = std::find(holder.begin(), holder.end(), listener);
+    ASSERT_NE(existsListener, holder.end());
+
+    ret = window->RegisterWindowDensityChangeListener(listener);
+    ASSERT_EQ(ret, WMError::WM_OK);
+    holder = window->windowDensityChangeListeners_[window->property_->GetPersistentId()];
+    ASSERT_EQ(holder.size(), 1);
+}
+
+/**
+ * @tc.name: UnregisterWindowDensityChangeListener01
+ * @tc.desc: UnregisterWindowDensityChangeListener01
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, UnregisterWindowDensityChangeListener01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("UnregisterWindowDensityChangeListener01");
+
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    sptr<IWindowDensityChangeListener> listener = nullptr;
+    WMError ret = window->UnregisterWindowDensityChangeListener(listener);
+    ASSERT_EQ(ret, WMError::WM_ERROR_NULLPTR);
+
+    listener = sptr<IWindowDensityChangeListener>::MakeSptr();
+    std::vector<sptr<IWindowDensityChangeListener>> holder;
+    window->windowDensityChangeListeners_[window->property_->GetPersistentId()] = holder;
+    ret = window->UnregisterWindowDensityChangeListener(listener);
+    ASSERT_EQ(ret, WMError::WM_OK);
+
+    holder = window->windowDensityChangeListeners_[window->property_->GetPersistentId()];
+    auto existsListener = std::find(holder.begin(), holder.end(), listener);
+    ASSERT_EQ(existsListener, holder.end());
+}
+
+/**
+ * @tc.name: NotifyWindowDensityChange01
+ * @tc.desc: NotifyWindowDensityChange01
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, NotifyWindowDensityChange01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("NotifyWindowDensityChange01");
+
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    SessionInfo sessioninfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessioninfo);
+    ASSERT_EQ(WMError::WM_OK, window->Create(nullptr, session));
+
+    float density = 1.5f;
+    auto ret = window->NotifyWindowDensityChange(density);
+    ASSERT_EQ(WSError::WS_OK, ret);
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
+}
+
+/**
  * @tc.name: GetIsMidScene
  * @tc.desc: GetIsMidScene
  * @tc.type: FUNC

@@ -718,7 +718,9 @@ int32_t OH_WindowManager_GetWindowDensity(int32_t windowId, float* windowDensity
     return WindowManager_ErrorCode::OK;
 }
 
-class OHDensityChangeListener : public ISystemDensityChangeListener, public IDisplayIdChangeListener {
+class OHDensityChangeListener : public ISystemDensityChangeListener,
+                                public IDisplayIdChangeListener,
+                                public IWindowDensityChangeListener {
 public:
     OHDensityChangeListener(int32_t windowId, OH_WindowManager_DensityChangeCallback callback)
         : windowId_(windowId), callback_(callback) {}
@@ -730,6 +732,11 @@ public:
     }
 
     void OnDisplayIdChanged(DisplayId) override
+    {
+        NotifyDensityChanged();
+    }
+
+    void OnWindowDensityChanged(float) override
     {
         NotifyDensityChanged();
     }
@@ -837,12 +844,20 @@ WindowManager_ErrorCode RegisterDensityChangeListenerInner(int32_t windowId,
         window->UnregisterSystemDensityChangeListener(densityListener);
         return ConvertWMErrorToWindowErrorCode(ret);
     }
+    IWindowDensityChangeListenerSptr windowDensityChangeListener = densityListener;
+    ret = window->RegisterWindowDensityChangeListener(windowDensityChangeListener);
+    if (ret != WMError::WM_OK) {
+        window->UnregisterSystemDensityChangeListener(densityListener);
+        window->UnregisterDisplayIdChangeListener(displayIdChangeListener);
+        return ConvertWMErrorToWindowErrorCode(ret);
+    }
     ret = SaveDensityChangeListener(windowId, callback, densityListener, listenerIndex);
     if (ret == WindowManager_ErrorCode::OK) {
         return ret;
     }
     window->UnregisterSystemDensityChangeListener(densityListener);
     window->UnregisterDisplayIdChangeListener(displayIdChangeListener);
+    window->UnregisterWindowDensityChangeListener(windowDensityChangeListener);
     return ret;
 }
 
@@ -900,7 +915,10 @@ int32_t OH_WindowManager_UnregisterDensityChangeListener(uint32_t listenerIndex)
             WMError retSystem = window->UnregisterSystemDensityChangeListener(densityListenerNode.listener);
             IDisplayIdChangeListenerSptr displayIdChangeListener = densityListenerNode.listener;
             WMError retDisplayId = window->UnregisterDisplayIdChangeListener(displayIdChangeListener);
-            errCode = (retSystem == WMError::WM_OK && retDisplayId == WMError::WM_OK) ?
+            IWindowDensityChangeListenerSptr windowDensityChangeListener = densityListenerNode.listener;
+            WMError retWindowDensity = window->UnregisterWindowDensityChangeListener(windowDensityChangeListener);
+            errCode = (retSystem == WMError::WM_OK && retDisplayId == WMError::WM_OK &&
+                retWindowDensity == WMError::WM_OK) ?
                 WindowManager_ErrorCode::OK : WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_SYSTEM_ABNORMAL;
         },
         __func__);

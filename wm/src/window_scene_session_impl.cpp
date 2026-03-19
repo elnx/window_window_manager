@@ -2890,9 +2890,14 @@ Ace::ViewportConfig WindowSceneSessionImpl::FillTargetOrientationConfig(
     auto deviceRotation = static_cast<uint32_t>(displayInfo->GetDefaultDeviceRotationOffset());
     uint32_t transformHint = (targetRotation * ONE_FOURTH_FULL_CIRCLE_DEGREE + deviceRotation) % FULL_CIRCLE_DEGREE;
     float density = GetVirtualPixelRatio(displayInfo);
+    float oldDensity = 0.0f;
     {
         std::lock_guard<std::mutex> lock(virtualPixelRatioMutex_);
+        oldDensity = virtualPixelRatio_;
         virtualPixelRatio_ = density;
+    }
+    if (!MathHelper::NearZero(oldDensity - density)) {
+        NotifyWindowDensityChange(density);
     }
     config.SetSize(targetRect.width_, targetRect.height_);
     config.SetPosition(targetRect.posX_, targetRect.posY_);

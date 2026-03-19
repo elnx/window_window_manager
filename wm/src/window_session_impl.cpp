@@ -178,6 +178,9 @@ std::map<int32_t, std::vector<IDisplayIdChangeListenerSptr>> WindowSessionImpl::
 std::mutex WindowSessionImpl::systemDensityChangeListenerMutex_;
 std::unordered_map<int32_t, std::vector<ISystemDensityChangeListenerSptr>>
     WindowSessionImpl::systemDensityChangeListeners_;
+std::mutex WindowSessionImpl::windowDensityChangeListenerMutex_;
+std::unordered_map<int32_t, std::vector<IWindowDensityChangeListenerSptr>>
+    WindowSessionImpl::windowDensityChangeListeners_;
 std::recursive_mutex WindowSessionImpl::acrossDisplaysChangeListenerMutex_;
 std::unordered_map<int32_t, std::vector<IAcrossDisplaysChangeListenerSptr>>
     WindowSessionImpl::acrossDisplaysChangeListeners_;
@@ -1619,6 +1622,7 @@ void WindowSessionImpl::SetUniqueVirtualPixelRatio(bool useUniqueDensity, float 
         }
         if (!MathHelper::NearZero(oldVirtualPixelRatio - virtualPixelRatio)) {
             UpdateDensity();
+            NotifyWindowDensityChange(virtualPixelRatio);
             SetUniqueVirtualPixelRatioForSub(useUniqueDensity, virtualPixelRatio);
         }
     } else {
@@ -2001,9 +2005,14 @@ void WindowSessionImpl::UpdateViewportConfig(const Rect& rect, WindowSizeChangeR
     float density = GetVirtualPixelRatio(displayInfo);
     UpdateCurrentWindowOrientation(displayInfo->GetDisplayOrientation());
     int32_t orientation = static_cast<int32_t>(displayInfo->GetDisplayOrientation());
+    float oldDensity = 0.0f;
     {
         std::lock_guard<std::mutex> lock(virtualPixelRatioMutex_);
+        oldDensity = virtualPixelRatio_;
         virtualPixelRatio_ = density;
+    }
+    if (!MathHelper::NearZero(oldDensity - density)) {
+        NotifyWindowDensityChange(density);
     }
     auto config = FillViewportConfig(rect, density, orientation, transformHint, GetDisplayId());
     if (reason == WindowSizeChangeReason::DRAG_END && keyFramePolicy_.stopping_) {
@@ -5100,6 +5109,10 @@ void WindowSessionImpl::ClearListenersById(int32_t persistentId)
         ClearUselessListeners(systemDensityChangeListeners_, persistentId);
     }
     {
+        std::lock_guard<std::mutex> lockListener(windowDensityChangeListenerMutex_);
+        ClearUselessListeners(windowDensityChangeListeners_, persistentId);
+    }
+    {
         std::lock_guard<std::recursive_mutex> lockListener(acrossDisplaysChangeListenerMutex_);
         ClearUselessListeners(acrossDisplaysChangeListeners_, persistentId);
     }
@@ -6845,6 +6858,20 @@ WMError WindowSessionImpl::UnregisterSystemDensityChangeListener(const ISystemDe
     return UnregisterListener(systemDensityChangeListeners_[GetPersistentId()], listener);
 }
 
+WMError WindowSessionImpl::RegisterWindowDensityChangeListener(const IWindowDensityChangeListenerSptr& listener)
+{
+    TLOGD(WmsLogTag::WMS_ATTRIBUTE, "name=%{public}s, id=%{public}d", GetWindowName().c_str(), GetPersistentId());
+    std::lock_guard<std::mutex> lockListener(windowDensityChangeListenerMutex_);
+    return RegisterListener(windowDensityChangeListeners_[GetPersistentId()], listener);
+}
+
+WMError WindowSessionImpl::UnregisterWindowDensityChangeListener(const IWindowDensityChangeListenerSptr& listener)
+{
+    TLOGD(WmsLogTag::WMS_ATTRIBUTE, "name=%{public}s, id=%{public}d", GetWindowName().c_str(), GetPersistentId());
+    std::lock_guard<std::mutex> lockListener(windowDensityChangeListenerMutex_);
+    return UnregisterListener(windowDensityChangeListeners_[GetPersistentId()], listener);
+}
+
 WMError WindowSessionImpl::RegisterAcrossDisplaysChangeListener(
     const IAcrossDisplaysChangeListenerSptr& listener)
 {
@@ -7013,6 +7040,13 @@ EnableIfSame<T, ISystemDensityChangeListener,
 }
 
 template<typename T>
+EnableIfSame<T, IWindowDensityChangeListener,
+    std::vector<IWindowDensityChangeListenerSptr>> WindowSessionImpl::GetListeners()
+{
+    return windowDensityChangeListeners_[GetPersistentId()];
+}
+
+template<typename T>
 EnableIfSame<T, IAcrossDisplaysChangeListener, std::vector<IAcrossDisplaysChangeListenerSptr>> WindowSessionImpl::GetListeners()
 {
     return acrossDisplaysChangeListeners_[GetPersistentId()];
@@ -7069,6 +7103,18 @@ WSError WindowSessionImpl::NotifySystemDensityChange(float density)
     for (const auto& listener : systemDensityChangeListeners) {
         if (listener != nullptr) {
             listener->OnSystemDensityChanged(density);
+        }
+    }
+    return WSError::WS_OK;
+}
+
+WSError WindowSessionImpl::NotifyWindowDensityChange(float density)
+{
+    std::lock_guard<std::mutex> lock(windowDensityChangeListenerMutex_);
+    const auto& windowDensityChangeListeners = GetListeners<IWindowDensityChangeListener>();
+    for (const auto& listener : windowDensityChangeListeners) {
+        if (listener != nullptr) {
+            listener->OnWindowDensityChanged(density);
         }
     }
     return WSError::WS_OK;
