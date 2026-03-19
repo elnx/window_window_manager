@@ -123,11 +123,11 @@ public:
 
 class TestWMSConnectionChangedListener : public IWMSConnectionChangedListener {
 public:
-    void OnConnected(int32_t userId, int32_t screenId) override
+    void OnConnected(int32_t userId, int32_t screenId, int32_t pid) override
     {
         TLOGI(WmsLogTag::WMS_SCB, "wms on connected");
     };
-    void OnDisconnected(int32_t userId, int32_t screenId) override
+    void OnDisconnected(int32_t userId, int32_t screenId, int32_t pid) override
     {
         TLOGI(WmsLogTag::WMS_SCB, "wms disconnected");
     };
@@ -996,12 +996,12 @@ HWTEST_F(WindowManagerLiteTest, NotifyWMSConnected, TestSize.Level1)
 
     // branch 1: wmsConnectionChangedListener_ is null
     instance_->pImpl_->wmsConnectionChangedListener_ = nullptr;
-    instance_->pImpl_->NotifyWMSConnected(userId, screenId);
+    instance_->pImpl_->NotifyWMSConnected(userId, screenId, INVALID_PID);
     EXPECT_TRUE(g_errLog.find("listener is null") != std::string::npos);
 
     // branch 2: on connected
     instance_->pImpl_->wmsConnectionChangedListener_ = listener;
-    instance_->pImpl_->NotifyWMSConnected(userId, screenId);
+    instance_->pImpl_->NotifyWMSConnected(userId, screenId, INVALID_PID);
     EXPECT_TRUE(g_errLog.find("WMS on connected") != std::string::npos);
 
     LOG_SetCallback(nullptr);
@@ -1022,12 +1022,12 @@ HWTEST_F(WindowManagerLiteTest, NotifyWMSDisconnected, TestSize.Level1)
 
     // branch 1: wmsConnectionChangedListener_ is null
     instance_->pImpl_->wmsConnectionChangedListener_ = nullptr;
-    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId);
+    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId, INVALID_PID);
     EXPECT_TRUE(g_errLog.find("listener is null") != std::string::npos);
 
     // branch 2: On disconnected
     instance_->pImpl_->wmsConnectionChangedListener_ = listener;
-    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId);
+    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId, INVALID_PID);
     EXPECT_TRUE(g_errLog.find("WMS on disconnected") != std::string::npos);
 
     LOG_SetCallback(nullptr);

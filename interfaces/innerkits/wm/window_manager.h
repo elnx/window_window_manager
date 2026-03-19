@@ -93,20 +93,24 @@ public:
     /**
      * @brief Notify caller when WMS connected
      *
-     * @param userId ID of the user who has connected to the WMS.
+     * @param userId ID of the user who has connected to WMS.
      *
-     * @param screenId ID of the screen that is connected to the WMS, screenId is currently always 0.
+     * @param screenId ID of the screen that is connected to WMS, screenId is currently always 0.
+     *
+     * @param pid Process ID of the WMS, default is INVALID_PID for backward compatibility.
      */
-    virtual void OnConnected(int32_t userId, int32_t screenId) = 0;
+    virtual void OnConnected(int32_t userId, int32_t screenId, int32_t pid = INVALID_PID) = 0;
 
     /**
      * @brief Notify caller when WMS disconnected
      *
-     * @param userId ID of the user who has disconnected to the WMS.
+     * @param userId ID of the user who has disconnected to WMS.
      *
-     * @param screenId ID of the screen that is disconnected to the WMS, screenId is currently always 0.
+     * @param screenId ID of the screen that is disconnected to WMS, screenId is currently always 0.
+     *
+     * @param pid Process ID of the WMS, default is INVALID_PID for backward compatibility.
      */
-    virtual void OnDisconnected(int32_t userId, int32_t screenId) = 0;
+    virtual void OnDisconnected(int32_t userId, int32_t screenId, int32_t pid = INVALID_PID) = 0;
 };
 
 /**
@@ -1577,7 +1581,7 @@ private:
     bool isOutlineRecoverRegistered_ = false;
     WMError CheckOutlineParams(const sptr<IRemoteObject>& remoteObject, const OutlineParams& outlineParams);
     
-    void OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected) const;
+    void OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected, int32_t pid) const;
     void UpdateFocusStatus(uint32_t windowId, const sptr<IRemoteObject>& abilityToken, WindowType windowType,
         DisplayId displayId, bool focused) const;
     void UpdateFocusChangeInfo(const sptr<FocusChangeInfo>& focusChangeInfo, bool focused) const;
