@@ -8032,25 +8032,6 @@ void WindowSceneSessionImpl::SetForceSplitConfigEnable(bool enableForceSplit, bo
     uiContent->SetForceSplitEnable(enableForceSplit, needUpdateViewport);
 }
 
-void WindowSceneSessionImpl::SendLogicalDeviceConfigToArkUI()
-{
-    TLOGI(WmsLogTag::WMS_COMPAT, "bundleName: %{public}s, logicalDeviceConfig: %{public}s",
-        property_->GetSessionInfo().bundleName_.c_str(), property_->GetLogicalDeviceConfig().c_str());
-    if (WindowSceneSessionImpl::hasSentLogicalDeviceConfig_) {
-        TLOGI(WmsLogTag::WMS_COMPAT, "Logical device config has already sent");
-        return;
-    }
-    Ace::UIContent::SetXComponentCompensationAngle(property_->GetLogicalDeviceConfig());
-    WindowSceneSessionImpl::hasSentLogicalDeviceConfig_ = true;
-    if (property_->GetLogicalDeviceConfig() == "") {
-        TLOGI(WmsLogTag::WMS_COMPAT, "Send default logical device config to arkui");
-    } else if (property_->GetLogicalDeviceConfig() == "{}") {
-        TLOGI(WmsLogTag::WMS_COMPAT, "Send null logical device config to arkui");
-    } else {
-        TLOGI(WmsLogTag::WMS_COMPAT, "Send logical device config to arkui successfully!");
-    }
-}
-
 void WindowSceneSessionImpl::SendCombinedCompatibleConfigToArkUI()
 {
     const auto& combinedCompatibleConfig = property_->GetCombinedCompatibleConfig();
