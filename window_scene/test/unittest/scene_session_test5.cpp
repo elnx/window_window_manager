@@ -3262,19 +3262,19 @@ HWTEST_F(SceneSessionTest5, OnContainerModalEvent, TestSize.Level1)
     WSError ret = mainSession->OnContainerModalEvent("windowRelocationEvent", "true");
     EXPECT_EQ(ret, WSError::WS_OK);
 
-    mainSession->OnContainerModalEvent("windowRelocationEvent", "false");
+    ret = mainSession->OnContainerModalEvent("windowRelocationEvent", "false");
     EXPECT_EQ(ret, WSError::WS_OK);
 
-    mainSession->OnContainerModalEvent("invalidEvent", "true");
+    ret = mainSession->OnContainerModalEvent("invalidEvent", "true");
     EXPECT_EQ(ret, WSError::WS_OK);
 
     mainSession->isLayoutFullScreen_ = true;
-    mainSession->OnContainerModalEvent("windowRelocationEvent", "true");
+    ret = mainSession->OnContainerModalEvent("windowRelocationEvent", "true");
     EXPECT_EQ(ret, WSError::WS_OK);
     EXPECT_EQ(mainSession->isLayoutFullScreen_, true);
 
     mainSession->isLayoutFullScreen_ = false;
-    mainSession->OnContainerModalEvent("windowRelocationEvent", "true");
+    ret = mainSession->OnContainerModalEvent("windowRelocationEvent", "true");
     EXPECT_EQ(ret, WSError::WS_OK);
     EXPECT_EQ(mainSession->isLayoutFullScreen_, false);
 }
