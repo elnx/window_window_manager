@@ -17464,7 +17464,12 @@ WMError SceneSessionManager::UpdateAppHookWindowInfo(const std::string& bundleNa
         } else {
             preInfo = {};
         }
-        appHookWindowInfoMap_[bundleName] = hookWindowInfo;
+        HookWindowInfo newInfo = {
+            .enableHookWindow = hookWindowInfo.enableHookWindow,
+            .widthHookRatio = hookWindowInfo.widthHookRatio,
+            .notifyWindowChange = false
+        };
+        appHookWindowInfoMap_[bundleName] = newInfo;
     }
 
     if (preInfo.enableHookWindow != hookWindowInfo.enableHookWindow ||
@@ -17473,7 +17478,7 @@ WMError SceneSessionManager::UpdateAppHookWindowInfo(const std::string& bundleNa
         std::shared_lock lock(sceneSessionMapMutex_);
         for (const auto& [_, session] : sceneSessionMap_) {
             if (session && session->GetSessionInfo().bundleName_ == bundleName) {
-                session->NotifyAppHookWindowInfoUpdated();
+                session->UpdateAppHookWindowInfo(hookWindowInfo);
             }
         }
     }

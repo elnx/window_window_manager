@@ -162,7 +162,7 @@ HWTEST_F(CompatibleModeWindowSessionImplTest, UpdateCompatibleStyleModeWithNullS
  */
 HWTEST_F(CompatibleModeWindowSessionImplTest, UpdateCompatibleStyleMode, TestSize.Level1)
 {
-    GTEST_LOG_(INFO) << "UpdateCompatibleStyleModeWithNullSession test start";
+    GTEST_LOG_(INFO) << "UpdateCompatibleStyleMode test start";
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
@@ -170,7 +170,42 @@ HWTEST_F(CompatibleModeWindowSessionImplTest, UpdateCompatibleStyleMode, TestSiz
     window->hostSession_ = sptr<SessionMocker>::MakeSptr(sessionInfo);
     auto ret = window->UpdateCompatibleStyleMode(CompatibleStyleMode::LANDSCAPE_18_9);
     EXPECT_EQ(ret, WMError::WM_OK);
-    GTEST_LOG_(INFO) << "UpdateCompatibleStyleModeWithNullSession test end";
+    GTEST_LOG_(INFO) << "UpdateCompatibleStyleMode test end";
+}
+
+/**
+ * @tc.name: SetAppHookWindowInfo
+ * @tc.desc: SetAppHookWindowInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(CompatibleModeWindowSessionImplTest, SetAppHookWindowInfo, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "CompatibleModeWindowSessionImplTest: SetAppHookWindowInfo start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+
+    // Case 1: equals hookWindowInfo
+    HookWindowInfo hookWindowInfo;
+    hookWindowInfo.enableHookWindow = false;
+    hookWindowInfo.widthHookRatio = 1.0f;
+    window->SetAppHookWindowInfo(hookWindowInfo);
+    const uint32_t defaultSize = 800;
+    Rect rect = { 0, 0, defaultSize, defaultSize };
+    window->HookWindowSizeByHookWindowInfo(rect);
+    EXPECT_EQ(rect.width_, defaultSize);
+
+    // Case 2: update hook ratio
+    hookWindowInfo.widthHookRatio = 0.5f;
+    window->SetAppHookWindowInfo(hookWindowInfo);
+    window->HookWindowSizeByHookWindowInfo(rect);
+    EXPECT_EQ(rect.width_, defaultSize);
+
+    // Case 3: update enable hook
+    hookWindowInfo.enableHookWindow = true;
+    window->SetAppHookWindowInfo(hookWindowInfo);
+    window->HookWindowSizeByHookWindowInfo(rect);
+    EXPECT_NE(rect.width_, defaultSize);
+    GTEST_LOG_(INFO) << "CompatibleModeWindowSessionImplTest: SetAppHookWindowInfo end";
 }
 } // namespace
 } // namespace Rosen
