@@ -15711,5 +15711,29 @@ void ScreenSessionManager::ProcessVirtualScreenDestroy(ScreenId screenId, Screen
         TLOGNFW(WmsLogTag::DMS, "destroy success, sid: %{public}" PRIu64 ", rsId: %{public}" PRIu64, screenId, rsScreenId);
     }
 }
+
+void ScreenSessionManager::SetHoverBlockList(const std::vector<std:string>& hoverBlockList)
+{
+#ifdef FOLD_ABILITY_ENABLE
+    if (foldScreenController_ == nullptr) {
+        TLOGNFW(WmsLogTag::DMS, "foldScreenController_ is null");
+        return;
+    }
+    foldScreenController_->SetHoverBlockList(hoverBlockList);
+#endif
+}
+
+void ScreenSessionManager::IsHoverBlockPid(const int32_t angentPid)
+{
+#ifdef FOLD_ABILITY_ENABLE
+    if (foldScreenController_ == nullptr) {
+        TLOGNFW(WmsLogTag::DMS, "foldScreenController_ is null");
+        return false;
+    }
+    foldScreenController_->IsHoverBlockPid(angentPid);
+#else
+    retrun false;
+#endif
+}
 // LCOV_EXCL_STOP
 } // namespace OHOS::Rosen
