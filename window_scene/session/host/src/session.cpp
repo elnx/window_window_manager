@@ -2653,6 +2653,14 @@ WSError Session::NotifyAppHookWindowInfoUpdated()
     return sessionStage_->NotifyAppHookWindowInfoUpdated();
 }
 
+WSError Session::UpdateAppHookWindowInfo(const HookWindowInfo& hookWindowInfo)
+{
+    if (!sessionStage_) {
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    return sessionStage_->UpdateAppHookWindowInfo(hookWindowInfo);
+}
+
 void Session::SetParentSession(const sptr<Session>& session)
 {
     if (session == nullptr) {
