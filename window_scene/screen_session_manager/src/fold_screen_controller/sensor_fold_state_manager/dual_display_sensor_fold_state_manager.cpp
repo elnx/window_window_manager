@@ -45,6 +45,7 @@
 #include "iremote_object.h"
 #include "window_manager_hilog.h"
 #include "dms_global_mutex.h"
+#include "ffrt_serial_queue_helper.h"
 
 #ifdef POWER_MANAGER_ENABLE
 #include <power_mgr_client.h>
@@ -147,7 +148,7 @@ void DualDisplaySensorFoldStateManager::HandleHallChange(float angle, int hall,
 
         TLOGI(WmsLogTag::DMS, "taskDualChangeFoldStatus was notified and not change foldStatus by hall.");
     };
-    screenPowerTaskScheduler_->PostAsyncTask(taskDualChangeFoldStatus, __func__);
+    FfrtSerialQueueHelper::GetInstance().SubmitTask(taskDualChangeFoldStatus);
 }
 
 void DualDisplaySensorFoldStateManager::SensorReportTimeOutPro(float angle, int hall,
