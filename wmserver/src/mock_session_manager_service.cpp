@@ -739,7 +739,7 @@ void MockSessionManagerService::NotifyWMSConnected(int32_t userId, DisplayId scr
 void MockSessionManagerService::NotifyWMSConnectionChanged(int32_t wmsUserId, DisplayId screenId, bool isConnected)
 {
     // 通过 userId 查找对应的 pid
-    int32_t pid = INVALID_SCB_PID;
+    int32_t pid = INVALID_PID;
     {
         std::lock_guard<std::mutex> lock(userId2PidMapMutex_);
         auto iter = userId2PidMap_.find(wmsUserId);
@@ -1345,7 +1345,15 @@ ErrCode MockSessionManagerService::NotifyWMSConnectionStatus(int32_t userId,
             std::lock_guard<std::mutex> lock(userId2ScreenIdMapMutex_);
             screenId = userId2ScreenIdMap_[userId];
         }
-        smsListener->OnWMSConnectionChanged(userId, screenId, true, sessionManagerService);
+        int32_t pid = INVALID_PID;
+        {
+            std::lock_guard<std::mutex> lock(userId2PidMapMutex_);
+            auto iter = userId2PidMap_.find(userId);
+            if (iter != userId2PidMap_.end()) {
+                pid = iter->second;
+            }
+        }
+        smsListener->OnWMSConnectionChanged(userId, screenId, true, sessionManagerService, pid);
     }
     return ERR_OK;
 }
@@ -1424,7 +1432,15 @@ void MockSessionManagerService::ProcessPendingListeners(int32_t userId, DisplayI
     
     TLOGI(WmsLogTag::WMS_RECOVER, "Process %{public}zu pending listeners for userId=%{public}d",
         pendingListeners.size(), userId);
-    
+    int32_t pid = INVALID_PID;
+    {
+        std::lock_guard<std::mutex> lock(userId2PidMapMutex_);
+        auto iter = userId2PidMap_.find(userId);
+        if (iter != userId2PidMap_.end()) {
+            pid = iter->second;
+        }
+    }
+    smsListener->OnWMSConnectionChanged(userId, screenId, true, sessionManagerService);
     for (const auto& info : pendingListeners) {
         auto clientDeathListener = sptr<ClientListenerDeathRecipient>::MakeSptr(SYSTEM_USERID, displayId, info.pid, info.isLite);
         if (info.listener->AsObject()->IsProxyObject() && 
@@ -1445,7 +1461,7 @@ void MockSessionManagerService::ProcessPendingListeners(int32_t userId, DisplayI
                 }
             }
             if (isWMSConnected) {
-                info.listener->OnWMSConnectionChanged(userId, displayId, true, sessionManagerService);
+                info.listener->OnWMSConnectionChanged(userId, displayId, true, sessionManagerService, pid);
             }
         }
     }

@@ -130,7 +130,7 @@ private:
     /*
      * Multi User and multi screen
      */
-    void OnWMSConnectionChangedCallback(int32_t userId, int32_t screenId, bool isConnected);
+    void OnWMSConnectionChangedCallback(int32_t userId, int32_t screenId, bool isConnected, int32_t pid);
     void OnUserSwitch(const sptr<ISessionManagerService>& sessionManagerService);
     const int32_t userId_;
     static std::unordered_map<int32_t, sptr<SessionManager>> sessionManagerMap_;

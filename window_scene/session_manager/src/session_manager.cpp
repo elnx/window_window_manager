@@ -161,7 +161,7 @@ void SessionManager::OnWMSConnectionChanged(
     }
     TLOGD(WmsLogTag::WMS_MULTI_USER,
           "curUserId=%{public}d, oldUserId=%{public}d, screenId=%{public}d, isConnected=%{public}d, instanceUserId=%{public}d",
-          userId, lastUserId, screenId, isConnected, instanceUserId);
+          userId, lastUserId, screenId, isConnected, userId_);
     if (isConnected && lastUserId > INVALID_USER_ID && lastUserId != userId && userId_ == INVALID_USER_ID) {
         // Notify the user that the old wms has been disconnected.
         OnWMSConnectionChangedCallback(lastUserId, lastScreenId, false, pid);

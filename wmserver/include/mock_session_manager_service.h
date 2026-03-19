@@ -115,12 +115,8 @@ private:
     void NotifySceneBoardAvailableToClient(int32_t userId, bool isLite);
     void NotifySceneBoardAvailableToSystemAppClient(int32_t userId, bool isLite);
 
-    void NotifyWMSConnectionChanged(int32_t wmsUserId, DisplayId screenId, bool isConnected, int32_t pid);
+    void NotifyWMSConnectionChanged(int32_t wmsUserId, DisplayId screenId, bool isConnected);
     void NotifyWMSConnectionChangedToClient(int32_t wmsUserId, DisplayId screenId, bool isConnected, bool isLite, int32_t pid);
-
-    void ProcessPendingListeners(int32_t userId, DisplayId displayId);
-    void RegisterListenerToMap(DisplayId displayId, int32_t userId, int32_t pid, bool isLite,
-        const sptr<ISessionManagerServiceRecoverListener>& smsListener, int32_t clientUserId);
 
     void ProcessPendingListeners(int32_t userId, DisplayId displayId);
     void RegisterListenerToMap(DisplayId displayId, int32_t userId, int32_t pid, bool isLite,

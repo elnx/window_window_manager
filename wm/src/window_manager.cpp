@@ -129,7 +129,7 @@ public:
     std::mutex wmsConnectionChangedMutex_;
 };
 
-void WindowManager::Impl::NotifyWMSConnected(int32_t userId, int32_t screenId, int32_t pid = INVALID_PID)
+void WindowManager::Impl::NotifyWMSConnected(int32_t userId, int32_t screenId, int32_t pid)
 {
     sptr<IWMSConnectionChangedListener> listener = nullptr;
     {
@@ -145,7 +145,7 @@ void WindowManager::Impl::NotifyWMSConnected(int32_t userId, int32_t screenId, i
     listener->OnConnected(userId, screenId, pid);
 }
 
-void WindowManager::Impl::NotifyWMSDisconnected(int32_t userId, int32_t screenId, int32_t pid = INVALID_PID)
+void WindowManager::Impl::NotifyWMSDisconnected(int32_t userId, int32_t screenId, int32_t pid)
 {
     sptr<IWMSConnectionChangedListener> listener = nullptr;
     {
