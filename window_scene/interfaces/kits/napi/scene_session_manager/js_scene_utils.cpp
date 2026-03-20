@@ -2952,6 +2952,16 @@ napi_value CreateJsWindowAnchorInfo(napi_env env, const WindowAnchorInfo& window
         CreateJsValue(env, windowAnchorInfo.offsetX_));
     napi_set_named_property(env, objValue, "offsetY",
         CreateJsValue(env, windowAnchorInfo.offsetY_));
+
+    napi_value attachOptionsValue = nullptr;
+    napi_create_object(env, &attachOptionsValue);
+    if (attachOptionsValue == nullptr) {
+        WLOGFE("Failed to get attachOptionsValue");
+        return nullptr;
+    }
+    napi_set_named_property(env, attachOptionsValue, "currentLayoutMode",
+        CreateJsValue(env, windowAnchorInfo.attachOptions.currentLayoutMode));
+    napi_set_named_property(env, objValue, "attachOptions", attachOptionsValue);
     return objValue;
 }
 

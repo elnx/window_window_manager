@@ -7646,9 +7646,13 @@ WMError WindowSceneSessionImpl::SetWindowAnchorInfo(const WindowAnchorInfo& wind
     const auto& property = GetProperty();
     if (isAttach && (!(windowSystemConfig_.IsPcWindow() || windowSystemConfig_.freeMultiWindowSupport_) ||
         property_->IsAdaptToCompatibleDevice())) {
-            return WMError::WM_OK;
+            TLOGE(WmsLogTag::WMS_LAYOUT,
+                "isPcWindow: %{public}d , freeMultiWindowSupport: %{public}d, IsAdaptToCompatibleDevice: %{public}d",
+                windowSystemConfig_.IsPcWindow(), windowSystemConfig_.freeMultiWindowSupport_,
+                property_->IsAdaptToCompatibleDevice());
+        return WMError::WM_OK;
     }
-    if (!windowAnchorInfo.isAnchoredByAttach_ && !property->GetWindowAnchorInfo().isAnchoredByAttach_) {
+    if (isAttach && (!windowAnchorInfo.isAnchoredByAttach_ && !property->GetWindowAnchorInfo().isAnchoredByAttach_)) {
         TLOGE(WmsLogTag::WMS_SUB, "Repeated invoking");
         return WMError::WM_ERROR_INVALID_CALLING;
     }
@@ -7673,7 +7677,7 @@ WMError WindowSceneSessionImpl::SetWindowAnchorInfo(const WindowAnchorInfo& wind
         TLOGI(WmsLogTag::WMS_SUB, "session is nullptr");
         return WMError::WM_ERROR_INVALID_SESSION;
     }
-    WSError ret = hostSession->SetWindowAnchorInfo(windowAnchorInfo);
+    WSError ret = hostSession->SetWindowAnchorInfo(windowAnchorInfo, isAttach);
     if (ret == WSError::WS_ERROR_DEVICE_NOT_SUPPORT) {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }

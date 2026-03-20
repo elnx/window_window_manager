@@ -1002,7 +1002,11 @@ napi_value JsWindow::AttachLayoutToParentWindow(napi_env env, napi_callback_info
 {
     TLOGD(WmsLogTag::WMS_LAYOUT, "[NAPI]");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnAttachToParentWindow(env, info) : nullptr;
+    if (me != nullptr) {
+        return me->OnAttachToParentWindow(env, info);
+    }
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+        "[window][attachLayoutToParentWindow]msg: Window is nullptr.");
 }
 
 /** @note @window.layout */
@@ -1010,7 +1014,11 @@ napi_value JsWindow::DetachLayoutToParentWindow(napi_env env, napi_callback_info
 {
     TLOGD(WmsLogTag::WMS_LAYOUT, "[NAPI]");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnDetachLayoutToParentWindow(env, info) : nullptr;
+    if (me != nullptr) {
+        return me->OnDetachLayoutToParentWindow(env, info);
+    }
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+        "[window][detachLayoutToParentWindow]msg: Window is nullptr.");
 }
 
 /** @note @window.layout */
@@ -7596,7 +7604,7 @@ bool JsWindow::ParseWindowAnchorInfo(napi_env env, napi_value jsObject, WindowAn
         return false;
     }
     windowAnchorInfo.windowAnchor_ = windowAnchor;
-    auto parseField = [&](const char* fieldName, auto& field, auto& defValue) -> bool {
+    auto parseField = [](const char* fieldName, auto& field, auto& defValue) -> bool {
         if (!ParseJsValueOrGetDefault(jsObject, env, fieldName, data, defValue)) {
             TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert object to %{public}s", fieldName);
             return false;
@@ -7622,7 +7630,7 @@ bool JsWindow::ParseWindowAttachOptions(napi_env env, napi_value jsObject,
     if (GetType(env, jsObject) != napi_object) {
         return false;
     }
-    auto parseField = [&](const char* fieldName, auto& field, auto& defValue) -> bool {
+    auto parseField = [](const char* fieldName, auto& field, auto& defValue) -> bool {
         if (!ParseJsValueOrGetDefault(jsObject, env, fieldName, data, defValue)) {
             TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert object to %{public}s", fieldName);
             return false;
@@ -7859,7 +7867,8 @@ napi_value JsWindow::OnAttachToParentWindow(napi_env env, napi_callback_info inf
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (!Permission::IsSystemCalling()) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "permission denied!");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP, "not system application");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP,
+            "[window][attachToParentWindow]msg: not system application");
     }
     WindowAnchorInfo acceptAnchorInfo = {true, true, WindowAnchor::TOP_START, 0, 0};
     if(argc > INDEX_ZERO && !ParseWindowAnchorInfo(env, argv[INDEX_ZERO], acceptAnchorInfo)) {
@@ -7912,9 +7921,7 @@ napi_value JsWindow::OnAttachToParentWindow(napi_env env, napi_callback_info inf
     TLOGI(WmsLogTag::WMS_LAYOUT, "windowAnchorInfo %{public}d, offsetX:%{public}d, offset:%{public}d currentLayoutMode:"
         "%{public}s", acceptAnchorInfo.windowAnchor_, acceptAnchorInfo.offsetX_, acceptAnchorInfo.offsetY_,
         acceptAnchorInfo.attachOptions.currentLayoutMode.c_str());
-    WindowAnchorInfo windowAnchorInfo = { true, true, acceptAnchorInfo.windowAnchor_,
-        acceptAnchorInfo.offsetX_, acceptAnchorInfo.offsetY_};
-    windowAnchorInfo.attachOptions.currentLayoutMode = acceptAnchorInfo.attachOptions.currentLayoutMode;
+    acceptAnchorInfo.attachOptions.currentLayoutMode = windowAttachOptions.currentLayoutMode;
     auto asyncTask = [weakToken = wptr(windowToken_), task = napiAsyncTask, env, acceptAnchorInfo, where] {
         auto window = weakToken.promote();
         if (window == nullptr) {
@@ -7964,7 +7971,7 @@ napi_value JsWindow::OnDetachLayoutToParentWindow(napi_env env, napi_callback_in
         if (window == nullptr) {
             TLOGI(WmsLogTag::WMS_LAYOUT, "%{public}s window is nullptr", where);
             task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-                "[window][detachLayoutToParentWindow]msg: Window is nullptr."));
+                "[window][detachLayoutToParentWindow]msg: The window is not created or destroyed."));
             return;
         }
         if (!WindowHelper::IsSubWindow(window->GetType())) {

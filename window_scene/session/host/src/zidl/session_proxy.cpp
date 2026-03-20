@@ -3315,7 +3315,7 @@ WSError SessionProxy::SetFollowParentWindowLayoutEnabled(bool isFollow)
     return static_cast<WSError>(ret);
 }
 
-WSError SessionProxy::SetWindowAnchorInfo(const WindowAnchorInfo& windowAnchorInfo)
+WSError SessionProxy::SetWindowAnchorInfo(const WindowAnchorInfo& windowAnchorInfo, isAttach)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -3326,6 +3326,10 @@ WSError SessionProxy::SetWindowAnchorInfo(const WindowAnchorInfo& windowAnchorIn
     }
     if (!data.WriteParcelable(&windowAnchorInfo)) {
         TLOGE(WmsLogTag::WMS_SUB, "Write windowAnchorInfo failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteParcelable(isAttach)) {
+        TLOGE(WmsLogTag::WMS_SUB, "Write isAttach failed");
         return WSError::WS_ERROR_IPC_FAILED;
     }
     sptr remote = Remote();

@@ -923,7 +923,7 @@ public:
     void SetFollowParentRectFunc(NotifyFollowParentRectFunc&& func);
     WSError SetFollowParentWindowLayoutEnabled(bool isFollow) override;
     void SetWindowAnchorInfoChangeFunc(NotifyWindowAnchorInfoChangeFunc&& func);
-    WSError SetWindowAnchorInfo(const WindowAnchorInfo& windowAnchorInfo) override;
+    WSError SetWindowAnchorInfo(const WindowAnchorInfo& windowAnchorInfo, bool isAttach) override;
     WindowAnchorInfo GetWindowAnchorInfo() const { return windowAnchorInfo_; }
     void CalcSubWindowRectByAnchor(const WSRect& parentRect, WSRect& subRect);
 

@@ -2284,7 +2284,11 @@ int SessionStub::HandleSetWindowAnchorInfo(MessageParcel& data, MessageParcel& r
         TLOGE(WmsLogTag::WMS_SUB, "windowAnchorInfo is nullptr.");
         return ERR_INVALID_DATA;
     }
-    WSError errCode = SetWindowAnchorInfo(*windowAnchorInfo);
+    if (!data.ReadBool(isAttach)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read isAttach failed.");
+        return ERR_INVALID_DATA;
+    }
+    WSError errCode = SetWindowAnchorInfo(*windowAnchorInfo, isAttach);
     if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
         TLOGE(WmsLogTag::WMS_SUB, "write errCode fail.");
         return ERR_INVALID_DATA;
