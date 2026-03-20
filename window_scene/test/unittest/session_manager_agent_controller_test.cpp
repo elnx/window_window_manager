@@ -253,6 +253,24 @@ HWTEST_F(SessionManagerAgentControllerTest, NotifyWindowSystemBarPropertyChange,
 }
 
 /**
+ * @tc.name: NotifyRootSceneBufferAvailableChanged
+ * @tc.desc: NotifyRootSceneBufferAvailableChanged Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerAgentControllerTest, NotifyRootSceneBufferAvailableChanged, TestSize.Level1)
+{
+    int32_t pid = 65535;
+    sptr<IWindowManagerAgent> windowManagerAgent = sptr<WindowManagerAgent>::MakeSptr();
+    WindowManagerAgentType type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_ROOT_SCENE_BUFFER_AVAILABLE;
+    EXPECT_EQ(WMError::WM_OK,
+        SessionManagerAgentController::GetInstance().RegisterWindowManagerAgent(windowManagerAgent, type, pid));
+    EXPECT_TRUE(SessionManagerAgentController::GetInstance().HasWindowManagerAgent(type));
+    SessionManagerAgentController::GetInstance().NotifyRootSceneBufferAvailableChanged(true);
+    EXPECT_EQ(WMError::WM_OK,
+        SessionManagerAgentController::GetInstance().UnregisterWindowManagerAgent(windowManagerAgent, type, pid));
+}
+
+/**
  * @tc.name: NotifyWindowPropertyChange01
  * @tc.desc: NotifyWindowPropertyChange Test
  * @tc.type: FUNC

@@ -92,6 +92,11 @@ int WindowManagerAgentStub::OnRemoteRequest(uint32_t code, MessageParcel& data,
             break;
             // LCOV_EXCL_STOP
         }
+        case WindowManagerAgentMsg::TRANS_ID_NOTIFY_ROOT_SCENE_BUFFER_AVAILABLE_CHANGE: {
+            bool isBufferAvailable = data.ReadBool();
+            NotifyRootSceneBufferAvailableChanged(isBufferAvailable);
+            break;
+        }
         case WindowManagerAgentMsg::TRANS_ID_UPDATE_WINDOW_MODE_TYPE: {
             uint8_t typeId = 0;
             if (!data.ReadUint8(typeId) ||

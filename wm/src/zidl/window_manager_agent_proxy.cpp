@@ -200,6 +200,31 @@ void WindowManagerAgentProxy::NotifyWindowSystemBarPropertyChange(
     }
 }
 
+void WindowManagerAgentProxy::NotifyRootSceneBufferAvailableChanged(bool isBufferAvailable)
+{
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        WLOGFE("WriteInterfaceToken failed");
+        return;
+    }
+    if (!data.WriteBool(isBufferAvailable)) {
+        WLOGFE("Write isBufferAvailable failed");
+        return;
+    }
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_ASYNC);
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        WLOGFE("remote is null");
+        return;
+    }
+    if (remote->SendRequest(
+        static_cast<uint32_t>(WindowManagerAgentMsg::TRANS_ID_NOTIFY_ROOT_SCENE_BUFFER_AVAILABLE_CHANGE),
+        data, reply, option) != ERR_NONE) {
+        WLOGFE("SendRequest failed");
+    }
+}
+
 void WindowManagerAgentProxy::UpdateWindowVisibilityInfo(
     const std::vector<sptr<WindowVisibilityInfo>>& visibilityInfos)
 {

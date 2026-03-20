@@ -226,6 +226,25 @@ HWTEST_F(WindowManagerAgentStubTest, OnRemoteRequest10, TestSize.Level1)
 }
 
 /**
+ * @tc.name: OnRemoteRequestRootSceneBufferAvailable
+ * @tc.desc: test TRANS_ID_NOTIFY_ROOT_SCENE_BUFFER_AVAILABLE_CHANGE success
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerAgentStubTest, OnRemoteRequestRootSceneBufferAvailable, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    data.WriteInterfaceToken(WindowManagerAgentStub::GetDescriptor());
+    data.WriteBool(true);
+    uint32_t code = static_cast<uint32_t>(
+        IWindowManagerAgent::WindowManagerAgentMsg::TRANS_ID_NOTIFY_ROOT_SCENE_BUFFER_AVAILABLE_CHANGE);
+    int res = stub_->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(res, 0);
+}
+
+/**
  * @tc.name: OnRemoteRequest11
  * @tc.desc: test InterfaceToken check failed
  * @tc.type: FUNC

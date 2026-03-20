@@ -1650,6 +1650,7 @@ void SceneSessionManager::CreateRootSceneSession()
     rootSceneSession_->RegisterGetStatusBarConstantlyShowFunc([this](DisplayId displayId, bool& isVisible) {
         return this->GetStatusBarConstantlyShow(displayId, isVisible);
     });
+    UpdateRootSceneBufferAvailableCallback();
 }
 
 void SceneSessionManager::RegisterRootSceneSession()
@@ -1671,6 +1672,32 @@ void SceneSessionManager::RegisterRootSceneSession()
 sptr<RootSceneSession> SceneSessionManager::GetRootSceneSession()
 {
     return rootSceneSession_;
+}
+
+void SceneSessionManager::UpdateRootSceneBufferAvailableCallback()
+{
+    if (rootSceneSession_ == nullptr) {
+        TLOGD(WmsLogTag::WMS_LIFE, "rootSceneSession is null");
+        return;
+    }
+    if (rootSceneBufferAvailableCallback_ == nullptr) {
+        rootSceneBufferAvailableCallback_ = [this](bool isBufferAvailable) {
+            if (taskScheduler_ == nullptr) {
+                TLOGE(WmsLogTag::WMS_LIFE, "taskScheduler is null");
+                return;
+            }
+            taskScheduler_->PostAsyncTask([isBufferAvailable]() {
+                SessionManagerAgentController::GetInstance().NotifyRootSceneBufferAvailableChanged(isBufferAvailable);
+            }, "NotifyRootSceneBufferAvailableChanged");
+        };
+    }
+    bool hasRootSceneBufferAvailableAgent = SessionManagerAgentController::GetInstance().HasWindowManagerAgent(
+        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_ROOT_SCENE_BUFFER_AVAILABLE);
+    if (hasRootSceneBufferAvailableAgent) {
+        rootSceneSession_->SetRootSceneBufferAvailableCallback(rootSceneBufferAvailableCallback_);
+        return;
+    }
+    rootSceneSession_->SetRootSceneBufferAvailableCallback(nullptr);
 }
 
 void SceneSessionManager::UpdateRootSceneAvoidArea()
@@ -10882,6 +10909,7 @@ WMError SceneSessionManager::RegisterWindowManagerAgent(WindowManagerAgentType t
         type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS ||
         type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_MODE ||
         type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_PID_VISIBILITY ||
+        type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_ROOT_SCENE_BUFFER_AVAILABLE ||
         type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY) {
         if (!SessionPermission::IsSACalling()) {
             TLOGE(WmsLogTag::WMS_LIFE, "permission denied!");
@@ -10894,8 +10922,13 @@ WMError SceneSessionManager::RegisterWindowManagerAgent(WindowManagerAgentType t
     }
     const auto callingPid = IPCSkeleton::GetCallingRealPid();
     auto task = [this, windowManagerAgent, type, callingPid]() {
-        return SessionManagerAgentController::GetInstance()
+        auto ret = SessionManagerAgentController::GetInstance()
             .RegisterWindowManagerAgent(windowManagerAgent, type, callingPid);
+        if (ret == WMError::WM_OK &&
+            type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_ROOT_SCENE_BUFFER_AVAILABLE) {
+            UpdateRootSceneBufferAvailableCallback();
+        }
+        return ret;
     };
     return taskScheduler_->PostSyncTask(task, "RegisterWindowManagerAgent");
 }
@@ -10916,6 +10949,7 @@ WMError SceneSessionManager::UnregisterWindowManagerAgent(WindowManagerAgentType
         type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_VISIBLE_WINDOW_NUM ||
         type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS ||
         type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_MODE ||
+        type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_ROOT_SCENE_BUFFER_AVAILABLE ||
         type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY) {
         if (!SessionPermission::IsSACalling()) {
             TLOGE(WmsLogTag::WMS_LIFE, "IsSACalling permission denied!");
@@ -10928,8 +10962,13 @@ WMError SceneSessionManager::UnregisterWindowManagerAgent(WindowManagerAgentType
     }
     const auto callingPid = IPCSkeleton::GetCallingRealPid();
     auto task = [this, windowManagerAgent, type, callingPid]() {
-        return SessionManagerAgentController::GetInstance()
+        auto ret = SessionManagerAgentController::GetInstance()
             .UnregisterWindowManagerAgent(windowManagerAgent, type, callingPid);
+        if (ret == WMError::WM_OK &&
+            type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_ROOT_SCENE_BUFFER_AVAILABLE) {
+            UpdateRootSceneBufferAvailableCallback();
+        }
+        return ret;
     };
     return taskScheduler_->PostSyncTask(task, "UnregisterWindowManagerAgent");
 }

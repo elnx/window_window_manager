@@ -431,6 +431,40 @@ HWTEST_F(WindowManagerAgentProxyTest, NotifyWaterMarkFlagChangedResult01, TestSi
 }
 
 /**
+ * @tc.name: NotifyRootSceneBufferAvailableChanged01
+ * @tc.desc: test InterfaceToken check failed
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerAgentProxyTest, NotifyRootSceneBufferAvailableChanged01, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    bool isBufferAvailable = true;
+
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    windowManagerAgentProxy->NotifyRootSceneBufferAvailableChanged(isBufferAvailable);
+    EXPECT_TRUE(g_logMsg.find("WriteInterfaceToken failed") != std::string::npos);
+}
+
+/**
+ * @tc.name: NotifyRootSceneBufferAvailableChanged02
+ * @tc.desc: test Write bool failed
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerAgentProxyTest, NotifyRootSceneBufferAvailableChanged02, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    bool isBufferAvailable = true;
+
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteBoolErrorFlag(true);
+    windowManagerAgentProxy->NotifyRootSceneBufferAvailableChanged(isBufferAvailable);
+    EXPECT_TRUE(g_logMsg.find("Write isBufferAvailable failed") != std::string::npos);
+}
+
+/**
  * @tc.name: UpdateVisibleWindowNum
  * @tc.desc: test InterfaceToken check failed
  * @tc.type: FUNC

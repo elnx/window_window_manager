@@ -31,6 +31,53 @@ void RootSceneSession::LoadContent(
     }
 }
 
+void RootSceneSession::SetRootSceneBufferAvailableCallback(const RootSceneBufferAvailableCallback& callback)
+{
+    rootSceneBufferAvailableCallback_ = callback;
+    RegisterBufferAvailableCallbackToSurfaceNode();
+}
+
+WSError RootSceneSession::ConnectInner(const sptr<ISessionStage>& sessionStage,
+    const sptr<IWindowEventChannel>& eventChannel, const std::shared_ptr<RSSurfaceNode>& surfaceNode,
+    SystemSessionConfig& systemConfig, sptr<WindowSessionProperty> property, sptr<IRemoteObject> token,
+    int32_t pid, int32_t uid, const std::string& identityToken)
+{
+    auto ret = SceneSession::ConnectInner(sessionStage, eventChannel, surfaceNode, systemConfig, property,
+        token, pid, uid, identityToken);
+    if (ret == WSError::WS_OK) {
+        RegisterBufferAvailableCallbackToSurfaceNode();
+    }
+    return ret;
+}
+
+WSError RootSceneSession::Reconnect(const sptr<ISessionStage>& sessionStage,
+    const sptr<IWindowEventChannel>& eventChannel, const std::shared_ptr<RSSurfaceNode>& surfaceNode,
+    sptr<WindowSessionProperty> property, sptr<IRemoteObject> token, int32_t pid, int32_t uid)
+{
+    auto ret = SceneSession::Reconnect(sessionStage, eventChannel, surfaceNode, property, token, pid, uid);
+    if (ret == WSError::WS_OK) {
+        RegisterBufferAvailableCallbackToSurfaceNode();
+    }
+    return ret;
+}
+
+void RootSceneSession::RegisterBufferAvailableCallbackToSurfaceNode()
+{
+    auto surfaceNode = GetSurfaceNode();
+    if (surfaceNode == nullptr) {
+        TLOGW(WmsLogTag::WMS_LIFE, "surfaceNode is null");
+        return;
+    }
+    if (rootSceneBufferAvailableCallback_ == nullptr) {
+        surfaceNode->SetBufferAvailableCallback({});
+        return;
+    }
+    auto callback = rootSceneBufferAvailableCallback_;
+    surfaceNode->SetBufferAvailableCallback([callback]() {
+        callback(true);
+    });
+}
+
 void RootSceneSession::GetSystemAvoidAreaForRoot(const WSRect& rect, AvoidArea& avoidArea)
 {
     std::vector<sptr<SceneSession>> statusBarVector;

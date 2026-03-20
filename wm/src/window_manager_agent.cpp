@@ -84,6 +84,11 @@ void WindowManagerAgent::NotifyWindowSystemBarPropertyChange(
     SingletonContainer::Get<WindowManager>().NotifyWindowSystemBarPropertyChange(type, systemBarProperty);
 }
 
+void WindowManagerAgent::NotifyRootSceneBufferAvailableChanged(bool isBufferAvailable)
+{
+    SingletonContainer::Get<WindowManager>().NotifyRootSceneBufferAvailableChanged(isBufferAvailable);
+}
+
 void WindowManagerAgent::NotifyWindowPidVisibilityChanged(const sptr<WindowPidVisibilityInfo>& info)
 {
     SingletonContainer::Get<WindowManager>().NotifyWindowPidVisibilityChanged(info);

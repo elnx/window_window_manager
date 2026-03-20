@@ -289,6 +289,16 @@ void SessionManagerAgentController::NotifyWindowSystemBarPropertyChange(
     }
 }
 
+void SessionManagerAgentController::NotifyRootSceneBufferAvailableChanged(bool isBufferAvailable)
+{
+    for (auto& agent : smAgentContainer_.GetAgentsByType(
+        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_ROOT_SCENE_BUFFER_AVAILABLE)) {
+        if (agent != nullptr) {
+            agent->NotifyRootSceneBufferAvailableChanged(isBufferAvailable);
+        }
+    }
+}
+
 void SessionManagerAgentController::NotifyWindowPropertyChange(uint32_t propertyDirtyFlags,
     const std::vector<std::unordered_map<WindowInfoKey, WindowChangeInfoType>>& windowInfoList)
 {
@@ -298,6 +308,12 @@ void SessionManagerAgentController::NotifyWindowPropertyChange(uint32_t property
             agent->NotifyWindowPropertyChange(propertyDirtyFlags, windowInfoList);
         }
     }
+}
+
+bool SessionManagerAgentController::HasWindowManagerAgent(WindowManagerAgentType type)
+{
+    auto agents = smAgentContainer_.GetAgentsByType(type);
+    return !agents.empty();
 }
 } // namespace Rosen
 } // namespace OHOS
