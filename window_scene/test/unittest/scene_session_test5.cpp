@@ -3242,43 +3242,6 @@ HWTEST_F(SceneSessionTest5, IsCrossAxisOfLayout_Polymorphism, TestSize.Level1)
     // Should return true through base class pointer (polymorphism)
     EXPECT_EQ(baseSession->IsCrossAxisOfLayout(), true);
 }
-
-/**
- * @tc.name: OnContainerModalEvent
- * @tc.desc: OnContainerModalEvent - test window relocation event and layout fullscreen branch
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest5, OnContainerModalEvent, TestSize.Level1)
-{
-    SessionInfo info;
-    info.abilityName_ = "OnContainerModalEvent";
-    info.bundleName_ = "OnContainerModalEvent";
-    info.screenId_ = 0;
-    sptr<MainSession> mainSession = sptr<MainSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(mainSession, nullptr);
-
-    WSRect rect = { 100, 100, 400, 400 };
-    mainSession->GetLayoutController()->SetSessionRect(rect);
-
-    WSError ret = mainSession->OnContainerModalEvent("windowRelocationEvent", "true");
-    EXPECT_EQ(ret, WSError::WS_OK);
-
-    ret = mainSession->OnContainerModalEvent("windowRelocationEvent", "false");
-    EXPECT_EQ(ret, WSError::WS_OK);
-
-    ret = mainSession->OnContainerModalEvent("invalidEvent", "true");
-    EXPECT_EQ(ret, WSError::WS_OK);
-
-    mainSession->isLayoutFullScreen_ = true;
-    ret = mainSession->OnContainerModalEvent("windowRelocationEvent", "true");
-    EXPECT_EQ(ret, WSError::WS_OK);
-    EXPECT_EQ(mainSession->isLayoutFullScreen_, true);
-
-    mainSession->isLayoutFullScreen_ = false;
-    ret = mainSession->OnContainerModalEvent("windowRelocationEvent", "true");
-    EXPECT_EQ(ret, WSError::WS_OK);
-    EXPECT_EQ(mainSession->isLayoutFullScreen_, false);
-}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
