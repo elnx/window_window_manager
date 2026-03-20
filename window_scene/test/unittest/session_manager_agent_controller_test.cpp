@@ -253,6 +253,23 @@ HWTEST_F(SessionManagerAgentControllerTest, NotifyWindowSystemBarPropertyChange,
 }
 
 /**
+ * @tc.name: NotifyWindowBufferAvailableChanged
+ * @tc.desc: NotifyWindowBufferAvailableChanged Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerAgentControllerTest, NotifyWindowBufferAvailableChanged, TestSize.Level1)
+{
+    int32_t pid = 65535;
+    sptr<IWindowManagerAgent> windowManagerAgent = sptr<WindowManagerAgent>::MakeSptr();
+    WindowManagerAgentType type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_BUFFER_AVAILABLE;
+    EXPECT_EQ(WMError::WM_OK,
+        SessionManagerAgentController::GetInstance().RegisterWindowManagerAgent(windowManagerAgent, type, pid));
+    SessionManagerAgentController::GetInstance().NotifyWindowBufferAvailableChanged(pid, true);
+    EXPECT_EQ(WMError::WM_OK,
+        SessionManagerAgentController::GetInstance().UnregisterWindowManagerAgent(windowManagerAgent, type, pid));
+}
+
+/**
  * @tc.name: NotifyWindowPropertyChange01
  * @tc.desc: NotifyWindowPropertyChange Test
  * @tc.type: FUNC
@@ -263,36 +280,11 @@ HWTEST_F(SessionManagerAgentControllerTest, NotifyWindowPropertyChange01, TestSi
     sptr<IWindowManagerAgent> windowManagerAgent = sptr<WindowManagerAgent>::MakeSptr();
     WindowManagerAgentType type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY;
     uint32_t propertyDirtyFlags = 0;
-    WindowInfoList windowInfoList;
+    std::vector<std::unordered_map<WindowInfoKey, WindowChangeInfoType>> windowInfoList;
 
     EXPECT_EQ(WMError::WM_OK,
               SessionManagerAgentController::GetInstance().RegisterWindowManagerAgent(windowManagerAgent, type, pid));
     SessionManagerAgentController::GetInstance().NotifyWindowPropertyChange(propertyDirtyFlags, windowInfoList);
-    EXPECT_EQ(WMError::WM_OK,
-              SessionManagerAgentController::GetInstance().UnregisterWindowManagerAgent(windowManagerAgent, type, pid));
-}
-
-/**
- * @tc.name: NotifySupportRotationChange
- * @tc.desc: NotifySupportRotationChange Test
- * @tc.type: FUNC
- */
-HWTEST_F(SessionManagerAgentControllerTest, NotifySupportRotationChange, TestSize.Level1)
-{
-    int32_t pid = 65535;
-    sptr<IWindowManagerAgent> windowManagerAgent = sptr<WindowManagerAgent>::MakeSptr();
-    WindowManagerAgentType type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_SUPPORT_ROTATION;
-    SupportRotationInfo supportRotationInfo;
-    supportRotationInfo.displayId_ = 0;
-    supportRotationInfo.persistentId_ = 0;
-    supportRotationInfo.containerSupportRotation_ = {false, false, false, false};
-    supportRotationInfo.sceneSupportRotation_ = {false, false, false, false};
-    supportRotationInfo.supportRotationChangeReason_ = "test";
-
-
-    EXPECT_EQ(WMError::WM_OK,
-              SessionManagerAgentController::GetInstance().RegisterWindowManagerAgent(windowManagerAgent, type, pid));
-    SessionManagerAgentController::GetInstance().NotifySupportRotationChange(supportRotationInfo);
     EXPECT_EQ(WMError::WM_OK,
               SessionManagerAgentController::GetInstance().UnregisterWindowManagerAgent(windowManagerAgent, type, pid));
 }

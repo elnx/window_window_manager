@@ -30,22 +30,21 @@ namespace OHOS {
 namespace Rosen {
 class WMSDeathRecipient : public IRemoteObject::DeathRecipient {
 public:
-    explicit WMSDeathRecipient(const int32_t userId = INVALID_USER_ID);
+    WMSDeathRecipient(const int32_t userId = INVALID_USER_ID);
     virtual void OnRemoteDied(const wptr<IRemoteObject>& wptrDeath) override;
 
 private:
-    const int32_t userId_;
+    int32_t userId_;
 };
 
 class WindowAdapter : public RefBase {
 WM_DECLARE_SINGLE_INSTANCE_BASE(WindowAdapter);
 public:
-    static WindowAdapter& GetInstance(const int32_t userId);
+    static sptr<WindowAdapter> GetInstance(const int32_t userId);
 
     using SessionRecoverCallbackFunc = std::function<WMError()>;
     using UIEffectRecoverCallbackFunc = std::function<WMError()>;
     using WMSConnectionChangedCallbackFunc = std::function<void(int32_t, int32_t, bool)>;
-    using OutlineRecoverCallbackFunc = std::function<WMError()>;
     virtual WMError CreateWindow(sptr<IWindow>& window, sptr<WindowProperty>& windowProperty,
         std::shared_ptr<RSSurfaceNode> surfaceNode, uint32_t& windowId, const sptr<IRemoteObject>& token);
     virtual WMError AddWindow(sptr<WindowProperty>& windowProperty);
@@ -60,7 +59,7 @@ public:
         sptr<MoveDragProperty>& moveDragProperty);
     virtual void ProcessPointDown(uint32_t windowId, bool isPointDown = true);
     virtual void ProcessPointUp(uint32_t windowId);
-    virtual WMError MinimizeAllAppWindows(DisplayId displayId, int32_t excludeWindowId = 0);
+    virtual WMError MinimizeAllAppWindows(DisplayId displayId);
     virtual WMError ToggleShownStateForAllAppWindows();
     virtual WMError SetWindowLayoutMode(WindowLayoutMode mode);
     virtual WMError UpdateProperty(sptr<WindowProperty>& windowProperty, PropertyChangeAction action);
@@ -70,31 +69,26 @@ public:
     virtual WMError UpdateRsTree(uint32_t windowId, bool isAdd);
     virtual WMError BindDialogTarget(uint32_t& windowId, sptr<IRemoteObject> targetToken);
     virtual WMError RegisterWindowManagerAgent(WindowManagerAgentType type,
-        const sptr<IWindowManagerAgent>& windowManagerAgent);
-    void RegisterWindowManagerAgentWhenSCBFault(WindowManagerAgentType type,
-        const sptr<IWindowManagerAgent>& windowManagerAgent);
+        const sptr<IWindowManagerAgent>& windowManagerAgent,
+        int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID));
     virtual WMError UnregisterWindowManagerAgent(WindowManagerAgentType type,
+        const sptr<IWindowManagerAgent>& windowManagerAgent,
+        int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID));
+    WMError RegisterWindowPropertyChangeAgent(WindowInfoKey windowInfoKey, uint32_t interestInfo,
         const sptr<IWindowManagerAgent>& windowManagerAgent);
-    virtual WMError RegisterWindowPropertyChangeAgent(WindowInfoKey windowInfoKey, uint32_t interestInfo,
-        const sptr<IWindowManagerAgent>& windowManagerAgent);
-    virtual WMError UnregisterWindowPropertyChangeAgent(WindowInfoKey windowInfoKey, uint32_t interestInfo,
+    WMError UnregisterWindowPropertyChangeAgent(WindowInfoKey windowInfoKey, uint32_t interestInfo,
         const sptr<IWindowManagerAgent>& windowManagerAgent);
     virtual WMError CheckWindowId(int32_t windowId, int32_t& pid);
 
     virtual WMError SetWindowAnimationController(const sptr<RSIWindowAnimationController>& controller);
     virtual WMError NotifyWindowTransition(sptr<WindowTransitionInfo> from, sptr<WindowTransitionInfo> to);
     virtual WMError UpdateAvoidAreaListener(uint32_t windowId, bool haveListener);
-    virtual void ClearWMSProxy();
+    virtual void ClearWindowAdapter();
 
     virtual WMError GetAccessibilityWindowInfo(std::vector<sptr<AccessibilityWindowInfo>>& infos);
-    virtual WMError ConvertToRelativeCoordinateExtended(const Rect& rect, Rect& newRect, DisplayId& newDisplayId);
     virtual WMError GetUnreliableWindowInfo(int32_t windowId, std::vector<sptr<UnreliableWindowInfo>>& infos);
     virtual WMError ListWindowInfo(const WindowInfoOption& windowInfoOption, std::vector<sptr<WindowInfo>>& infos);
     virtual WMError GetAllWindowLayoutInfo(DisplayId displayId, std::vector<sptr<WindowLayoutInfo>>& infos);
-    virtual WMError GetAllMainWindowInfo(std::vector<sptr<MainWindowInfo>>& infos);
-    virtual WMError GetMainWindowSnapshot(const std::vector<int32_t>& windowIds,
-        const WindowSnapshotConfiguration& config, const sptr<IRemoteObject>& callback);
-    virtual WMError SetWindowSnapshotSkip(int32_t windowId, bool isSkip);
     virtual WMError GetGlobalWindowMode(DisplayId displayId, GlobalWindowMode& globalWinMode);
     virtual WMError GetTopNavDestinationName(int32_t windowId, std::string& topNavDestName);
     virtual WMError GetVisibilityWindowInfo(std::vector<sptr<WindowVisibilityInfo>>& infos);
@@ -111,23 +105,17 @@ public:
     virtual WMError DumpSessionAll(std::vector<std::string>& infos);
     virtual WMError DumpSessionWithId(int32_t persistentId, std::vector<std::string>& infos);
     virtual WMError GetUIContentRemoteObj(int32_t persistentId, sptr<IRemoteObject>& uiContentRemoteObj);
-    virtual WMError GetRootUIContentRemoteObj(DisplayId displayId, sptr<IRemoteObject>& uiContentRemoteObj);
     virtual WMError GetWindowAnimationTargets(std::vector<uint32_t> missionIds,
         std::vector<sptr<RSWindowAnimationTarget>>& targets);
     virtual void SetMaximizeMode(MaximizeMode maximizeMode);
     virtual MaximizeMode GetMaximizeMode();
     virtual void GetFocusWindowInfo(FocusChangeInfo& focusInfo, DisplayId displayId = DEFAULT_DISPLAY_ID);
-    virtual void GetFocusWindowInfoByAbilityToken(FocusChangeInfo& focusInfo, const sptr<IRemoteObject>& abilityToken);
     virtual WMError UpdateSessionAvoidAreaListener(int32_t persistentId, bool haveListener);
     virtual WMError UpdateSessionTouchOutsideListener(int32_t& persistentId, bool haveListener);
     virtual WMError NotifyWindowExtensionVisibilityChange(int32_t pid, int32_t uid, bool visible);
     virtual WMError UpdateSessionWindowVisibilityListener(int32_t persistentId, bool haveListener);
-    virtual WMError UpdateSessionScreenshotListener(int32_t persistentId, bool haveListener);
-    virtual WMError UpdateSessionOcclusionStateListener(int32_t persistentId, bool haveListener);
-    virtual WMError GetWindowStateSnapshot(int32_t persistentId, std::string& winStateSnapshotJsonStr);
     virtual WMError RaiseWindowToTop(int32_t persistentId);
     virtual WMError ShiftAppWindowFocus(int32_t sourcePersistentId, int32_t targetPersistentId);
-    virtual WMError SetSpecificWindowZIndex(WindowType windowType, int32_t zIndex, bool updateMap = true);
     virtual void CreateAndConnectSpecificSession(const sptr<ISessionStage>& sessionStage,
         const sptr<IWindowEventChannel>& eventChannel, const std::shared_ptr<RSSurfaceNode>& surfaceNode,
         sptr<WindowSessionProperty> property, int32_t& persistentId, sptr<ISession>& session,
@@ -135,10 +123,7 @@ public:
     virtual WMError DestroyAndDisconnectSpecificSession(const int32_t persistentId);
     virtual WMError DestroyAndDisconnectSpecificSessionWithDetachCallback(const int32_t persistentId,
         const sptr<IRemoteObject>& callback);
-    virtual WMError GetCrossProcessWindowInfo(CrossProcessWindowInfo& crossProcessWindowInfo);
-    virtual WMError Snapshot(
-        std::shared_ptr<Media::PixelMap>& pixelMap, int32_t windowId, const SnapshotConfig& config);
-    virtual WMError GetSnapshotByWindowId(int32_t windowId, std::shared_ptr<Media::PixelMap>& pixelMap);
+    WMError GetSnapshotByWindowId(int32_t windowId, std::shared_ptr<Media::PixelMap>& pixelMap);
     WMError RegisterWMSConnectionChangedListener(const WMSConnectionChangedCallbackFunc& callbackFunc);
     WMError UnregisterWMSConnectionChangedListener();
     virtual WMError SetSessionGravity(int32_t persistentId, SessionGravity gravity, uint32_t percent);
@@ -147,8 +132,7 @@ public:
     virtual WMError RequestFocusStatusBySA(int32_t persistentId, bool isFocused = true,
         bool byForeground = true, FocusChangeReason reason = FocusChangeReason::SA_REQUEST);
     virtual void AddExtensionWindowStageToSCB(const sptr<ISessionStage>& sessionStage,
-        const sptr<IRemoteObject>& token, uint64_t surfaceNodeId, int64_t startModalExtensionTimeStamp,
-        bool isConstrainedModal = false);
+        const sptr<IRemoteObject>& token, uint64_t surfaceNodeId, bool isConstrainedModal = false);
     virtual void RemoveExtensionWindowStageFromSCB(const sptr<ISessionStage>& sessionStage,
         const sptr<IRemoteObject>& token, bool isConstrainedModal = false);
     virtual void UpdateModalExtensionRect(const sptr<IRemoteObject>& token, Rect rect);
@@ -159,8 +143,8 @@ public:
     virtual WMError GetHostWindowRect(int32_t hostWindowId, Rect& rect);
     virtual WMError GetHostGlobalScaledRect(int32_t hostWindowId, Rect& globalScaledRect);
     virtual WMError GetFreeMultiWindowEnableState(bool& enable);
-    virtual WMError GetCallingWindowWindowStatus(uint32_t callingWindowId, WindowStatus& windowStatus);
-    virtual WMError GetCallingWindowRect(uint32_t callingWindowId, Rect& rect);
+    virtual WMError GetCallingWindowWindowStatus(int32_t persistentId, WindowStatus& windowStatus);
+    virtual WMError GetCallingWindowRect(int32_t persistentId, Rect& rect);
     virtual WMError GetWindowModeType(WindowModeType& windowModeType);
     virtual WMError GetWindowStyleType(WindowStyleType& windowStyleType);
     virtual WMError SkipSnapshotForAppProcess(int32_t pid, bool skip);
@@ -216,16 +200,12 @@ public:
      * Window Pattern
      */
     virtual WMError SetImageForRecent(uint32_t imgResourceId, ImageFit imageFit, int32_t persistentId);
-    virtual WMError SetImageForRecentPixelMap(const std::shared_ptr<Media::PixelMap>& pixelMap, ImageFit imageFit,
-        int32_t persistentId);
-    virtual WMError RemoveImageForRecent(int32_t persistentId);
 
     /*
      * Window Animation
      */
     virtual WMError AnimateTo(int32_t windowId, const WindowAnimationProperty& animationProperty,
         const WindowAnimationOption& animationOption);
-    WMError NotifySupportRotationRegistered();
     
     /*
      * Window Property
@@ -244,22 +224,10 @@ public:
      * PiP Window
      */
     WMError GetPiPSettingSwitchStatus(bool& switchStatus);
-    WMError GetIsPipEnabled(bool& isPipEnabled);
 
-    /*
-     * Window outline
-     */
-    void RegisterOutlineRecoverCallbackFunc(const OutlineRecoverCallbackFunc& callback);
-    void UnregisterOutlineRecoverCallbackFunc();
-    virtual WMError UpdateOutline(const sptr<IRemoteObject>& remoteObject, const OutlineParams& outlineParams);
-
-    sptr<IWindowManager> GetWindowManagerServiceProxy() const;
+    ~WindowAdapter() override;
 
 private:
-    friend class sptr<WindowAdapter>;
-    ~WindowAdapter() override;
-    WindowAdapter(const int32_t userId = INVALID_USER_ID);
-
     static inline SingletonDelegator<WindowAdapter> delegator;
     bool InitWMSProxy();
     bool InitSSMProxy();
@@ -267,8 +235,9 @@ private:
     /*
      * Multi user and multi screen
      */
+    explicit WindowAdapter(const int32_t userId = INVALID_USER_ID);
     void OnUserSwitch();
-    const int32_t userId_;
+    int32_t userId_;
     static std::unordered_map<int32_t, sptr<WindowAdapter>> windowAdapterMap_;
     static std::mutex windowAdapterMapMutex_;
 
@@ -276,36 +245,26 @@ private:
      * Window Recover
      */
     void ReregisterWindowManagerAgent();
-    void ReregisterWindowManagerFaultAgent(const sptr<IWindowManager>& proxy);
     void WindowManagerAndSessionRecover();
-    void RecoverSpecificZIndexSetByApp();
     WMError RecoverWindowPropertyChangeFlag();
-    uint32_t observedFlags_ = 0;
-    uint32_t interestedFlags_ = 0;
+    uint32_t observedFlags_;
+    uint32_t interestedFlags_;
     std::string appWatermarkName_;
-    std::unordered_map<WindowType, int32_t> specificZIndexMap_;
 
-    mutable std::mutex wmsProxyMutex_;
+    sptr<IWindowManager> GetWindowManagerServiceProxy() const;
+
+    mutable std::mutex mutex_;
     sptr<IWindowManager> windowManagerServiceProxy_ = nullptr;
     sptr<WMSDeathRecipient> wmsDeath_ = nullptr;
     bool isProxyValid_ = false;
-    bool recoverInitialized_ = false;
-    // above guarded by wmsProxyMutex_
-
-    std::unordered_map<int32_t, SessionRecoverCallbackFunc> sessionRecoverCallbackFuncMap_;
-    std::mutex sessionRecoverCallbackMapMutex_;
-
-    // Note: Currently, sptr does not support unordered_map<T, unordered_set<sptr<T>>>.
+    bool isRegisteredUserSwitchListener_ = false;
     std::map<WindowManagerAgentType, std::set<sptr<IWindowManagerAgent>>> windowManagerAgentMap_;
-    std::map<WindowManagerAgentType, std::set<sptr<IWindowManagerAgent>>> windowManagerAgentFaultMap_;
-    std::mutex wmAgentMapMutex_;
-    // Agent map both locked by wmAgentMapMutex_
-
+    std::map<WindowManagerAgentType, int32_t> windowManagerAgentWindowIdMap_;
+    std::map<int32_t, SessionRecoverCallbackFunc> sessionRecoverCallbackFuncMap_;
     std::mutex effectMutex_;
-    std::unordered_map<int32_t, UIEffectRecoverCallbackFunc> uiEffectRecoverCallbackFuncMap_;
-
-    std::mutex outlineMutex_;
-    OutlineRecoverCallbackFunc outlineRecoverCallbackFunc_;
+    std::map<int32_t, UIEffectRecoverCallbackFunc> uiEffectRecoverCallbackFuncMap_;
+    bool recoverInitialized_ = false;
+    // above guarded by mutex_
 };
 } // namespace Rosen
 } // namespace OHOS

@@ -130,7 +130,9 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
             }
             sptr<IWindowManagerAgent> windowManagerAgentProxy =
                 iface_cast<IWindowManagerAgent>(windowManagerAgentObject);
-            WMError errCode = RegisterWindowManagerAgent(type, windowManagerAgentProxy);
+            int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID);
+            (void)data.ReadInt32(windowId);
+            WMError errCode = RegisterWindowManagerAgent(type, windowManagerAgentProxy, windowId);
             reply.WriteInt32(static_cast<int32_t>(errCode));
             break;
         }
@@ -147,7 +149,9 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
             }
             sptr<IWindowManagerAgent> windowManagerAgentProxy =
                 iface_cast<IWindowManagerAgent>(windowManagerAgentObject);
-            WMError errCode = UnregisterWindowManagerAgent(type, windowManagerAgentProxy);
+            int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID);
+            (void)data.ReadInt32(windowId);
+            WMError errCode = UnregisterWindowManagerAgent(type, windowManagerAgentProxy, windowId);
             reply.WriteInt32(static_cast<int32_t>(errCode));
             break;
         }

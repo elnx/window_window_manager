@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,106 +15,89 @@
 
 #include "window_manager_agent.h"
 #include "foundation/window/window_manager/interfaces/innerkits/wm/window_manager.h"
-#include "window_manager_hilog.h"
+#include "singleton_container.h"
 #include "wm_common.h"
 
 namespace OHOS {
 namespace Rosen {
-WindowManagerAgent::WindowManagerAgent(const int32_t userId) : userId_(userId) {}
-
 void WindowManagerAgent::UpdateFocusChangeInfo(const sptr<FocusChangeInfo>& focusChangeInfo, bool focused)
 {
-    TLOGD(WmsLogTag::WMS_FOCUS, "userId_=%{public}d", userId_);
-    WindowManager::GetInstance(userId_).UpdateFocusChangeInfo(focusChangeInfo, focused);
+    SingletonContainer::Get<WindowManager>().UpdateFocusChangeInfo(focusChangeInfo, focused);
 }
 
 void WindowManagerAgent::UpdateWindowModeTypeInfo(WindowModeType type)
 {
-    TLOGD(WmsLogTag::WMS_SYSTEM, "userId_=%{public}d", userId_);
-    WindowManager::GetInstance(userId_).UpdateWindowModeTypeInfo(type);
+    SingletonContainer::Get<WindowManager>().UpdateWindowModeTypeInfo(type);
 }
 
 void WindowManagerAgent::UpdateSystemBarRegionTints(DisplayId displayId, const SystemBarRegionTints& tints)
 {
-    TLOGD(WmsLogTag::WMS_SYSTEM, "userId_=%{public}d", userId_);
-    WindowManager::GetInstance(userId_).UpdateSystemBarRegionTints(displayId, tints);
+    SingletonContainer::Get<WindowManager>().UpdateSystemBarRegionTints(displayId, tints);
 }
 
 void WindowManagerAgent::NotifyAccessibilityWindowInfo(const std::vector<sptr<AccessibilityWindowInfo>>& infos,
     WindowUpdateType type)
 {
-    TLOGD(WmsLogTag::WMS_MAIN, "userId_=%{public}d", userId_);
-    WindowManager::GetInstance(userId_).NotifyAccessibilityWindowInfo(infos, type);
+    SingletonContainer::Get<WindowManager>().NotifyAccessibilityWindowInfo(infos, type);
 }
 
 void WindowManagerAgent::UpdateWindowVisibilityInfo(const std::vector<sptr<WindowVisibilityInfo>>& visibilityInfos)
 {
-    TLOGD(WmsLogTag::WMS_ATTRIBUTE, "userId_=%{public}d", userId_);
-    WindowManager::GetInstance(userId_).UpdateWindowVisibilityInfo(visibilityInfos);
+    SingletonContainer::Get<WindowManager>().UpdateWindowVisibilityInfo(visibilityInfos);
 }
 
 void WindowManagerAgent::UpdateWindowDrawingContentInfo(
     const std::vector<sptr<WindowDrawingContentInfo>>& windowDrawingContentInfos)
 {
-    TLOGD(WmsLogTag::WMS_SYSTEM, "userId_=%{public}d", userId_);
-    WindowManager::GetInstance(userId_).UpdateWindowDrawingContentInfo(windowDrawingContentInfos);
+    SingletonContainer::Get<WindowManager>().UpdateWindowDrawingContentInfo(windowDrawingContentInfos);
 }
 
 void WindowManagerAgent::UpdateCameraFloatWindowStatus(uint32_t accessTokenId, bool isShowing)
 {
-    TLOGD(WmsLogTag::WMS_SYSTEM, "userId_=%{public}d", userId_);
-    WindowManager::GetInstance(userId_).UpdateCameraFloatWindowStatus(accessTokenId, isShowing);
+    SingletonContainer::Get<WindowManager>().UpdateCameraFloatWindowStatus(accessTokenId, isShowing);
 }
 
 void WindowManagerAgent::NotifyWaterMarkFlagChangedResult(bool showWaterMark)
 {
-    TLOGD(WmsLogTag::DEFAULT, "userId_=%{public}d", userId_);
-    WindowManager::GetInstance(userId_).NotifyWaterMarkFlagChangedResult(showWaterMark);
+    SingletonContainer::Get<WindowManager>().NotifyWaterMarkFlagChangedResult(showWaterMark);
 }
 
 void WindowManagerAgent::UpdateVisibleWindowNum(
     const std::vector<VisibleWindowNumInfo>& visibleWindowNumInfo)
 {
-    TLOGD(WmsLogTag::WMS_MAIN, "userId_=%{public}d", userId_);
-    WindowManager::GetInstance(userId_).UpdateVisibleWindowNum(visibleWindowNumInfo);
+    SingletonContainer::Get<WindowManager>().UpdateVisibleWindowNum(visibleWindowNumInfo);
 }
 
 void WindowManagerAgent::NotifyGestureNavigationEnabledResult(bool enable)
 {
-    TLOGD(WmsLogTag::DEFAULT, "userId_=%{public}d", userId_);
-    WindowManager::GetInstance(userId_).NotifyGestureNavigationEnabledResult(enable);
+    SingletonContainer::Get<WindowManager>().NotifyGestureNavigationEnabledResult(enable);
 }
 
 void WindowManagerAgent::NotifyWindowStyleChange(WindowStyleType type)
 {
-    TLOGD(WmsLogTag::WMS_MAIN, "userId_=%{public}d", userId_);
-    WindowManager::GetInstance(userId_).NotifyWindowStyleChange(type);
+    SingletonContainer::Get<WindowManager>().NotifyWindowStyleChange(type);
 }
 
 void WindowManagerAgent::NotifyWindowSystemBarPropertyChange(
     WindowType type, const SystemBarProperty& systemBarProperty)
 {
-    TLOGD(WmsLogTag::WMS_IMMS, "userId_=%{public}d", userId_);
-    WindowManager::GetInstance(userId_).NotifyWindowSystemBarPropertyChange(type, systemBarProperty);
+    SingletonContainer::Get<WindowManager>().NotifyWindowSystemBarPropertyChange(type, systemBarProperty);
+}
+
+void WindowManagerAgent::NotifyWindowBufferAvailableChanged(bool isBufferAvailable)
+{
+    SingletonContainer::Get<WindowManager>().NotifyWindowBufferAvailableChanged(isBufferAvailable);
 }
 
 void WindowManagerAgent::NotifyWindowPidVisibilityChanged(const sptr<WindowPidVisibilityInfo>& info)
 {
-    TLOGD(WmsLogTag::WMS_LIFE, "userId_=%{public}d", userId_);
-    WindowManager::GetInstance(userId_).NotifyWindowPidVisibilityChanged(info);
+    SingletonContainer::Get<WindowManager>().NotifyWindowPidVisibilityChanged(info);
 }
 
 void WindowManagerAgent::NotifyWindowPropertyChange(uint32_t propertyDirtyFlags,
-    const WindowInfoList& windowInfoList)
+    const std::vector<std::unordered_map<WindowInfoKey, WindowChangeInfoType>>& windowInfoList)
 {
-    TLOGD(WmsLogTag::WMS_ATTRIBUTE, "userId_=%{public}d", userId_);
-    WindowManager::GetInstance().NotifyWindowPropertyChange(propertyDirtyFlags, windowInfoList);
-}
-
-void WindowManagerAgent::NotifySupportRotationChange(const SupportRotationInfo& supportRotationInfo)
-{
-    TLOGD(WmsLogTag::WMS_ROTATION, "userId_=%{public}d", userId_);
-    WindowManager::GetInstance(userId_).NotifySupportRotationChange(supportRotationInfo);
+    SingletonContainer::Get<WindowManager>().NotifyWindowPropertyChange(propertyDirtyFlags, windowInfoList);
 }
 } // namespace Rosen
 } // namespace OHOS

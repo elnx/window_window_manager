@@ -175,6 +175,7 @@ struct UIExtensionTokenInfo {
 
 class SceneSession : public Session {
 public:
+    using WindowBufferAvailableCallback = std::function<void(bool isBufferAvailable)>;
     friend class HidumpController;
     friend class PcFoldScreenController;
     // callback for notify SceneSessionManager
@@ -264,6 +265,7 @@ public:
     virtual WSError Reconnect(const sptr<ISessionStage>& sessionStage, const sptr<IWindowEventChannel>& eventChannel,
         const std::shared_ptr<RSSurfaceNode>& surfaceNode, sptr<WindowSessionProperty> property = nullptr,
         sptr<IRemoteObject> token = nullptr, int32_t pid = -1, int32_t uid = -1);
+    void SetWindowBufferAvailableCallback(const WindowBufferAvailableCallback& callback);
     WSError ReconnectInner(sptr<WindowSessionProperty> property) REQUIRES(SCENE_GUARD);
     bool IsRecovered() const { return isRecovered_; }
     void SetRecovered(bool isRecovered) { isRecovered_ = isRecovered; }
@@ -1233,8 +1235,10 @@ protected:
     virtual void EnableCallingSessionAvoidArea() {}
     virtual void RestoreCallingSession(uint32_t callingId, const std::shared_ptr<RSTransaction>& rsTransaction) {}
     bool keyboardAvoidAreaActive_ = true;
+    WindowBufferAvailableCallback windowBufferAvailableCallback_;
 
 private:
+    void RegisterBufferAvailableCallbackToSurfaceNode();
     void NotifyAccessibilityVisibilityChange();
     void CalculateCombinedExtWindowFlags();
 

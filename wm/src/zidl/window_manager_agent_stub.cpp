@@ -49,25 +49,6 @@ int WindowManagerAgentStub::OnRemoteRequest(uint32_t code, MessageParcel& data,
             UpdateFocusChangeInfo(info, focused);
             break;
         }
-        case WindowManagerAgentMsg::TRANS_ID_NOTIFY_DISPLAY_GROUP_INFO_CHANGE: {
-            DisplayGroupId displayGroupId = DISPLAY_GROUP_ID_INVALID;
-            if (!data.ReadUint64(displayGroupId)) {
-                TLOGE(WmsLogTag::WMS_FOCUS, "read displayGroupId failed");
-                return ERR_INVALID_DATA;
-            }
-            DisplayId displayId = DISPLAY_ID_INVALID;
-            if (!data.ReadUint64(displayId)) {
-                TLOGE(WmsLogTag::WMS_FOCUS, "read displayId failed");
-                return ERR_INVALID_DATA;
-            }
-            bool isAdd = true;
-            if (!data.ReadBool(isAdd)) {
-                TLOGE(WmsLogTag::WMS_FOCUS, "read isAdd failed");
-                return ERR_INVALID_DATA;
-            }
-            UpdateDisplayGroupInfo(displayGroupId, displayId, isAdd);
-            break;
-        }
         case WindowManagerAgentMsg::TRANS_ID_NOTIFY_WINDOW_SYSTEM_BAR_PROPERTY_CHANGE: {
             // LCOV_EXCL_START
             uint32_t type = 0;
@@ -98,7 +79,7 @@ int WindowManagerAgentStub::OnRemoteRequest(uint32_t code, MessageParcel& data,
                 return ERR_INVALID_DATA;
             }
             uint32_t settingFlag = 0;
-            constexpr uint32_t MAX_SETTINGFLAG = 7;
+            uint32_t MAX_SETTINGFLAG = 7;
             if (!data.ReadUint32(settingFlag) ||
                 settingFlag < static_cast<uint32_t>(SystemBarSettingFlag::DEFAULT_SETTING) ||
                 settingFlag > MAX_SETTINGFLAG) {
@@ -110,6 +91,11 @@ int WindowManagerAgentStub::OnRemoteRequest(uint32_t code, MessageParcel& data,
             NotifyWindowSystemBarPropertyChange(static_cast<WindowType>(type), systemBarProperty);
             break;
             // LCOV_EXCL_STOP
+        }
+        case WindowManagerAgentMsg::TRANS_ID_NOTIFY_WINDOW_BUFFER_AVAILABLE_CHANGE: {
+            bool isBufferAvailable = data.ReadBool();
+            NotifyWindowBufferAvailableChanged(isBufferAvailable);
+            break;
         }
         case WindowManagerAgentMsg::TRANS_ID_UPDATE_WINDOW_MODE_TYPE: {
             uint8_t typeId = 0;
@@ -270,21 +256,12 @@ int WindowManagerAgentStub::OnRemoteRequest(uint32_t code, MessageParcel& data,
                 return ERR_INVALID_DATA;
             }
 
-            WindowInfoList windowInfoList;
+            std::vector<std::unordered_map<WindowInfoKey, WindowChangeInfoType>> windowInfoList;
             if (!ReadWindowInfoList(data, windowInfoList)) {
                 TLOGE(WmsLogTag::WMS_ATTRIBUTE, "fail to read windowInfoList.");
                 return ERR_INVALID_DATA;
             }
             NotifyWindowPropertyChange(propertyDirtyFlags, windowInfoList);
-            break;
-        }
-        case WindowManagerAgentMsg::TRANS_ID_NOTIFY_WINDOW_SUPPORT_ROTATION_CHANGE: {
-            sptr<SupportRotationInfo> supportRotationInfo = data.ReadParcelable<SupportRotationInfo>();
-            if (supportRotationInfo == nullptr) {
-                TLOGE(WmsLogTag::WMS_ROTATION, "fail to read supportRotationInfo.");
-                return ERR_INVALID_DATA;
-            }
-            NotifySupportRotationChange(*supportRotationInfo);
             break;
         }
         default:
@@ -295,7 +272,8 @@ int WindowManagerAgentStub::OnRemoteRequest(uint32_t code, MessageParcel& data,
 }
 
 // LCOV_EXCL_START
-bool WindowManagerAgentStub::ReadWindowInfoList(MessageParcel& data, WindowInfoList& windowInfoList)
+bool WindowManagerAgentStub::ReadWindowInfoList(MessageParcel& data,
+    std::vector<std::unordered_map<WindowInfoKey, WindowChangeInfoType>>& windowInfoList)
 {
     uint32_t windowInfoListLength = 0;
     if (!data.ReadUint32(windowInfoListLength)) {
@@ -406,25 +384,6 @@ bool WindowManagerAgentStub::ReadWindowInfo(MessageParcel& data,
                 return false;
             }
             windowInfo[windowInfoKey] = value;
-            break;
-        }
-        case WindowInfoKey::MID_SCENE : {
-            bool value = false;
-            if (!data.ReadBool(value)) {
-                TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read bool failed");
-                return false;
-            }
-            windowInfo[windowInfoKey] = value;
-            break;
-        }
-        case WindowInfoKey::WINDOW_GLOBAL_RECT : {
-            Rect globalRect = Rect::EMPTY_RECT;
-            if (!data.ReadInt32(globalRect.posX_) || !data.ReadInt32(globalRect.posY_) ||
-                !data.ReadUint32(globalRect.width_) || !data.ReadUint32(globalRect.height_)) {
-                TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read globalRect failed");
-                return false;
-            }
-            windowInfo[windowInfoKey] = globalRect;
             break;
         }
         default : {

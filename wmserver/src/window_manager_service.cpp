@@ -1099,8 +1099,9 @@ AvoidArea WindowManagerService::GetAvoidAreaByType(uint32_t windowId, AvoidAreaT
 }
 
 WMError WindowManagerService::RegisterWindowManagerAgent(WindowManagerAgentType type,
-    const sptr<IWindowManagerAgent>& windowManagerAgent)
+    const sptr<IWindowManagerAgent>& windowManagerAgent, int32_t windowId)
 {
+    (void)windowId;
     if (!Permission::IsSystemCalling() && !Permission::IsStartByHdcd()) {
         WLOGFE("register windowManager agent permission denied!");
         return WMError::WM_ERROR_NOT_SYSTEM_APP;
@@ -1120,8 +1121,9 @@ WMError WindowManagerService::RegisterWindowManagerAgent(WindowManagerAgentType 
 }
 
 WMError WindowManagerService::UnregisterWindowManagerAgent(WindowManagerAgentType type,
-    const sptr<IWindowManagerAgent>& windowManagerAgent)
+    const sptr<IWindowManagerAgent>& windowManagerAgent, int32_t windowId)
 {
+    (void)windowId;
     if (!Permission::IsSystemCalling() && !Permission::IsStartByHdcd()) {
         WLOGFE("unregister windowManager agent permission denied!");
         return WMError::WM_ERROR_NOT_SYSTEM_APP;

@@ -206,6 +206,7 @@ WSError SceneSession::ConnectInner(const sptr<ISessionStage>& sessionStage,
         if (ret != WSError::WS_OK) {
             return ret;
         }
+        session->RegisterBufferAvailableCallbackToSurfaceNode();
         session->NotifySingleHandTransformChange(session->GetSingleHandTransform());
         session->NotifyGlobalScaledRectChange();
         session->NotifyPropertyWhenConnect();
@@ -244,7 +245,31 @@ WSError SceneSession::Reconnect(const sptr<ISessionStage>& sessionStage, const s
         if (ret != WSError::WS_OK) {
             return ret;
         }
+        session->RegisterBufferAvailableCallbackToSurfaceNode();
         return LOCK_GUARD_EXPR(SCENE_GUARD, session->ReconnectInner(property));
+    });
+}
+
+void SceneSession::SetWindowBufferAvailableCallback(const WindowBufferAvailableCallback& callback)
+{
+    windowBufferAvailableCallback_ = callback;
+    RegisterBufferAvailableCallbackToSurfaceNode();
+}
+
+void SceneSession::RegisterBufferAvailableCallbackToSurfaceNode()
+{
+    auto surfaceNode = GetSurfaceNode();
+    if (surfaceNode == nullptr) {
+        TLOGW(WmsLogTag::WMS_LIFE, "surfaceNode is null");
+        return;
+    }
+    if (windowBufferAvailableCallback_ == nullptr) {
+        surfaceNode->SetBufferAvailableCallback({});
+        return;
+    }
+    auto callback = windowBufferAvailableCallback_;
+    surfaceNode->SetBufferAvailableCallback([callback]() {
+        callback(true);
     });
 }
 
