@@ -1001,7 +1001,7 @@ HWTEST_F(SceneSessionTest3, SendContainerModalEvent, TestSize.Level1)
  * @tc.desc: OnContainerModalEvent - test window relocation event and layout fullscreen branch
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest5, OnContainerModalEvent, TestSize.Level1)
+HWTEST_F(SceneSessionTest3, OnContainerModalEvent, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "OnContainerModalEvent";
