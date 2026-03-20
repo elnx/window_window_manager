@@ -200,7 +200,7 @@ void WindowManagerAgentProxy::NotifyWindowSystemBarPropertyChange(
     }
 }
 
-void WindowManagerAgentProxy::NotifyRootSceneBufferAvailableChanged(bool isBufferAvailable)
+void WindowManagerAgentProxy::NotifyWindowBufferAvailableChanged(bool isBufferAvailable)
 {
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
@@ -219,7 +219,7 @@ void WindowManagerAgentProxy::NotifyRootSceneBufferAvailableChanged(bool isBuffe
         return;
     }
     if (remote->SendRequest(
-        static_cast<uint32_t>(WindowManagerAgentMsg::TRANS_ID_NOTIFY_ROOT_SCENE_BUFFER_AVAILABLE_CHANGE),
+        static_cast<uint32_t>(WindowManagerAgentMsg::TRANS_ID_NOTIFY_WINDOW_BUFFER_AVAILABLE_CHANGE),
         data, reply, option) != ERR_NONE) {
         WLOGFE("SendRequest failed");
     }

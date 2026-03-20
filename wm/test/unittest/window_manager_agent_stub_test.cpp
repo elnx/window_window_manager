@@ -226,11 +226,11 @@ HWTEST_F(WindowManagerAgentStubTest, OnRemoteRequest10, TestSize.Level1)
 }
 
 /**
- * @tc.name: OnRemoteRequestRootSceneBufferAvailable
- * @tc.desc: test TRANS_ID_NOTIFY_ROOT_SCENE_BUFFER_AVAILABLE_CHANGE success
+ * @tc.name: OnRemoteRequestWindowBufferAvailable
+ * @tc.desc: test TRANS_ID_NOTIFY_WINDOW_BUFFER_AVAILABLE_CHANGE success
  * @tc.type: FUNC
  */
-HWTEST_F(WindowManagerAgentStubTest, OnRemoteRequestRootSceneBufferAvailable, TestSize.Level1)
+HWTEST_F(WindowManagerAgentStubTest, OnRemoteRequestWindowBufferAvailable, TestSize.Level1)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -239,7 +239,7 @@ HWTEST_F(WindowManagerAgentStubTest, OnRemoteRequestRootSceneBufferAvailable, Te
     data.WriteInterfaceToken(WindowManagerAgentStub::GetDescriptor());
     data.WriteBool(true);
     uint32_t code = static_cast<uint32_t>(
-        IWindowManagerAgent::WindowManagerAgentMsg::TRANS_ID_NOTIFY_ROOT_SCENE_BUFFER_AVAILABLE_CHANGE);
+        IWindowManagerAgent::WindowManagerAgentMsg::TRANS_ID_NOTIFY_WINDOW_BUFFER_AVAILABLE_CHANGE);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
 }

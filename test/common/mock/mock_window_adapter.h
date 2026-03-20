@@ -44,10 +44,10 @@ public:
     MOCK_METHOD2(GetModeChangeHotZones, WMError(DisplayId displayId, ModeChangeHotZones& hotZones));
     MOCK_METHOD3(NotifyServerReadyToMoveOrDrag, void(uint32_t windowId, sptr<WindowProperty>& windowProperty,
         sptr<MoveDragProperty>& moveDragProperty));
-    MOCK_METHOD2(RegisterWindowManagerAgent, WMError(WindowManagerAgentType type,
-                                                const sptr<IWindowManagerAgent>& windowManagerAgent));
-    MOCK_METHOD2(UnregisterWindowManagerAgent, WMError(WindowManagerAgentType type,
-                                                const sptr<IWindowManagerAgent>& windowManagerAgent));
+    MOCK_METHOD3(RegisterWindowManagerAgent, WMError(WindowManagerAgentType type,
+        const sptr<IWindowManagerAgent>& windowManagerAgent, int32_t windowId));
+    MOCK_METHOD3(UnregisterWindowManagerAgent, WMError(WindowManagerAgentType type,
+        const sptr<IWindowManagerAgent>& windowManagerAgent, int32_t windowId));
     MOCK_METHOD1(GetVisibilityWindowInfo, WMError(std::vector<sptr<WindowVisibilityInfo>>& infos));
     MOCK_METHOD1(GetAccessibilityWindowInfo, WMError(std::vector<sptr<AccessibilityWindowInfo>>& infos));
     MOCK_METHOD2(GetUnreliableWindowInfo, WMError(int32_t windowId, std::vector<sptr<UnreliableWindowInfo>>& infos));

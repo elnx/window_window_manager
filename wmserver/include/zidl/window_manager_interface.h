@@ -122,9 +122,11 @@ public:
         bool isAsyncTask = false) = 0;
     virtual WMError SetWindowGravity(uint32_t windowId, WindowGravity gravity, uint32_t percent) = 0;
     virtual WMError RegisterWindowManagerAgent(WindowManagerAgentType type,
-        const sptr<IWindowManagerAgent>& windowManagerAgent) = 0;
+        const sptr<IWindowManagerAgent>& windowManagerAgent,
+        int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID)) = 0;
     virtual WMError UnregisterWindowManagerAgent(WindowManagerAgentType type,
-        const sptr<IWindowManagerAgent>& windowManagerAgent) = 0;
+        const sptr<IWindowManagerAgent>& windowManagerAgent,
+        int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID)) = 0;
     virtual WMError RegisterWindowPropertyChangeAgent(WindowInfoKey windowInfoKey, uint32_t interestInfo,
         const sptr<IWindowManagerAgent>& windowManagerAgent) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
     virtual WMError UnregisterWindowPropertyChangeAgent(WindowInfoKey windowInfoKey, uint32_t interestInfo,

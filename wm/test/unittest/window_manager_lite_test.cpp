@@ -186,7 +186,7 @@ HWTEST_F(WindowManagerLiteTest, NotifyAccessibilityWindowInfo, TestSize.Level1)
     lite.pImpl_->NotifyAccessibilityWindowInfo(infos, type);
 
     std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
-    EXPECT_CALL(m->Mock(), RegisterWindowManagerAgent(_, _)).Times(1).WillOnce(Return(WMError::WM_OK));
+    EXPECT_CALL(m->Mock(), RegisterWindowManagerAgent(_, _, _)).Times(1).WillOnce(Return(WMError::WM_OK));
     sptr<TestWindowUpdateListener> listener = sptr<TestWindowUpdateListener>::MakeSptr();
     windowManager->RegisterWindowUpdateListener(listener);
     lite.pImpl_->NotifyAccessibilityWindowInfo(infos, type);
@@ -565,7 +565,7 @@ HWTEST_F(WindowManagerLiteTest, NotifyWindowVisibilityInfoChanged02, TestSize.Le
     auto& windowManager = WindowManagerLite::GetInstance();
     sptr<TestVisibilityChangedListener> listener = sptr<TestVisibilityChangedListener>::MakeSptr();
     std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
-    EXPECT_CALL(m->Mock(), RegisterWindowManagerAgent(_, _)).Times(1).WillOnce(Return(WMError::WM_OK));
+    EXPECT_CALL(m->Mock(), RegisterWindowManagerAgent(_, _, _)).Times(1).WillOnce(Return(WMError::WM_OK));
     ASSERT_EQ(WMError::WM_OK, windowManager.RegisterVisibilityChangedListener(listener));
 
     std::vector<sptr<WindowVisibilityInfo>> windowVisibilityInfos;

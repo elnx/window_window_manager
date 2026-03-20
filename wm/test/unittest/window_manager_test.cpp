@@ -183,11 +183,11 @@ public:
     }
 };
 
-class TestRootSceneBufferAvailableChangedListener : public IRootSceneBufferAvailableChangedListener {
+class TestWindowBufferAvailableChangedListener : public IWindowBufferAvailableChangedListener {
 public:
-    void OnRootSceneBufferAvailableChanged(bool isBufferAvailable)
+    void OnWindowBufferAvailableChanged(bool isBufferAvailable)
     {
-        TLOGI(WmsLogTag::DMS, "TestRootSceneBufferAvailableChangedListener, isBufferAvailable:%{public}d",
+        TLOGI(WmsLogTag::DMS, "TestWindowBufferAvailableChangedListener, isBufferAvailable:%{public}d",
             isBufferAvailable);
     }
 };
@@ -1275,36 +1275,38 @@ HWTEST_F(WindowManagerTest, UnregisterDrawingContentChangedListener01, TestSize.
 }
 
 /**
- * @tc.name: RegisterRootSceneBufferAvailableChangedListener01
- * @tc.desc: check RegisterRootSceneBufferAvailableChangedListener
+ * @tc.name: RegisterWindowBufferAvailableChangedListener01
+ * @tc.desc: check RegisterWindowBufferAvailableChangedListener
  * @tc.type: FUNC
  */
-HWTEST_F(WindowManagerTest, RegisterRootSceneBufferAvailableChangedListener01, TestSize.Level1)
+HWTEST_F(WindowManagerTest, RegisterWindowBufferAvailableChangedListener01, TestSize.Level1)
 {
     WMError ret;
-    sptr<IRootSceneBufferAvailableChangedListener> listener =
-        sptr<TestRootSceneBufferAvailableChangedListener>::MakeSptr();
-    ret = WindowManager::GetInstance().RegisterRootSceneBufferAvailableChangedListener(listener);
+    constexpr int32_t windowId = 1;
+    sptr<IWindowBufferAvailableChangedListener> listener =
+        sptr<TestWindowBufferAvailableChangedListener>::MakeSptr();
+    ret = WindowManager::GetInstance().RegisterWindowBufferAvailableChangedListener(windowId, listener);
     ASSERT_NE(WMError::WM_OK, ret);
 
-    ret = WindowManager::GetInstance().RegisterRootSceneBufferAvailableChangedListener(nullptr);
+    ret = WindowManager::GetInstance().RegisterWindowBufferAvailableChangedListener(windowId, nullptr);
     ASSERT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 }
 
 /**
- * @tc.name: UnregisterRootSceneBufferAvailableChangedListener01
- * @tc.desc: check UnregisterRootSceneBufferAvailableChangedListener
+ * @tc.name: UnregisterWindowBufferAvailableChangedListener01
+ * @tc.desc: check UnregisterWindowBufferAvailableChangedListener
  * @tc.type: FUNC
  */
-HWTEST_F(WindowManagerTest, UnregisterRootSceneBufferAvailableChangedListener01, TestSize.Level1)
+HWTEST_F(WindowManagerTest, UnregisterWindowBufferAvailableChangedListener01, TestSize.Level1)
 {
     WMError ret;
-    sptr<IRootSceneBufferAvailableChangedListener> listener =
-        sptr<TestRootSceneBufferAvailableChangedListener>::MakeSptr();
-    ret = WindowManager::GetInstance().UnregisterRootSceneBufferAvailableChangedListener(listener);
+    constexpr int32_t windowId = 1;
+    sptr<IWindowBufferAvailableChangedListener> listener =
+        sptr<TestWindowBufferAvailableChangedListener>::MakeSptr();
+    ret = WindowManager::GetInstance().UnregisterWindowBufferAvailableChangedListener(windowId, listener);
     ASSERT_EQ(WMError::WM_OK, ret);
 
-    ret = WindowManager::GetInstance().UnregisterRootSceneBufferAvailableChangedListener(nullptr);
+    ret = WindowManager::GetInstance().UnregisterWindowBufferAvailableChangedListener(windowId, nullptr);
     ASSERT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 }
 
@@ -2232,12 +2234,12 @@ HWTEST_F(WindowManagerTest, RegisterRectChangedListener01, Function | SmallTest 
     sptr<TestWindowRectChangedListener> listener = sptr<TestWindowRectChangedListener>::MakeSptr();
     std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
  
-    EXPECT_CALL(m->Mock(), RegisterWindowManagerAgent(_, _)).Times(1).WillOnce(Return(WMError::WM_OK));
+    EXPECT_CALL(m->Mock(), RegisterWindowManagerAgent(_, _, _)).Times(1).WillOnce(Return(WMError::WM_OK));
     EXPECT_EQ(WMError::WM_OK, windowManager.RegisterRectChangedListener(listener));
     EXPECT_EQ(0, windowManager.pImpl_->windowRectChangeListeners_.size());
  
     // to check that the same listner can not be registered twice
-    EXPECT_CALL(m->Mock(), RegisterWindowManagerAgent(_, _)).Times(1).WillOnce(Return(WMError::WM_OK));
+    EXPECT_CALL(m->Mock(), RegisterWindowManagerAgent(_, _, _)).Times(1).WillOnce(Return(WMError::WM_OK));
     EXPECT_EQ(WMError::WM_OK, windowManager.RegisterRectChangedListener(listener));
     EXPECT_EQ(0, windowManager.pImpl_->windowRectChangeListeners_.size());
  

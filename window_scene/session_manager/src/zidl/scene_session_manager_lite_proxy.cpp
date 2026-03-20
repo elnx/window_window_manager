@@ -928,7 +928,7 @@ void SceneSessionManagerLiteProxy::GetFocusWindowInfo(FocusChangeInfo& focusInfo
 }
 
 WMError SceneSessionManagerLiteProxy::RegisterWindowManagerAgent(WindowManagerAgentType type,
-    const sptr<IWindowManagerAgent>& windowManagerAgent)
+    const sptr<IWindowManagerAgent>& windowManagerAgent, int32_t windowId)
 {
     MessageOption option;
     MessageParcel reply;
@@ -950,6 +950,10 @@ WMError SceneSessionManagerLiteProxy::RegisterWindowManagerAgent(WindowManagerAg
 
     if (!data.WriteRemoteObject(windowManagerAgent->AsObject())) {
         WLOGFE("Write IWindowManagerAgent failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteInt32(windowId)) {
+        WLOGFE("Write windowId failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
 
@@ -968,7 +972,7 @@ WMError SceneSessionManagerLiteProxy::RegisterWindowManagerAgent(WindowManagerAg
 }
 
 WMError SceneSessionManagerLiteProxy::UnregisterWindowManagerAgent(WindowManagerAgentType type,
-    const sptr<IWindowManagerAgent>& windowManagerAgent)
+    const sptr<IWindowManagerAgent>& windowManagerAgent, int32_t windowId)
 {
     MessageParcel reply;
     MessageOption option;
@@ -990,6 +994,10 @@ WMError SceneSessionManagerLiteProxy::UnregisterWindowManagerAgent(WindowManager
 
     if (!data.WriteRemoteObject(windowManagerAgent->AsObject())) {
         WLOGFE("Write IWindowManagerAgent failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteInt32(windowId)) {
+        WLOGFE("Write windowId failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
 

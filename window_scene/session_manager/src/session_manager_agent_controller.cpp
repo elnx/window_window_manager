@@ -289,14 +289,19 @@ void SessionManagerAgentController::NotifyWindowSystemBarPropertyChange(
     }
 }
 
-void SessionManagerAgentController::NotifyRootSceneBufferAvailableChanged(bool isBufferAvailable)
+void SessionManagerAgentController::NotifyWindowBufferAvailableChanged(int32_t pid, bool isBufferAvailable)
 {
-    for (auto& agent : smAgentContainer_.GetAgentsByType(
-        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_ROOT_SCENE_BUFFER_AVAILABLE)) {
-        if (agent != nullptr) {
-            agent->NotifyRootSceneBufferAvailableChanged(isBufferAvailable);
-        }
+    std::lock_guard<std::mutex> lock(windowManagerAgentPidMapMutex_);
+    auto pidIter = windowManagerPidAgentMap_.find(pid);
+    if (pidIter == windowManagerPidAgentMap_.end()) {
+        return;
     }
+    auto& typeAgentMap = pidIter->second;
+    auto typeAgentIter = typeAgentMap.find(WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_BUFFER_AVAILABLE);
+    if (typeAgentIter == typeAgentMap.end() || typeAgentIter->second == nullptr) {
+        return;
+    }
+    typeAgentIter->second->NotifyWindowBufferAvailableChanged(isBufferAvailable);
 }
 
 void SessionManagerAgentController::NotifyWindowPropertyChange(uint32_t propertyDirtyFlags,
@@ -310,10 +315,5 @@ void SessionManagerAgentController::NotifyWindowPropertyChange(uint32_t property
     }
 }
 
-bool SessionManagerAgentController::HasWindowManagerAgent(WindowManagerAgentType type)
-{
-    auto agents = smAgentContainer_.GetAgentsByType(type);
-    return !agents.empty();
-}
 } // namespace Rosen
 } // namespace OHOS

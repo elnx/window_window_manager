@@ -81,7 +81,7 @@ sptr<WindowAdapterLite> WindowAdapterLite::GetInstance(const int32_t userId)
 }
 
 WMError WindowAdapterLite::RegisterWindowManagerAgent(WindowManagerAgentType type,
-    const sptr<IWindowManagerAgent>& windowManagerAgent)
+    const sptr<IWindowManagerAgent>& windowManagerAgent, int32_t windowId)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
 
@@ -96,17 +96,17 @@ WMError WindowAdapterLite::RegisterWindowManagerAgent(WindowManagerAgentType typ
         windowManagerLiteAgentMap_[type].insert(windowManagerAgent);
     }
 
-    return wmsProxy->RegisterWindowManagerAgent(type, windowManagerAgent);
+    return wmsProxy->RegisterWindowManagerAgent(type, windowManagerAgent, windowId);
 }
 
 WMError WindowAdapterLite::UnregisterWindowManagerAgent(WindowManagerAgentType type,
-    const sptr<IWindowManagerAgent>& windowManagerAgent)
+    const sptr<IWindowManagerAgent>& windowManagerAgent, int32_t windowId)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
 
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    auto ret = wmsProxy->UnregisterWindowManagerAgent(type, windowManagerAgent);
+    auto ret = wmsProxy->UnregisterWindowManagerAgent(type, windowManagerAgent, windowId);
 
     std::lock_guard<std::mutex> lock(windowManagerLiteAgentMapMutex_);
     if (windowManagerLiteAgentMap_.find(type) == windowManagerLiteAgentMap_.end()) {

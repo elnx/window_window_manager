@@ -1650,7 +1650,6 @@ void SceneSessionManager::CreateRootSceneSession()
     rootSceneSession_->RegisterGetStatusBarConstantlyShowFunc([this](DisplayId displayId, bool& isVisible) {
         return this->GetStatusBarConstantlyShow(displayId, isVisible);
     });
-    UpdateRootSceneBufferAvailableCallback();
 }
 
 void SceneSessionManager::RegisterRootSceneSession()
@@ -1674,30 +1673,98 @@ sptr<RootSceneSession> SceneSessionManager::GetRootSceneSession()
     return rootSceneSession_;
 }
 
-void SceneSessionManager::UpdateRootSceneBufferAvailableCallback()
+WMError SceneSessionManager::CheckAndGetWindowBufferAvailableSession(int32_t windowId, sptr<SceneSession>& sceneSession)
 {
-    if (rootSceneSession_ == nullptr) {
-        TLOGD(WmsLogTag::WMS_LIFE, "rootSceneSession is null");
-        return;
+    sceneSession = GetSceneSession(windowId);
+    if (sceneSession == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "sceneSession is null, windowId: %{public}d", windowId);
+        return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    if (rootSceneBufferAvailableCallback_ == nullptr) {
-        rootSceneBufferAvailableCallback_ = [this](bool isBufferAvailable) {
-            if (taskScheduler_ == nullptr) {
-                TLOGE(WmsLogTag::WMS_LIFE, "taskScheduler is null");
-                return;
+    constexpr uint32_t SYSTEM_WINDOW_TYPE_BASE = 2000;
+    if (static_cast<uint32_t>(sceneSession->GetWindowType()) < SYSTEM_WINDOW_TYPE_BASE) {
+        TLOGE(WmsLogTag::WMS_LIFE, "windowType is invalid, windowId: %{public}d, windowType: %{public}u",
+            windowId, static_cast<uint32_t>(sceneSession->GetWindowType()));
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+    return WMError::WM_OK;
+}
+
+WMError SceneSessionManager::RegisterWindowBufferAvailableCallback(int32_t windowId, int32_t callingPid)
+{
+    auto pidIter = windowBufferAvailablePidMap_.find(callingPid);
+    if (pidIter != windowBufferAvailablePidMap_.end()) {
+        if (pidIter->second == windowId) {
+            return WMError::WM_OK;
+        }
+        UnregisterWindowBufferAvailableCallback(pidIter->second, callingPid);
+    }
+
+    auto countIter = windowBufferAvailableRefCountMap_.find(windowId);
+    if (countIter != windowBufferAvailableRefCountMap_.end()) {
+        countIter->second++;
+        windowBufferAvailablePidMap_[callingPid] = windowId;
+        return WMError::WM_OK;
+    }
+
+    sptr<SceneSession> sceneSession = nullptr;
+    WMError ret = CheckAndGetWindowBufferAvailableSession(windowId, sceneSession);
+    if (ret != WMError::WM_OK) {
+        return ret;
+    }
+    if (taskScheduler_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "taskScheduler is null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+
+    std::function<void(bool)> callback = [this, windowId](bool isBufferAvailable) {
+        if (taskScheduler_ == nullptr) {
+            TLOGE(WmsLogTag::WMS_LIFE, "taskScheduler is null");
+            return;
+        }
+        taskScheduler_->PostAsyncTask([this, windowId, isBufferAvailable]() {
+            for (const auto& [pid, targetWindowId] : windowBufferAvailablePidMap_) {
+                if (targetWindowId == windowId) {
+                    SessionManagerAgentController::GetInstance().NotifyWindowBufferAvailableChanged(pid,
+                        isBufferAvailable);
+                }
             }
-            taskScheduler_->PostAsyncTask([isBufferAvailable]() {
-                SessionManagerAgentController::GetInstance().NotifyRootSceneBufferAvailableChanged(isBufferAvailable);
-            }, "NotifyRootSceneBufferAvailableChanged");
-        };
-    }
-    bool hasRootSceneBufferAvailableAgent = SessionManagerAgentController::GetInstance().HasWindowManagerAgent(
-        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_ROOT_SCENE_BUFFER_AVAILABLE);
-    if (hasRootSceneBufferAvailableAgent) {
-        rootSceneSession_->SetRootSceneBufferAvailableCallback(rootSceneBufferAvailableCallback_);
+        }, "NotifyWindowBufferAvailableChanged");
+    };
+    sceneSession->SetWindowBufferAvailableCallback(callback);
+    windowBufferAvailableCallbackMap_[windowId] = callback;
+    windowBufferAvailableRefCountMap_[windowId] = 1;
+    windowBufferAvailablePidMap_[callingPid] = windowId;
+    return WMError::WM_OK;
+}
+
+void SceneSessionManager::UnregisterWindowBufferAvailableCallback(int32_t windowId, int32_t callingPid)
+{
+    auto pidIter = windowBufferAvailablePidMap_.find(callingPid);
+    if (pidIter == windowBufferAvailablePidMap_.end()) {
         return;
     }
-    rootSceneSession_->SetRootSceneBufferAvailableCallback(nullptr);
+    int32_t targetWindowId = pidIter->second;
+    if (windowId > static_cast<int32_t>(INVALID_WINDOW_ID) && targetWindowId != windowId) {
+        TLOGW(WmsLogTag::WMS_LIFE, "windowId does not match, input: %{public}d, target: %{public}d",
+            windowId, targetWindowId);
+    }
+    windowBufferAvailablePidMap_.erase(pidIter);
+
+    auto countIter = windowBufferAvailableRefCountMap_.find(targetWindowId);
+    if (countIter == windowBufferAvailableRefCountMap_.end()) {
+        return;
+    }
+    if (countIter->second > 1) {
+        countIter->second--;
+        return;
+    }
+
+    windowBufferAvailableRefCountMap_.erase(countIter);
+    windowBufferAvailableCallbackMap_.erase(targetWindowId);
+    auto sceneSession = GetSceneSession(targetWindowId);
+    if (sceneSession != nullptr) {
+        sceneSession->SetWindowBufferAvailableCallback(nullptr);
+    }
 }
 
 void SceneSessionManager::UpdateRootSceneAvoidArea()
@@ -10889,7 +10956,7 @@ WMError SceneSessionManager::UnregisterWindowPropertyChangeAgent(WindowInfoKey w
 }
 
 WMError SceneSessionManager::RegisterWindowManagerAgent(WindowManagerAgentType type,
-    const sptr<IWindowManagerAgent>& windowManagerAgent)
+    const sptr<IWindowManagerAgent>& windowManagerAgent, int32_t windowId)
 {
     if (type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_SYSTEM_BAR ||
         type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_GESTURE_NAVIGATION_ENABLED ||
@@ -10909,7 +10976,7 @@ WMError SceneSessionManager::RegisterWindowManagerAgent(WindowManagerAgentType t
         type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS ||
         type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_MODE ||
         type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_PID_VISIBILITY ||
-        type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_ROOT_SCENE_BUFFER_AVAILABLE ||
+        type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_BUFFER_AVAILABLE ||
         type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY) {
         if (!SessionPermission::IsSACalling()) {
             TLOGE(WmsLogTag::WMS_LIFE, "permission denied!");
@@ -10921,12 +10988,23 @@ WMError SceneSessionManager::RegisterWindowManagerAgent(WindowManagerAgentType t
         return WMError::WM_ERROR_NULLPTR;
     }
     const auto callingPid = IPCSkeleton::GetCallingRealPid();
-    auto task = [this, windowManagerAgent, type, callingPid]() {
+    auto task = [this, windowManagerAgent, type, callingPid, windowId]() {
+        if (type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_BUFFER_AVAILABLE) {
+            sptr<SceneSession> sceneSession = nullptr;
+            WMError ret = CheckAndGetWindowBufferAvailableSession(windowId, sceneSession);
+            if (ret != WMError::WM_OK) {
+                return ret;
+            }
+        }
         auto ret = SessionManagerAgentController::GetInstance()
             .RegisterWindowManagerAgent(windowManagerAgent, type, callingPid);
         if (ret == WMError::WM_OK &&
-            type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_ROOT_SCENE_BUFFER_AVAILABLE) {
-            UpdateRootSceneBufferAvailableCallback();
+            type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_BUFFER_AVAILABLE) {
+            ret = RegisterWindowBufferAvailableCallback(windowId, callingPid);
+            if (ret != WMError::WM_OK) {
+                SessionManagerAgentController::GetInstance()
+                    .UnregisterWindowManagerAgent(windowManagerAgent, type, callingPid);
+            }
         }
         return ret;
     };
@@ -10934,7 +11012,7 @@ WMError SceneSessionManager::RegisterWindowManagerAgent(WindowManagerAgentType t
 }
 
 WMError SceneSessionManager::UnregisterWindowManagerAgent(WindowManagerAgentType type,
-    const sptr<IWindowManagerAgent>& windowManagerAgent)
+    const sptr<IWindowManagerAgent>& windowManagerAgent, int32_t windowId)
 {
     if (type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_SYSTEM_BAR ||
         type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_GESTURE_NAVIGATION_ENABLED ||
@@ -10949,7 +11027,7 @@ WMError SceneSessionManager::UnregisterWindowManagerAgent(WindowManagerAgentType
         type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_VISIBLE_WINDOW_NUM ||
         type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS ||
         type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_MODE ||
-        type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_ROOT_SCENE_BUFFER_AVAILABLE ||
+        type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_BUFFER_AVAILABLE ||
         type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY) {
         if (!SessionPermission::IsSACalling()) {
             TLOGE(WmsLogTag::WMS_LIFE, "IsSACalling permission denied!");
@@ -10961,12 +11039,12 @@ WMError SceneSessionManager::UnregisterWindowManagerAgent(WindowManagerAgentType
         return WMError::WM_ERROR_NULLPTR;
     }
     const auto callingPid = IPCSkeleton::GetCallingRealPid();
-    auto task = [this, windowManagerAgent, type, callingPid]() {
+    auto task = [this, windowManagerAgent, type, callingPid, windowId]() {
         auto ret = SessionManagerAgentController::GetInstance()
             .UnregisterWindowManagerAgent(windowManagerAgent, type, callingPid);
         if (ret == WMError::WM_OK &&
-            type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_ROOT_SCENE_BUFFER_AVAILABLE) {
-            UpdateRootSceneBufferAvailableCallback();
+            type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_BUFFER_AVAILABLE) {
+            UnregisterWindowBufferAvailableCallback(windowId, callingPid);
         }
         return ret;
     };

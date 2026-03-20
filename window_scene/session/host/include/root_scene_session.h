@@ -29,7 +29,6 @@ class RootSceneSession : public SceneSession {
 public:
     using LoadContentFunc =
         std::function<void(const std::string&, napi_env, napi_value, AbilityRuntime::Context*)>;
-    using RootSceneBufferAvailableCallback = std::function<void(bool isBufferAvailable)>;
     RootSceneSession() : SceneSession({}, nullptr) {}
     explicit RootSceneSession(const sptr<SpecificSessionCallback>& specificCallback)
         : SceneSession({}, specificCallback) {}
@@ -38,15 +37,6 @@ public:
     void SetLoadContentFunc(const LoadContentFunc& loadContentFunc);
     void LoadContent(
         const std::string& contentUrl, napi_env env, napi_value storage, AbilityRuntime::Context* context);
-    void SetRootSceneBufferAvailableCallback(const RootSceneBufferAvailableCallback& callback);
-
-    WSError ConnectInner(const sptr<ISessionStage>& sessionStage, const sptr<IWindowEventChannel>& eventChannel,
-        const std::shared_ptr<RSSurfaceNode>& surfaceNode, SystemSessionConfig& systemConfig,
-        sptr<WindowSessionProperty> property = nullptr, sptr<IRemoteObject> token = nullptr,
-        int32_t pid = -1, int32_t uid = -1, const std::string& identityToken = "") override;
-    WSError Reconnect(const sptr<ISessionStage>& sessionStage, const sptr<IWindowEventChannel>& eventChannel,
-        const std::shared_ptr<RSSurfaceNode>& surfaceNode, sptr<WindowSessionProperty> property = nullptr,
-        sptr<IRemoteObject> token = nullptr, int32_t pid = -1, int32_t uid = -1) override;
 
     /*
      * Window Layout
@@ -61,10 +51,7 @@ public:
     WSError UpdateAvoidArea(const sptr<AvoidArea>& avoidArea, AvoidAreaType type) override;
 
 private:
-    void RegisterBufferAvailableCallbackToSurfaceNode();
-
     LoadContentFunc loadContentFunc_;
-    RootSceneBufferAvailableCallback rootSceneBufferAvailableCallback_;
 
     /*
      * Window Immersive

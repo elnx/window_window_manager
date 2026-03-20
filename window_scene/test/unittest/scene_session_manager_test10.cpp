@@ -355,12 +355,12 @@ HWTEST_F(SceneSessionManagerTest10, TestRegisterWindowManagerAgent_010, TestSize
 /**
  * @tc.name: TestRegisterWindowManagerAgent_011
  * @tc.desc: Test RegisterWindowManagerAgent with WindowManagerAgentType
- *           WINDOW_MANAGER_AGENT_TYPE_ROOT_SCENE_BUFFER_AVAILABLE
+ *           WINDOW_MANAGER_AGENT_TYPE_WINDOW_BUFFER_AVAILABLE
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest10, TestRegisterWindowManagerAgent_011, TestSize.Level1)
 {
-    WindowManagerAgentType type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_ROOT_SCENE_BUFFER_AVAILABLE;
+    WindowManagerAgentType type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_BUFFER_AVAILABLE;
     sptr<IWindowManagerAgent> windowManagerAgent;
     auto res = ssm_->RegisterWindowManagerAgent(type, windowManagerAgent);
     ASSERT_EQ(res, WMError::WM_ERROR_INVALID_PERMISSION);
