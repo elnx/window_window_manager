@@ -726,12 +726,12 @@ WMError SystemSession::RestoreFloatMainWindow(const std::shared_ptr<AAFwk::WantP
             return WMError::WM_ERROR_START_ABILITY_FAILED;
         }
         {
-            std::lock_guard<std::mutex> lock(session->floatWindowDownEventMutex_);
-            if (session->floatWindowDownEventCnt_ == 0) {
+            std::lock_guard<std::mutex> lock(session->floatDownEventMutex_);
+            if (session->floatDownEventCnt_ == 0) {
                 TLOGE(WmsLogTag::WMS_SYSTEM, "%{public}s no enough click, deny", where);
                 return WMError::WM_ERROR_INVALID_CALLING;
             }
-            session->floatWindowDownEventCnt_ = 0;
+            session->floatDownEventCnt_ = 0;
         }
         TLOGI(WmsLogTag::WMS_SYSTEM, "%{public}s restore float main window", where);
         session->NotifyRestoreFloatMainWindow(wantParameters);
@@ -741,7 +741,7 @@ WMError SystemSession::RestoreFloatMainWindow(const std::shared_ptr<AAFwk::WantP
 
 void SystemSession::NotifyRestoreFloatMainWindow(const std::shared_ptr<AAFwk::WantParams>& wantParameters)
 {
-    TLOGI(WmsLogTag::WMS_SYSTEM, "Notify RestoreFloatingBallMainwindow");
+    TLOGI(WmsLogTag::WMS_SYSTEM, "Notify NotifyRestoreFloatMainWindow");
     PostTask(
         [weakThis = wptr(this), wantParameters, where = __func__] {
             auto session = weakThis.promote();
@@ -880,6 +880,51 @@ WMError SystemSession::UpdateFloatView(const FloatViewTemplateInfo& fwTemplateIn
     };
     PostTask(std::move(task), __func__);
     return WMError::WM_OK;
+}
+
+WMError SystemSession::RestoreFloatViewMainWindow(const std::shared_ptr<AAFwk::WantParams>& wantParameters)
+{
+    int32_t callingPid = IPCSkeleton::GetCallingPid();
+    return PostSyncTask([weakThis = wptr(this), callingPid, wantParameters, where = __func__]() {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "%{public}s session is null", where);
+            return WMError::WM_ERROR_INVALID_OPERATION;
+        }
+        auto parentSession = session->GetParentSession();
+        if (parentSession == nullptr) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "cannot find parent session");
+            return WMError::WM_ERROR_INVALID_WINDOW;
+        }
+        if (callingPid != session->GetCallingPid()) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "%{public}s permission denied, not call by the same process", where);
+            return WMError::WM_ERROR_INVALID_OPERATION;
+        }
+        if (!session->IsSessionForeground()) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "%{public}s window state is not at foreground or active", where);
+            return WMError::WM_ERROR_FW_RESTORE_MAIN_WINDOW_FAILED;
+        }
+        if (!session->getIsRecentStateFunc_) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "cannot get recent func");
+            return WMError::WM_ERROR_SYSTEM_ABNORMALLY;
+        }
+        if ((parentSession->IsSessionForeground() && !parentSession->GetForegroundInteractiveStatus()) ||
+            session->getIsRecentStateFunc_()) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "parent window is at foreground but not interactive");
+            return WMError::WM_ERROR_FW_RESTORE_MAIN_WINDOW_FAILED;
+        }
+        {
+            std::lock_guard<std::mutex> lock(session->floatDownEventMutex_);
+            if (session->floatDownEventCnt_ == 0) {
+                TLOGE(WmsLogTag::WMS_SYSTEM, "%{public}s no enough click, deny", where);
+                return WMError::WM_ERROR_FW_RESTORE_MAIN_WINDOW_FAILED;
+            }
+            session->floatDownEventCnt_ = 0;
+        }
+        TLOGI(WmsLogTag::WMS_SYSTEM, "%{public}s restore main window", where);
+        session->NotifyRestoreFloatMainWindow(wantParameters);
+        return WMError::WM_OK;
+    });
 }
 
 void SystemSession::NotifyUpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo)

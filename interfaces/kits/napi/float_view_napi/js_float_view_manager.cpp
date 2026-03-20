@@ -159,7 +159,7 @@ napi_value JsFloatViewManager::IsFloatViewEnabled(napi_env env, napi_callback_in
 
 napi_value JsFloatViewManager::OnIsFloatViewEnabled(napi_env env, napi_callback_info info)
 {
-    bool isSupportFloatView = FloatViewManager::IsSupportFloatView();
+    bool isSupportFloatView = FloatViewManager::isSupportFloatView;
     return CreateJsValue(env, isSupportFloatView);
 }
 

@@ -248,6 +248,7 @@ public:
      */
     void NotifyFloatViewPrepareClose() override;
     WMError UpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo) override;
+    WMError RestoreFloatViewMainWindow(const std::shared_ptr<AAFwk::WantParams>& wantParams) override;
 private:
     static inline BrokerDelegator<SessionProxy> delegator_;
 };

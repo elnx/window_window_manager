@@ -20,6 +20,7 @@
 #include "window.h"
 #include "wm_common.h"
 #include "float_view_option.h"
+#include "napi_common_want.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -31,6 +32,7 @@ public:
     WMError StartFloatView();
     WMError StopFloatViewFromClient();
     WMError StopFloatView();
+    WMError RestoreMainWindow(const std::shared_ptr<AAFwk::WantParams>& wantParams);
     WMError SetUIContext(const std::string contextUrl, const std::shared_ptr<NativeReference>& contentStorage);
     WMError SetVisibilityInApp(bool visibleInApp);
     WMError SetWindowSize(const Rect &rect);

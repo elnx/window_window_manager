@@ -213,6 +213,22 @@ WMError FloatViewController::StopFloatView()
     return DestroyFloatViewWindow();
 }
 
+WMError FloatViewController::RestoreMainWindow(const std::shared_ptr<AAFwk::WantParams>& wantParams)
+{
+    {
+        std::lock_guard<std::mutex> lock(controllerMutex_);
+        if (curState_ != FwWindowState::FW_STATE_STARTED) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "float view is not created, curState: %{public}u", curState_);
+            return WMError::WM_ERROR_FW_INVALID_STATE;
+        }
+        if (window_ == nullptr) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "window is nullptr");
+            return WMError::WM_ERROR_INVALID_WINDOW;
+        }
+    }
+    WMError errorCode = window_->RestoreFloatViewMainWindow(wantParams);
+}
+
 WMError FloatViewController::DestroyFloatViewWindow()
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "called");

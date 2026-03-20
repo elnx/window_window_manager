@@ -33,6 +33,7 @@ public:
     static napi_value SetFloatViewVisibilityInApp(napi_env env, napi_callback_info info);
     static napi_value SetWindowSize(napi_env env, napi_callback_info info);
     static napi_value GetWindowProperties(napi_env env, napi_callback_info info);
+    static napi_value RestoreMainWindow(napi_env env, napi_callback_info info);
 private:
     napi_value OnStartFloatView(napi_env env, napi_callback_info info);
     napi_value OnStopFloatView(napi_env env, napi_callback_info info);
@@ -43,6 +44,7 @@ private:
     napi_value OnSetWindowSize(napi_env env, napi_callback_info info);
     napi_value OnSetWindowSizeTask(napi_env env, const Rect &rect);
     napi_value OnGetWindowProperties(napi_env env, napi_callback_info info);
+    napi_value OnRestoreMainWindow(napi_env env, napi_callback_info info);
 
     sptr<FloatViewController> fwController_ = nullptr;
 };

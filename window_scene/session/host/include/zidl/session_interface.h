@@ -754,6 +754,14 @@ public:
     {
         return WMError::WM_OK;
     }
+
+    /**
+     * @brief restore main window of the float view.
+     *
+     * @param wantParams the info deleverd to the main window.
+     */
+    virtual WMError RestoreFloatViewMainWindow(
+        const std::shared_ptr<AAFwk::WantParams>& wantParams) { return WMError::WM_OK; }
 };
 } // namespace OHOS::Rosen
 
