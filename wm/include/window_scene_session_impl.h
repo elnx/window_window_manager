@@ -407,10 +407,11 @@ protected:
      *    system limits (4), and excess values are replaced by system limits.
      *
      * 2. Exception rules:
-     *    - startAbility forced mode: when launched via `startAbility` and
-     *      `startOptions.windowCreateParams.isWindowLimitsForcible = true`,
-     *      limits (1–3) are not constrained by system limits (4).
-     *    - setWindowLimits limited forced mode: when using `setWindowLimits`,
+     *    - startAbility limited forcible mode: when launched via `startAbility`
+     *      and `startOptions.windowCreateParams.isWindowLimitsForcible = true`,
+     *      limits (1–3) are not constrained by system limits (4) for the main
+     *      window only; other windows remain constrained by system limits.
+     *    - setWindowLimits limited forcible mode: when using `setWindowLimits`,
      *      if `pixelUnit` is `VP` and `isForcible` is `true`, the minimum size
      *      may exceed system limits and is clamped to min(system limits, 40vp);
      *      other cases remain constrained by system limits.
