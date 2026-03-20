@@ -200,15 +200,15 @@ void SceneSessionManagerLite::GetAllGroupInfo(std::unordered_map<DisplayId, Disp
 }
 
 WMError SceneSessionManagerLite::RegisterWindowManagerAgent(WindowManagerAgentType type,
-    const sptr<IWindowManagerAgent>& windowManagerAgent)
+    const sptr<IWindowManagerAgent>& windowManagerAgent, int32_t windowId)
 {
-    return SceneSessionManager::GetInstance().RegisterWindowManagerAgent(type, windowManagerAgent);
+    return SceneSessionManager::GetInstance().RegisterWindowManagerAgent(type, windowManagerAgent, windowId);
 }
 
 WMError SceneSessionManagerLite::UnregisterWindowManagerAgent(WindowManagerAgentType type,
-    const sptr<IWindowManagerAgent>& windowManagerAgent)
+    const sptr<IWindowManagerAgent>& windowManagerAgent, int32_t windowId)
 {
-    return SceneSessionManager::GetInstance().UnregisterWindowManagerAgent(type, windowManagerAgent);
+    return SceneSessionManager::GetInstance().UnregisterWindowManagerAgent(type, windowManagerAgent, windowId);
 }
 
 WMError SceneSessionManagerLite::CheckWindowId(int32_t windowId, int32_t& pid)

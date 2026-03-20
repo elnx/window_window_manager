@@ -77,36 +77,40 @@ void WMSDeathRecipient::OnRemoteDied(const wptr<IRemoteObject>& wptrDeath)
         TLOGE(WmsLogTag::WMS_RECOVER, "invalid user: %d", userId_);
         return;
     }
-    WindowAdapter::GetInstance(userId_).ClearWMSProxy();
+    WindowAdapter::GetInstance(userId_)->ClearWindowAdapter();
 }
 
 WindowAdapter::WindowAdapter(const int32_t userId) : userId_(userId) {}
 
 WindowAdapter& WindowAdapter::GetInstance()
 {
-    static auto instance = sptr<WindowAdapter>::MakeSptr();
+    static sptr<WindowAdapter> instance = new WindowAdapter();
     return *instance;
 }
 
-WindowAdapter& WindowAdapter::GetInstance(const int32_t userId)
+sptr<WindowAdapter> WindowAdapter::GetInstance(const int32_t userId)
 {
+    sptr<WindowAdapter> instance = nullptr;
+
     if (userId <= INVALID_USER_ID) {
-        return GetInstance();
+        instance = &WindowAdapter::GetInstance();
+        return instance;
     }
     // multi-instance mode
     std::lock_guard<std::mutex> lock(windowAdapterMapMutex_);
     auto iter = windowAdapterMap_.find(userId);
-    if (iter != windowAdapterMap_.end() && iter->second) {
-        return *iter->second;
+    if (iter != windowAdapterMap_.end()) {
+        return iter->second;
     }
-    auto instance = sptr<WindowAdapter>::MakeSptr(userId);
-    windowAdapterMap_.insert({ userId, instance });
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "get new instance, userId: %{public}d", userId);
-    return *windowAdapterMap_[userId];
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "create new instance userId: %{public}d", userId);
+    instance = new WindowAdapter(userId);
+    windowAdapterMap_.insert({userId, instance});
+    return instance;
 }
 
 WindowAdapter::~WindowAdapter()
 {
+    TLOGI(WmsLogTag::WMS_SCB, "destroyed, userId: %{public}d", userId_);
     sptr<IRemoteObject> remoteObject = nullptr;
     if (windowManagerServiceProxy_) {
         remoteObject = windowManagerServiceProxy_->AsObject();
@@ -114,7 +118,6 @@ WindowAdapter::~WindowAdapter()
     if (remoteObject) {
         remoteObject->RemoveDeathRecipient(wmsDeath_);
     }
-    TLOGI(WmsLogTag::WMS_SCB, "destroyed, userId: %{public}d", userId_);
 }
 
 WMError WindowAdapter::CreateWindow(sptr<IWindow>& window, sptr<WindowProperty>& windowProperty,
@@ -172,51 +175,55 @@ WMError WindowAdapter::RequestFocus(uint32_t windowId)
 }
 
 WMError WindowAdapter::RegisterWindowManagerAgent(WindowManagerAgentType type,
-    const sptr<IWindowManagerAgent>& windowManagerAgent)
+    const sptr<IWindowManagerAgent>& windowManagerAgent, int32_t windowId)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
 
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
 
-    auto ret = wmsProxy->RegisterWindowManagerAgent(type, windowManagerAgent);
-    if (ret == WMError::WM_OK) {
-        std::lock_guard<std::mutex> lock(wmAgentMapMutex_);
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (windowManagerAgentMap_.find(type) == windowManagerAgentMap_.end()) {
+            windowManagerAgentMap_[type] = std::set<sptr<IWindowManagerAgent>>();
+        }
         windowManagerAgentMap_[type].insert(windowManagerAgent);
-    } else {
-        TLOGE(WmsLogTag::WMS_SCB, "failed due to proxy, type: %{public}d", type);
+        if (type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_BUFFER_AVAILABLE) {
+            windowManagerAgentWindowIdMap_[type] = windowId;
+        }
     }
-    return ret;
-}
 
-void WindowAdapter::RegisterWindowManagerAgentWhenSCBFault(WindowManagerAgentType type,
-    const sptr<IWindowManagerAgent>& windowManagerAgent)
-{
-    // Note: sceneboard is restarting due to a failure, the listener will be re-registered
-    // during the "independent recovery" process.
-    std::lock_guard<std::mutex> lock(wmAgentMapMutex_);
-    windowManagerAgentFaultMap_[type].insert(windowManagerAgent);
+    return wmsProxy->RegisterWindowManagerAgent(type, windowManagerAgent, windowId);
 }
 
 WMError WindowAdapter::UnregisterWindowManagerAgent(WindowManagerAgentType type,
-    const sptr<IWindowManagerAgent>& windowManagerAgent)
+    const sptr<IWindowManagerAgent>& windowManagerAgent, int32_t windowId)
 {
+    TLOGD(WmsLogTag::DEFAULT, "called, type: %{public}d", type);
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
 
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    auto ret = wmsProxy->UnregisterWindowManagerAgent(type, windowManagerAgent);
-    if (ret != WMError::WM_OK) {
-        TLOGW(WmsLogTag::WMS_SCB, "unregister failed due to proxy, ret: %{public}d", ret);
+    auto ret = wmsProxy->UnregisterWindowManagerAgent(type, windowManagerAgent, windowId);
+
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (windowManagerAgentMap_.find(type) == windowManagerAgentMap_.end()) {
+        WLOGFW("WindowManagerAgentType=%{public}d not found", type);
         return ret;
     }
 
-    std::lock_guard<std::mutex> lock(wmAgentMapMutex_);
-    if (windowManagerAgentMap_[type].erase(windowManagerAgent)) {
-        TLOGI(WmsLogTag::WMS_SCB, "erase success, type: %{public}d", type);
-    } else {
-        TLOGW(WmsLogTag::WMS_SCB, "agent not found, type: %{public}d", type);
+    auto& agentSet = windowManagerAgentMap_[type];
+    auto agent = std::find(agentSet.begin(), agentSet.end(), windowManagerAgent);
+    if (agent == agentSet.end()) {
+        WLOGFW("Cannot find agent, type=%{public}d", type);
+        return ret;
     }
+    agentSet.erase(agent);
+    if (agentSet.empty()) {
+        windowManagerAgentWindowIdMap_.erase(type);
+    }
+    TLOGD(WmsLogTag::DEFAULT, "success, type: %{public}d", type);
+
     return ret;
 }
 
@@ -228,19 +235,19 @@ WMError WindowAdapter::RegisterWindowPropertyChangeAgent(WindowInfoKey windowInf
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
 
-    auto type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY;
-    // Flags only used to independent recovery.
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        WindowManagerAgentType type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY;
+        if (windowManagerAgentMap_.find(type) == windowManagerAgentMap_.end()) {
+            windowManagerAgentMap_[type] = std::set<sptr<IWindowManagerAgent>>();
+        }
+        windowManagerAgentMap_[type].insert(windowManagerAgent);
+    }
+    
     observedFlags_ |= static_cast<uint32_t>(windowInfoKey);
     interestedFlags_ |= interestInfo;
 
-    auto ret = wmsProxy->RegisterWindowPropertyChangeAgent(windowInfoKey, interestInfo, windowManagerAgent);
-    if (ret == WMError::WM_OK) {
-        std::lock_guard<std::mutex> lock(wmAgentMapMutex_);
-        windowManagerAgentMap_[type].insert(windowManagerAgent);
-    } else {
-        TLOGE(WmsLogTag::WMS_SCB, "failed due to proxy, type: %{public}d", type);
-    }
-    return ret;
+    return wmsProxy->RegisterWindowPropertyChangeAgent(windowInfoKey, interestInfo, windowManagerAgent);
 }
 
 WMError WindowAdapter::UnregisterWindowPropertyChangeAgent(WindowInfoKey windowInfoKey,
@@ -256,7 +263,7 @@ WMError WindowAdapter::UnregisterWindowPropertyChangeAgent(WindowInfoKey windowI
     interestedFlags_ &= ~interestInfo;
 
     WindowManagerAgentType type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY;
-    std::lock_guard<std::mutex> lock(wmAgentMapMutex_);
+    std::lock_guard<std::mutex> lock(mutex_);
     if (windowManagerAgentMap_.find(type) == windowManagerAgentMap_.end()) {
         TLOGW(WmsLogTag::WMS_ATTRIBUTE, "WINDOW_MANAGER_AGENT_TYPE_PROPERTY not found");
         return ret;
@@ -291,23 +298,6 @@ WMError WindowAdapter::GetAccessibilityWindowInfo(std::vector<sptr<Accessibility
     return wmsProxy->GetAccessibilityWindowInfo(infos);
 }
 
-WMError WindowAdapter::ConvertToRelativeCoordinateExtended(const Rect& rect, Rect& newRect, DisplayId& newDisplayId)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
-    
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_DO_NOTHING);
-    return wmsProxy->ConvertToRelativeCoordinateExtended(rect, newRect, newDisplayId);
-}
-
-WMError WindowAdapter::GetCrossProcessWindowInfo(CrossProcessWindowInfo& crossProcessWindowInfo)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->GetCrossProcessWindowInfo(crossProcessWindowInfo);
-}
-
 WMError WindowAdapter::GetUnreliableWindowInfo(int32_t windowId,
     std::vector<sptr<UnreliableWindowInfo>>& infos)
 {
@@ -332,31 +322,6 @@ WMError WindowAdapter::GetAllWindowLayoutInfo(DisplayId displayId, std::vector<s
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
     return wmsProxy->GetAllWindowLayoutInfo(displayId, infos);
-}
-
-WMError WindowAdapter::GetAllMainWindowInfo(std::vector<sptr<MainWindowInfo>>& infos)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->GetAllMainWindowInfo(infos);
-}
- 
-WMError WindowAdapter::GetMainWindowSnapshot(const std::vector<int32_t>& windowIds,
-    const WindowSnapshotConfiguration& config, const sptr<IRemoteObject>& callback)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->GetMainWindowSnapshot(windowIds, config, callback);
-}
-
-WMError WindowAdapter::SetWindowSnapshotSkip(int32_t windowId, bool isSkip)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->SetWindowSnapshotSkip(windowId, isSkip);
 }
 
 WMError WindowAdapter::GetGlobalWindowMode(DisplayId displayId, GlobalWindowMode& globalWinMode)
@@ -391,7 +356,7 @@ WMError WindowAdapter::RecoverWatermarkImageForApp()
     if (appWatermarkName_.empty()) {
         return WMError::WM_OK;
     }
-    std::lock_guard<std::mutex> lock(wmsProxyMutex_);
+    std::lock_guard<std::mutex> lock(mutex_);
     if (!windowManagerServiceProxy_ || !windowManagerServiceProxy_->AsObject()) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "proxy is null");
         return WMError::WM_ERROR_NULLPTR;
@@ -458,13 +423,13 @@ void WindowAdapter::ProcessPointUp(uint32_t windowId)
     wmsProxy->ProcessPointUp(windowId);
 }
 
-WMError WindowAdapter::MinimizeAllAppWindows(DisplayId displayId, int32_t excludeWindowId)
+WMError WindowAdapter::MinimizeAllAppWindows(DisplayId displayId)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
 
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->MinimizeAllAppWindows(displayId, excludeWindowId);
+    return wmsProxy->MinimizeAllAppWindows(displayId);
 }
 
 WMError WindowAdapter::ToggleShownStateForAllAppWindows()
@@ -496,7 +461,7 @@ WMError WindowAdapter::GetModeChangeHotZones(DisplayId displayId, ModeChangeHotZ
 
 bool WindowAdapter::InitWMSProxy()
 {
-    std::lock_guard<std::mutex> lock(wmsProxyMutex_);
+    std::lock_guard<std::mutex> lock(mutex_);
     if (!isProxyValid_) {
         sptr<ISystemAbilityManager> systemAbilityManager =
             SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
@@ -517,7 +482,7 @@ bool WindowAdapter::InitWMSProxy()
             return false;
         }
 
-        wmsDeath_ = sptr<WMSDeathRecipient>::MakeSptr(userId_);
+        wmsDeath_ = new WMSDeathRecipient();
         if (!wmsDeath_) {
             WLOGFE("Failed to create death Recipient ptr WMSDeathRecipient");
             return false;
@@ -535,7 +500,7 @@ void WindowAdapter::RegisterSessionRecoverCallbackFunc(
     int32_t persistentId, const SessionRecoverCallbackFunc& callbackFunc)
 {
     TLOGI(WmsLogTag::WMS_RECOVER, "persistentId=%{public}d", persistentId);
-    std::lock_guard<std::mutex> lock(sessionRecoverCallbackMapMutex_);
+    std::lock_guard<std::mutex> lock(mutex_);
     sessionRecoverCallbackFuncMap_[persistentId] = callbackFunc;
 }
 
@@ -545,7 +510,6 @@ void WindowAdapter::RegisterUIEffectRecoverCallbackFunc(int32_t id,
     std::lock_guard<std::mutex> lock(effectMutex_);
     uiEffectRecoverCallbackFuncMap_[id] = callbackFunc;
 }
-
 void WindowAdapter::UnregisterUIEffectRecoverCallbackFunc(int32_t id)
 {
     std::lock_guard<std::mutex> lock(effectMutex_);
@@ -561,18 +525,9 @@ WMError WindowAdapter::GetSnapshotByWindowId(int32_t windowId, std::shared_ptr<M
     return wmsProxy->GetSnapshotByWindowId(windowId, pixelMap);
 }
 
-WMError WindowAdapter::Snapshot(
-    std::shared_ptr<Media::PixelMap>& pixelMap, int32_t windowId, const SnapshotConfig& config)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_IPC_FAILED);
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_IPC_FAILED);
-    return wmsProxy->Snapshot(pixelMap, windowId, config);
-}
-
 void WindowAdapter::UnregisterSessionRecoverCallbackFunc(int32_t persistentId)
 {
-    std::lock_guard<std::mutex> lock(sessionRecoverCallbackMapMutex_);
+    std::lock_guard<std::mutex> lock(mutex_);
     auto it = sessionRecoverCallbackFuncMap_.find(persistentId);
     if (it != sessionRecoverCallbackFuncMap_.end()) {
         sessionRecoverCallbackFuncMap_.erase(it);
@@ -582,170 +537,106 @@ void WindowAdapter::UnregisterSessionRecoverCallbackFunc(int32_t persistentId)
 WMError WindowAdapter::RegisterWMSConnectionChangedListener(const WMSConnectionChangedCallbackFunc& callbackFunc)
 {
     TLOGI(WmsLogTag::WMS_MULTI_USER, "RegisterWMSConnectionChangedListener in");
-    return SessionManager::GetInstance(userId_).RegisterWMSConnectionChangedListener(callbackFunc);
+    return SessionManager::GetInstance(userId_)->RegisterWMSConnectionChangedListener(callbackFunc);
 }
 
 WMError WindowAdapter::UnregisterWMSConnectionChangedListener()
 {
     TLOGI(WmsLogTag::WMS_MULTI_USER, "unregister wms connection changed listener");
-    return SessionManager::GetInstance(userId_).UnregisterWMSConnectionChangedListener();
+    return SessionManager::GetInstance(userId_)->UnregisterWMSConnectionChangedListener();
 }
 
 void WindowAdapter::WindowManagerAndSessionRecover()
 {
-    ClearWMSProxy();
+    ClearWindowAdapter();
     if (!InitSSMProxy()) {
         TLOGE(WmsLogTag::WMS_RECOVER, "InitSSMProxy failed");
         return;
     }
+
     ReregisterWindowManagerAgent();
     RecoverWindowPropertyChangeFlag();
     RecoverWatermarkImageForApp();
-    RecoverSpecificZIndexSetByApp();
 
-    // Avoid directly copying maps to improve performance and thread lock problem.
-    auto HandleRecoverCallback = [](auto& map, std::mutex& mapMutex, const char* name) {
-        using CallbackType = std::function<WMError()>;
-        std::vector<std::pair<int32_t, CallbackType>> recoverCallbacks;
-        {
-            std::lock_guard<std::mutex> lock(mapMutex);
-            recoverCallbacks.reserve(map.size());
-            for (const auto& [id, func] : map) {
-                recoverCallbacks.emplace_back(id, func);
-            }
-        }
-        for (const auto& [id, func] : recoverCallbacks) {
-            TLOGD(WmsLogTag::WMS_RECOVER, "Run %{public}s callback, id=%{public}d", name, id);
-            if (!func) {
-                TLOGW(WmsLogTag::WMS_RECOVER, "%{public}s callback is null, id=%{public}d", name, id);
-                continue;
-            }
-            auto ret = func();
-            if (ret != WMError::WM_OK) {
-                TLOGE(WmsLogTag::WMS_RECOVER, "%{public}s callback failed, id=%{public}d, ret=%{public}d",
-                    name, id, ret);
-            }
-        }
-    };
-
-    HandleRecoverCallback(sessionRecoverCallbackFuncMap_, sessionRecoverCallbackMapMutex_, "Session recover");
-    HandleRecoverCallback(uiEffectRecoverCallbackFuncMap_, effectMutex_, "UI effect recover");
-
-    OutlineRecoverCallbackFunc outlineRecoverCallbackFunc;
+    std::map<int32_t, SessionRecoverCallbackFunc> sessionRecoverCallbackFuncMap;
     {
-        std::lock_guard<std::mutex> lock(outlineMutex_);
-        outlineRecoverCallbackFunc = outlineRecoverCallbackFunc_;
+        std::lock_guard<std::mutex> lock(mutex_);
+        sessionRecoverCallbackFuncMap = sessionRecoverCallbackFuncMap_;
     }
-    if (outlineRecoverCallbackFunc) {
-        auto ret = outlineRecoverCallbackFunc();
+    for (const auto& it : sessionRecoverCallbackFuncMap) {
+        TLOGD(WmsLogTag::WMS_RECOVER, "Session recover callback, persistentId=%{public}" PRId32, it.first);
+        auto ret = it.second();
         if (ret != WMError::WM_OK) {
-            TLOGE(WmsLogTag::WMS_ANIMATION, "Recover outline failed, ret: %{public}d.", ret);
+            TLOGE(WmsLogTag::WMS_RECOVER, "Session recover callback, persistentId=%{public}" PRId32 " is error",
+                it.first);
         }
     }
-}
-
-void WindowAdapter::RecoverSpecificZIndexSetByApp()
-{
-    if (specificZIndexMap_.empty()) {
-        return;
-    }
-    for (const auto& elem : specificZIndexMap_) {
-        SetSpecificWindowZIndex(elem.first, elem.second, false);
-        TLOGI(WmsLogTag::WMS_FOCUS, "windowType: %{public}d, zIndex: %{public}d",
-            elem.first, elem.second);
-    }
-}
-
-WMError WindowAdapter::RecoverWindowPropertyChangeFlag()
-{
-    sptr<IWindowManager> wmsProxy = nullptr;
+    std::map<int32_t, UIEffectRecoverCallbackFunc> uiEffectRecoverCallbackFuncMap;
     {
-        std::lock_guard<std::mutex> lock(wmsProxyMutex_);
-        if (!windowManagerServiceProxy_ || !windowManagerServiceProxy_->AsObject()) {
-            TLOGE(WmsLogTag::WMS_RECOVER, "proxy is null");
-            return WMError::WM_ERROR_NULLPTR;
-        }
-        wmsProxy = windowManagerServiceProxy_;
+        std::lock_guard<std::mutex> lock(effectMutex_);
+        uiEffectRecoverCallbackFuncMap = uiEffectRecoverCallbackFuncMap_;
     }
-    auto ret = wmsProxy->RecoverWindowPropertyChangeFlag(observedFlags_, interestedFlags_);
+    for (const auto& it : uiEffectRecoverCallbackFuncMap) {
+        TLOGD(WmsLogTag::WMS_RECOVER, "ui effect recover callback, id: %{public}d", it.first);
+        auto ret = it.second();
+        if (ret != WMError::WM_OK) {
+            TLOGE(WmsLogTag::WMS_RECOVER, "ui effect create failed, id: %{public}d, reason %{public}d", it.first, ret);
+        }
+    }
+}
+
+WMError  WindowAdapter::RecoverWindowPropertyChangeFlag()
+{
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (!windowManagerServiceProxy_ || !windowManagerServiceProxy_->AsObject()) {
+        TLOGE(WmsLogTag::WMS_RECOVER, "proxy is null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    auto ret = windowManagerServiceProxy_->RecoverWindowPropertyChangeFlag(observedFlags_, interestedFlags_);
     if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_RECOVER, "IPC failed, ret=%{public}d", static_cast<int32_t>(ret));
+        TLOGE(WmsLogTag::WMS_RECOVER, "failed, ret=%{public}d", static_cast<int32_t>(ret));
     }
     return ret;
 }
 
 void WindowAdapter::ReregisterWindowManagerAgent()
 {
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_IF_NULL(wmsProxy);
-
-    std::vector<std::pair<WindowManagerAgentType, sptr<IWindowManagerAgent>>> agentsToRegister;
-    {
-        std::lock_guard<std::mutex> lock(wmAgentMapMutex_);
-        for (const auto& [type, agents] : windowManagerAgentMap_) {
-            TLOGI(WmsLogTag::WMS_RECOVER, "agent type: %{public}u, size: %{public}zu", type, agents.size());
-            for (auto& agent : agents) {
-                agentsToRegister.emplace_back(type, agent);
-            }
-        }
-    }
-    for (const auto& [type, agent] : agentsToRegister) {
-        if (wmsProxy->RegisterWindowManagerAgent(type, agent) != WMError::WM_OK) {
-            TLOGE(WmsLogTag::WMS_RECOVER, "register failed due to wms proxy, type: %{public}" PRIu32, type);
-        }
-    }
-    // Note: Recover the listener that was registered during the SCB failure.
-    ReregisterWindowManagerFaultAgent(wmsProxy);
-}
-
-void WindowAdapter::ReregisterWindowManagerFaultAgent(const sptr<IWindowManager>& proxy)
-{
-    if (!proxy) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (!windowManagerServiceProxy_ || !windowManagerServiceProxy_->AsObject()) {
         TLOGE(WmsLogTag::WMS_RECOVER, "proxy is null");
         return;
     }
-    {
-        std::lock_guard<std::mutex> lock(wmAgentMapMutex_);
-        if (windowManagerAgentFaultMap_.empty()) {
-            TLOGI(WmsLogTag::WMS_RECOVER, "no fault agent");
-            return;
+    for (const auto& it : windowManagerAgentMap_) {
+        TLOGI(WmsLogTag::WMS_RECOVER, "Window manager agent type=%{public}" PRIu32 ", size=%{public}" PRIu64,
+            it.first, static_cast<uint64_t>(it.second.size()));
+        int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID);
+        auto windowIdIter = windowManagerAgentWindowIdMap_.find(it.first);
+        if (windowIdIter != windowManagerAgentWindowIdMap_.end()) {
+            windowId = windowIdIter->second;
         }
-        TLOGI(WmsLogTag::WMS_RECOVER, "begin Re-register fault agent");
-        for (auto& [type, faultAgents] : windowManagerAgentFaultMap_) {
-            TLOGI(WmsLogTag::WMS_RECOVER, "agent type: %{public}" PRIu32 ", size: %{public}zu",
-                type, faultAgents.size());
-            for (auto it = faultAgents.begin(); it != faultAgents.end();) {
-                if (proxy->RegisterWindowManagerAgent(type, *it) == WMError::WM_OK) {
-                    // Re-register success, move agent from fault map to normal.
-                    windowManagerAgentMap_[type].insert(*it);
-                    it = faultAgents.erase(it);
-                } else {
-                    TLOGE(WmsLogTag::WMS_RECOVER, "Re-register agent failed");
-                    ++it;
-                }
+        for (auto& agent : it.second) {
+            if (windowManagerServiceProxy_->RegisterWindowManagerAgent(it.first, agent, windowId) != WMError::WM_OK) {
+                TLOGE(WmsLogTag::WMS_RECOVER, "failed");
             }
         }
     }
-    TLOGI(WmsLogTag::WMS_RECOVER, "end");
 }
 
 void WindowAdapter::OnUserSwitch()
 {
-    ClearWMSProxy();
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "User switched");
+    ClearWindowAdapter();
     InitSSMProxy();
     ReregisterWindowManagerAgent();
-    RecoverWindowPropertyChangeFlag();
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "End user switched");
 }
 
 bool WindowAdapter::InitSSMProxy()
 {
-    std::lock_guard<std::mutex> lock(wmsProxyMutex_);
+    std::lock_guard<std::mutex> lock(mutex_);
     if (isProxyValid_) {
-        TLOGD(WmsLogTag::WMS_SCB, "proxy has been inited");
         return true;
     }
-    windowManagerServiceProxy_ = SessionManager::GetInstance(userId_).GetSceneSessionManagerProxy();
+    windowManagerServiceProxy_ = SessionManager::GetInstance(userId_)->GetSceneSessionManagerProxy();
     if (!windowManagerServiceProxy_) {
         TLOGE(WmsLogTag::WMS_SCB, "windowManagerServiceProxy_ is null");
         return false;
@@ -753,32 +644,28 @@ bool WindowAdapter::InitSSMProxy()
     sptr<IRemoteObject> remoteObject = windowManagerServiceProxy_->AsObject();
     if (!remoteObject) {
         TLOGE(WmsLogTag::WMS_SCB, "remoteObject is null");
-        windowManagerServiceProxy_ = nullptr;
         return false;
     }
-    if (!wmsDeath_) {
-        wmsDeath_ = sptr<WMSDeathRecipient>::MakeSptr(userId_);
-    }
+    wmsDeath_ = sptr<WMSDeathRecipient>::MakeSptr(userId_);
     if (remoteObject->IsProxyObject() && !remoteObject->AddDeathRecipient(wmsDeath_)) {
         TLOGE(WmsLogTag::WMS_SCB, "Failed to add death recipient");
-        windowManagerServiceProxy_ = nullptr;
         return false;
     }
     if (!recoverInitialized_) {
-        SessionManager::GetInstance(userId_).RegisterWindowManagerRecoverCallbackFunc([weakThis = wptr(this)] {
-            auto windowAdapter = weakThis.promote();
-            if (!windowAdapter) {
+        SessionManager::GetInstance(userId_)->RegisterWindowManagerRecoverCallbackFunc([weakThis = wptr(this)] {
+            auto instance = weakThis.promote();
+            if (!instance) {
                 TLOGE(WmsLogTag::WMS_SCB, "window adapter is null");
                 return;
             }
-            windowAdapter->WindowManagerAndSessionRecover();
+            instance->WindowManagerAndSessionRecover();
         });
         recoverInitialized_ = true;
     }
-    // Only u0 system user needs to register user switch listener.
+    // U0 system user needs to subscribe OnUserSwitch event
     int32_t clientUserId = GetUserIdByUid(getuid());
-    if (clientUserId == SYSTEM_USERID) {
-        SessionManager::GetInstance(userId_).RegisterUserSwitchListener([weakThis = wptr(this)] {
+    if (clientUserId == SYSTEM_USERID && !isRegisteredUserSwitchListener_) {
+        SessionManager::GetInstance(userId_)->RegisterUserSwitchListener([weakThis = wptr(this)]() {
             auto instance = weakThis.promote();
             if (!instance) {
                 TLOGE(WmsLogTag::WMS_SCB, "window adapter is null");
@@ -786,15 +673,16 @@ bool WindowAdapter::InitSSMProxy()
             }
             instance->OnUserSwitch();
         });
+        isRegisteredUserSwitchListener_ = true;
     }
     isProxyValid_ = true;
     return true;
 }
 
-void WindowAdapter::ClearWMSProxy()
+void WindowAdapter::ClearWindowAdapter()
 {
     TLOGI(WmsLogTag::WMS_RECOVER, "begin clear");
-    std::lock_guard<std::mutex> lock(wmsProxyMutex_);
+    std::lock_guard<std::mutex> lock(mutex_);
     if ((windowManagerServiceProxy_ != nullptr) && (windowManagerServiceProxy_->AsObject() != nullptr)) {
         windowManagerServiceProxy_->AsObject()->RemoveDeathRecipient(wmsDeath_);
     }
@@ -993,14 +881,6 @@ WMError WindowAdapter::GetUIContentRemoteObj(int32_t persistentId, sptr<IRemoteO
     return static_cast<WMError>(wmsProxy->GetUIContentRemoteObj(persistentId, uiContentRemoteObj));
 }
 
-WMError WindowAdapter::GetRootUIContentRemoteObj(DisplayId displayId, sptr<IRemoteObject>& uiContentRemoteObj)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->GetRootUIContentRemoteObj(displayId, uiContentRemoteObj);
-}
-
 WMError WindowAdapter::GetWindowAnimationTargets(std::vector<uint32_t> missionIds,
     std::vector<sptr<RSWindowAnimationTarget>>& targets)
 {
@@ -1040,15 +920,6 @@ void WindowAdapter::GetFocusWindowInfo(FocusChangeInfo& focusInfo, DisplayId dis
     } else {
         wmsProxy->GetFocusWindowInfo(focusInfo);
     }
-}
-
-void WindowAdapter::GetFocusWindowInfoByAbilityToken(FocusChangeInfo& focusInfo,
-    const sptr<IRemoteObject>& abilityToken)
-{
-    INIT_PROXY_CHECK_RETURN();
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_IF_NULL(wmsProxy);
-    wmsProxy->GetFocusWindowInfoByAbilityToken(focusInfo, abilityToken);
 }
 
 WMError WindowAdapter::UpdateSessionAvoidAreaListener(int32_t persistentId, bool haveListener)
@@ -1098,31 +969,6 @@ WMError WindowAdapter::UpdateSessionWindowVisibilityListener(int32_t persistentI
     return static_cast<WMError>(ret);
 }
 
-WMError WindowAdapter::UpdateSessionScreenshotListener(int32_t persistentId, bool haveListener)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_DO_NOTHING);
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_DO_NOTHING);
-    return wmsProxy->UpdateSessionScreenshotListener(persistentId, haveListener);
-}
-
-WMError WindowAdapter::UpdateSessionOcclusionStateListener(int32_t persistentId, bool haveListener)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_DO_NOTHING);
-
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_DO_NOTHING);
-    return wmsProxy->UpdateSessionOcclusionStateListener(persistentId, haveListener);
-}
-
-WMError WindowAdapter::GetWindowStateSnapshot(int32_t persistentId, std::string& winStateSnapshotJsonStr)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_DO_NOTHING);
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_DO_NOTHING);
-    return wmsProxy->GetWindowStateSnapshot(persistentId, winStateSnapshotJsonStr);
-}
-
 WMError WindowAdapter::ShiftAppWindowFocus(int32_t sourcePersistentId, int32_t targetPersistentId)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_DO_NOTHING);
@@ -1131,20 +977,6 @@ WMError WindowAdapter::ShiftAppWindowFocus(int32_t sourcePersistentId, int32_t t
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_DO_NOTHING);
     return static_cast<WMError>(
         wmsProxy->ShiftAppWindowFocus(sourcePersistentId, targetPersistentId));
-}
-
-WMError WindowAdapter::SetSpecificWindowZIndex(WindowType windowType, int32_t zIndex, bool updateMap)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_DO_NOTHING);
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_DO_NOTHING);
-    WMError ret = static_cast<WMError>(wmsProxy->SetSpecificWindowZIndex(windowType, zIndex));
-    if (updateMap && ret == WMError::WM_OK) {
-        specificZIndexMap_[windowType] = zIndex;
-        SessionManager::GetInstance(userId_).NotifySetSpecificWindowZIndex();
-    }
-    TLOGI(WmsLogTag::WMS_FOCUS, "windowType: %{public}d, zIndex: %{public}d", windowType, zIndex);
-    return ret;
 }
 
 void WindowAdapter::CreateAndConnectSpecificSession(const sptr<ISessionStage>& sessionStage,
@@ -1248,15 +1080,13 @@ WMError WindowAdapter::RequestFocusStatusBySA(int32_t persistentId, bool isFocus
 }
 
 void WindowAdapter::AddExtensionWindowStageToSCB(const sptr<ISessionStage>& sessionStage,
-    const sptr<IRemoteObject>& token, uint64_t surfaceNodeId, int64_t startModalExtensionTimeStamp,
-    bool isConstrainedModal)
+    const sptr<IRemoteObject>& token, uint64_t surfaceNodeId, bool isConstrainedModal)
 {
     INIT_PROXY_CHECK_RETURN();
 
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_IF_NULL(wmsProxy);
-    wmsProxy->AddExtensionWindowStageToSCB(sessionStage, token, surfaceNodeId, startModalExtensionTimeStamp,
-        isConstrainedModal);
+    wmsProxy->AddExtensionWindowStageToSCB(sessionStage, token, surfaceNodeId, isConstrainedModal);
 }
 
 void WindowAdapter::RemoveExtensionWindowStageFromSCB(const sptr<ISessionStage>& sessionStage,
@@ -1333,22 +1163,22 @@ WMError WindowAdapter::GetFreeMultiWindowEnableState(bool& enable)
     return static_cast<WMError>(wmsProxy->GetFreeMultiWindowEnableState(enable));
 }
 
-WMError WindowAdapter::GetCallingWindowWindowStatus(uint32_t callingWindowId, WindowStatus& windowStatus)
+WMError WindowAdapter::GetCallingWindowWindowStatus(int32_t persistentId, WindowStatus& windowStatus)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_DO_NOTHING);
 
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_DO_NOTHING);
-    return static_cast<WMError>(wmsProxy->GetCallingWindowWindowStatus(callingWindowId, windowStatus));
+    return static_cast<WMError>(wmsProxy->GetCallingWindowWindowStatus(persistentId, windowStatus));
 }
 
-WMError WindowAdapter::GetCallingWindowRect(uint32_t callingWindowId, Rect& rect)
+WMError WindowAdapter::GetCallingWindowRect(int32_t persistentId, Rect& rect)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_DO_NOTHING);
 
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_DO_NOTHING);
-    return static_cast<WMError>(wmsProxy->GetCallingWindowRect(callingWindowId, rect));
+    return static_cast<WMError>(wmsProxy->GetCallingWindowRect(persistentId, rect));
 }
 
 WMError WindowAdapter::GetWindowModeType(WindowModeType& windowModeType)
@@ -1380,7 +1210,7 @@ WMError WindowAdapter::GetWindowIdsByCoordinate(DisplayId displayId, int32_t win
 
 sptr<IWindowManager> WindowAdapter::GetWindowManagerServiceProxy() const
 {
-    std::lock_guard<std::mutex> lock(wmsProxyMutex_);
+    std::lock_guard<std::mutex> lock(mutex_);
     return windowManagerServiceProxy_;
 }
 
@@ -1446,27 +1276,6 @@ WMError WindowAdapter::SetImageForRecent(uint32_t imgResourceId, ImageFit imageF
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
     return wmsProxy->SetImageForRecent(imgResourceId, imageFit, persistentId);
-}
-
-WMError WindowAdapter::SetImageForRecentPixelMap(const std::shared_ptr<Media::PixelMap>& pixelMap,
-    ImageFit imageFit, int32_t persistentId)
-{
-    TLOGI(WmsLogTag::WMS_PATTERN,
-        "enter, persistentId=%{public}d", persistentId);
-    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->SetImageForRecentPixelMap(pixelMap, imageFit, persistentId);
-}
-
-WMError WindowAdapter::RemoveImageForRecent(int32_t persistentId)
-{
-    TLOGI(WmsLogTag::WMS_PATTERN,
-        "enter, persistentId=%{public}d", persistentId);
-    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->RemoveImageForRecent(persistentId);
 }
 
 WMError WindowAdapter::ShiftAppWindowPointerEvent(int32_t sourceWindowId, int32_t targetWindowId, int32_t fingerId)
@@ -1609,14 +1418,6 @@ WMError WindowAdapter::GetPiPSettingSwitchStatus(bool& switchStatus)
     return wmsProxy->GetPiPSettingSwitchStatus(switchStatus);
 }
 
-WMError WindowAdapter::GetIsPipEnabled(bool& isPipEnabled)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->GetIsPipEnabled(isPipEnabled);
-}
-
 WMError WindowAdapter::AddSessionBlackList(
     const std::unordered_set<std::string>& bundleNames, const std::unordered_set<std::string>& privacyWindowTags)
 {
@@ -1626,14 +1427,6 @@ WMError WindowAdapter::AddSessionBlackList(
     return wmsProxy->AddSessionBlackList(bundleNames, privacyWindowTags);
 }
 
-WMError WindowAdapter::NotifySupportRotationRegistered()
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->NotifySupportRotationRegistered();
-}
-
 WMError WindowAdapter::RemoveSessionBlackList(
     const std::unordered_set<std::string>& bundleNames, const std::unordered_set<std::string>& privacyWindowTags)
 {
@@ -1641,26 +1434,6 @@ WMError WindowAdapter::RemoveSessionBlackList(
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
     return wmsProxy->RemoveSessionBlackList(bundleNames, privacyWindowTags);
-}
-
-void WindowAdapter::RegisterOutlineRecoverCallbackFunc(const OutlineRecoverCallbackFunc& callback)
-{
-    std::lock_guard<std::mutex> lock(outlineMutex_);
-    outlineRecoverCallbackFunc_ = callback;
-}
-
-void WindowAdapter::UnregisterOutlineRecoverCallbackFunc()
-{
-    std::lock_guard<std::mutex> lock(outlineMutex_);
-    outlineRecoverCallbackFunc_ = nullptr;
-}
-
-WMError WindowAdapter::UpdateOutline(const sptr<IRemoteObject>& remoteObject, const OutlineParams& outlineParams)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->UpdateOutline(remoteObject, outlineParams);
 }
 } // namespace Rosen
 } // namespace OHOS

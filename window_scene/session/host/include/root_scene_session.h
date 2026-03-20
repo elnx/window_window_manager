@@ -29,7 +29,6 @@ class RootSceneSession : public SceneSession {
 public:
     using LoadContentFunc =
         std::function<void(const std::string&, napi_env, napi_value, AbilityRuntime::Context*)>;
-    using GetUIContentFunc = std::function<Ace::UIContent*(DisplayId displayId)>;
     RootSceneSession() : SceneSession({}, nullptr) {}
     explicit RootSceneSession(const sptr<SpecificSessionCallback>& specificCallback)
         : SceneSession({}, specificCallback) {}
@@ -38,8 +37,6 @@ public:
     void SetLoadContentFunc(const LoadContentFunc& loadContentFunc);
     void LoadContent(
         const std::string& contentUrl, napi_env env, napi_value storage, AbilityRuntime::Context* context);
-    void SetGetUIContentFunc(GetUIContentFunc&& getUIContentFunc);
-    Ace::UIContent* GetUIContent(DisplayId displayId);
 
     /*
      * Window Layout
@@ -51,22 +48,18 @@ public:
      */
     AvoidArea GetAvoidAreaByType(AvoidAreaType type, const WSRect& rect = WSRect::EMPTY_RECT,
         int32_t apiVersion = API_VERSION_INVALID) override;
-    AvoidArea GetAvoidAreaByTypeIgnoringVisibility(AvoidAreaType type,
-        const WSRect& rect = WSRect::EMPTY_RECT) override;
     WSError UpdateAvoidArea(const sptr<AvoidArea>& avoidArea, AvoidAreaType type) override;
 
 private:
     LoadContentFunc loadContentFunc_;
-    GetUIContentFunc getUIContentFunc_;
 
     /*
      * Window Immersive
      */
-    AvoidArea GetAvoidAreaByTypeInner(AvoidAreaType type, bool ignoreVisibility = false);
-    void GetSystemAvoidAreaForRoot(const WSRect& rect, AvoidArea& avoidArea, bool ignoreVisibility = false);
+    void GetSystemAvoidAreaForRoot(const WSRect& rect, AvoidArea& avoidArea);
     void GetCutoutAvoidAreaForRoot(const WSRect& rect, AvoidArea& avoidArea);
     void GetKeyboardAvoidAreaForRoot(const WSRect& rect, AvoidArea& avoidArea);
-    void GetAINavigationBarAreaForRoot(const WSRect& rect, AvoidArea& avoidArea, bool ignoreVisibility = false);
+    void GetAINavigationBarAreaForRoot(const WSRect& rect, AvoidArea& avoidArea);
 };
 } // namespace OHOS::Rosen
 

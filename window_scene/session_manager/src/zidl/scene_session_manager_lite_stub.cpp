@@ -842,7 +842,9 @@ int SceneSessionManagerLiteStub::HandleRegisterWindowManagerAgent(MessageParcel&
     sptr<IRemoteObject> windowManagerAgentObject = data.ReadRemoteObject();
     sptr<IWindowManagerAgent> windowManagerAgentProxy =
             iface_cast<IWindowManagerAgent>(windowManagerAgentObject);
-    WMError errCode = RegisterWindowManagerAgent(type, windowManagerAgentProxy);
+    int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID);
+    data.ReadInt32(windowId);
+    WMError errCode = RegisterWindowManagerAgent(type, windowManagerAgentProxy, windowId);
     reply.WriteInt32(static_cast<int32_t>(errCode));
     return ERR_NONE;
 }
@@ -860,7 +862,9 @@ int SceneSessionManagerLiteStub::HandleUnregisterWindowManagerAgent(MessageParce
     sptr<IRemoteObject> windowManagerAgentObject = data.ReadRemoteObject();
     sptr<IWindowManagerAgent> windowManagerAgentProxy =
             iface_cast<IWindowManagerAgent>(windowManagerAgentObject);
-    WMError errCode = UnregisterWindowManagerAgent(type, windowManagerAgentProxy);
+    int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID);
+    data.ReadInt32(windowId);
+    WMError errCode = UnregisterWindowManagerAgent(type, windowManagerAgentProxy, windowId);
     reply.WriteInt32(static_cast<int32_t>(errCode));
     return ERR_NONE;
 }

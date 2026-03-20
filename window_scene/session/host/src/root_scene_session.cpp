@@ -31,23 +31,7 @@ void RootSceneSession::LoadContent(
     }
 }
 
-void RootSceneSession::SetGetUIContentFunc(GetUIContentFunc&& getUIContentFunc)
-{
-    getUIContentFunc_ = std::move(getUIContentFunc);
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "isNullGetUIContentFunc=%{public}d", getUIContentFunc_ == nullptr);
-}
-
-Ace::UIContent* RootSceneSession::GetUIContent(DisplayId displayId)
-{
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "isNullGetUIContentFunc=%{public}d, displayId: %{public}" PRIu64,
-        getUIContentFunc_ == nullptr, displayId);
-    if (getUIContentFunc_) {
-        return getUIContentFunc_(displayId);
-    }
-    return nullptr;
-}
-
-void RootSceneSession::GetSystemAvoidAreaForRoot(const WSRect& rect, AvoidArea& avoidArea, bool ignoreVisibility)
+void RootSceneSession::GetSystemAvoidAreaForRoot(const WSRect& rect, AvoidArea& avoidArea)
 {
     std::vector<sptr<SceneSession>> statusBarVector;
     DisplayId displayId = GetSessionProperty()->GetDisplayId();
@@ -62,8 +46,8 @@ void RootSceneSession::GetSystemAvoidAreaForRoot(const WSRect& rect, AvoidArea& 
             TLOGD(WmsLogTag::WMS_IMMS, "displayId %{public}" PRIu64 " constantly isVisible %{public}d",
                 displayId, isVisible);
         }
-        if (!isVisible && !ignoreVisibility) {
-            TLOGD(WmsLogTag::WMS_IMMS, "invisible");
+        if (!isVisible) {
+            TLOGI(WmsLogTag::WMS_IMMS, "invisible");
             continue;
         }
         WSRect statusBarRect = statusBar->GetSessionRect();
@@ -130,18 +114,18 @@ void RootSceneSession::GetCutoutAvoidAreaForRoot(const WSRect& rect, AvoidArea& 
     }
 }
 
-void RootSceneSession::GetAINavigationBarAreaForRoot(const WSRect& rect, AvoidArea& avoidArea, bool ignoreVisibility)
+void RootSceneSession::GetAINavigationBarAreaForRoot(const WSRect& rect, AvoidArea& avoidArea)
 {
     WSRect barArea;
     if (specificCallback_ != nullptr && specificCallback_->onGetAINavigationBarArea_) {
-        barArea = specificCallback_->onGetAINavigationBarArea_(GetSessionProperty()->GetDisplayId(), ignoreVisibility);
+        barArea = specificCallback_->onGetAINavigationBarArea_(GetSessionProperty()->GetDisplayId());
     }
     CalculateAvoidAreaByType(AvoidAreaType::TYPE_NAVIGATION_INDICATOR, rect, barArea, avoidArea);
 }
 
-AvoidArea RootSceneSession::GetAvoidAreaByTypeInner(AvoidAreaType type, bool ignoreVisibility)
+AvoidArea RootSceneSession::GetAvoidAreaByType(AvoidAreaType type, const WSRect& rect, int32_t apiVersion)
 {
-    auto task = [weakThis = wptr(this), type, ignoreVisibility]() -> AvoidArea {
+    auto task = [weakThis = wptr(this), type]() -> AvoidArea {
         auto session = weakThis.promote();
         if (!session) {
             TLOGNE(WmsLogTag::WMS_IMMS, "session is null");
@@ -152,7 +136,7 @@ AvoidArea RootSceneSession::GetAvoidAreaByTypeInner(AvoidAreaType type, bool ign
         WSRect sessionRect = session->GetSessionRect();
         switch (type) {
             case AvoidAreaType::TYPE_SYSTEM: {
-                session->GetSystemAvoidAreaForRoot(sessionRect, avoidArea, ignoreVisibility);
+                session->GetSystemAvoidAreaForRoot(sessionRect, avoidArea);
                 return avoidArea;
             }
             case AvoidAreaType::TYPE_CUTOUT: {
@@ -167,7 +151,7 @@ AvoidArea RootSceneSession::GetAvoidAreaByTypeInner(AvoidAreaType type, bool ign
                 return avoidArea;
             }
             case AvoidAreaType::TYPE_NAVIGATION_INDICATOR: {
-                session->GetAINavigationBarAreaForRoot(sessionRect, avoidArea, ignoreVisibility);
+                session->GetAINavigationBarAreaForRoot(sessionRect, avoidArea);
                 return avoidArea;
             }
             default: {
@@ -178,16 +162,6 @@ AvoidArea RootSceneSession::GetAvoidAreaByTypeInner(AvoidAreaType type, bool ign
         }
     };
     return PostSyncTask(task, __func__);
-}
-
-AvoidArea RootSceneSession::GetAvoidAreaByType(AvoidAreaType type, const WSRect& rect, int32_t apiVersion)
-{
-    return GetAvoidAreaByTypeInner(type);
-}
-
-AvoidArea RootSceneSession::GetAvoidAreaByTypeIgnoringVisibility(AvoidAreaType type, const WSRect& rect)
-{
-    return GetAvoidAreaByTypeInner(type, true);
 }
 
 void RootSceneSession::SetRootSessionRect(const WSRect& rect)

@@ -47,8 +47,7 @@ struct SystemBarRegionTint {
 using SystemBarRegionTints = std::vector<SystemBarRegionTint>;
 using GetJSWindowObjFunc = std::function<void*(const std::string& windowName)>;
 using WindowChangeInfoType = std::variant<int32_t, uint32_t, int64_t, uint64_t, std::string, float, Rect, WindowMode,
-    WindowVisibilityState, bool>;
-using WindowInfoList = std::vector<std::unordered_map<WindowInfoKey, WindowChangeInfoType>>;
+    WindowVisibilityState>;
 
 struct VisibleWindowNumInfo {
     uint32_t displayId;
@@ -132,23 +131,6 @@ public:
 };
 
 /**
- * @class IAllGroupInfoChangedListener
- *
- * @brief Listener to observe display added and removed.
- */
-class IAllGroupInfoChangedListener : virtual public RefBase {
-public:
-    /**
-     * @brief Notify caller when a display is connected or disconnected.
-     *
-     * @param displayGroupId display group id of the changed display.
-     * @param displayId display id.
-     * @param isAdd true means a new display is added in the current display group, false means the opposite.
-     */
-    virtual void OnDisplayGroupInfoChange(DisplayGroupId displayGroupId, DisplayId displayId, bool isAdd) = 0;
-};
-
-/**
  * @class IWindowModeChangedListener
  *
  * @brief Listener to observe window mode change.
@@ -226,6 +208,21 @@ public:
 };
 
 /**
+ * @class IWindowBufferAvailableChangedListener
+ *
+ * @brief Listener to observe window buffer available changed.
+ */
+class IWindowBufferAvailableChangedListener : virtual public RefBase {
+public:
+    /**
+     * @brief Notify caller when window buffer available changed.
+     *
+     * @param isBufferAvailable Whether window buffer is available.
+     */
+    virtual void OnWindowBufferAvailableChanged(bool isBufferAvailable) = 0;
+};
+
+/**
  * @class IWindowStyleChangedListener
  *
  * @brief Listener to observe windowStyle changed.
@@ -286,7 +283,8 @@ public:
      *
      * @param windowInfoList
      */
-    virtual void OnWindowInfoChanged(const WindowInfoList& windowInfoList) = 0;
+    virtual void OnWindowInfoChanged(
+        const std::vector<std::unordered_map<WindowInfoKey, WindowChangeInfoType>>& windowInfoList) = 0;
 
     void SetInterestInfo(const std::unordered_set<WindowInfoKey>& interestInfo) { interestInfo_ = interestInfo; }
     const std::unordered_set<WindowInfoKey>& GetInterestInfo() const { return interestInfo_; }
@@ -437,7 +435,7 @@ struct AbilityInfoBase : public Parcelable {
                parcel.WriteString(abilityName) &&
                parcel.WriteInt32(appIndex);
     }
- 
+
     /**
      * @brief Unmarshalling AbilityInfoBase.
      *
@@ -456,17 +454,17 @@ struct AbilityInfoBase : public Parcelable {
         }
         return info;
     }
- 
+
     bool IsValid() const
     {
         return !bundleName.empty() && !moduleName.empty() && !abilityName.empty() && appIndex >= 0;
     }
- 
+
     std::string ToKeyString() const
     {
         return bundleName + "_" + moduleName + "_" + abilityName + "_" + std::to_string(appIndex);
     }
- 
+
     std::string bundleName;
     std::string moduleName;
     std::string abilityName;
@@ -543,21 +541,6 @@ public:
      * @param showWaterMark True means show water mark, false means the opposite.
      */
     virtual void OnWaterMarkFlagUpdate(bool showWaterMark) = 0;
-};
-
-/**
- * @class IApplicationFocusChangedListener
- *
- * @brief Listener to observe application process focus changed.
- */
-class IApplicationFocusChangedListener : virtual public RefBase {
-public:
-    /**
-     * @brief Notify caller when application process focused.
-     *
-     * @param isFocus True means application process focused, false application process unfocused.
-     */
-    virtual void OnApplicationFocusUpdate(bool isFocused) = 0;
 };
 
 /**
@@ -642,23 +625,6 @@ public:
     virtual void OnPiPStateChanged(const std::string& bundleName, bool isForeground) = 0;
 };
 
-/*
- * @class IWindowSupportRotationListener
- *
- * @brief IWindowSupportRotationListener is used to observe the window support rotation change.
- */
-class IWindowSupportRotationListener : virtual public RefBase {
-public:
-    /**
-     * @brief Notify caller when window support rotation change
-     *
-     * @param supportRotationInfo information of support rotation
-     *
-     */
-    virtual void OnSupportRotationChange(const SupportRotationInfo& supportRotationInfo) = 0;
-};
-
-class WindowManagerAgent;
 /**
  * @class WindowManager
  *
@@ -670,9 +636,8 @@ class WindowManager : public RefBase {
     friend class WMSDeathRecipient;
     friend class SSMDeathRecipient;
 public:
-    static WindowManager& GetInstance(const int32_t userId);
+    static sptr<WindowManager> GetInstance(const int32_t userId);
     static WMError RemoveInstanceByUserId(const int32_t userId);
-    static bool IsMultiInstanceEnabled();
 
     /**
      * @brief Register WMS connection status changed listener.
@@ -798,6 +763,26 @@ public:
     WMError UnregisterDrawingContentChangedListener(const sptr<IDrawingContentChangedListener>& listener);
 
     /**
+     * @brief Register window buffer available changed listener.
+     *
+     * @param windowId Target window id.
+     * @param listener IWindowBufferAvailableChangedListener.
+     * @return WM_OK means register success, others means register failed.
+     */
+    WMError RegisterWindowBufferAvailableChangedListener(int32_t windowId,
+        const sptr<IWindowBufferAvailableChangedListener>& listener);
+
+    /**
+     * @brief Unregister window buffer available changed listener.
+     *
+     * @param windowId Target window id.
+     * @param listener IWindowBufferAvailableChangedListener.
+     * @return WM_OK means unregister success, others means unregister failed.
+     */
+    WMError UnregisterWindowBufferAvailableChangedListener(int32_t windowId,
+        const sptr<IWindowBufferAvailableChangedListener>& listener);
+
+    /**
      * @brief Register camera float window changed listener.
      *
      * @param listener ICameraFloatWindowChangedListener.
@@ -828,22 +813,6 @@ public:
      * @return WM_OK means unregister success, others means unregister failed.
      */
     WMError UnregisterWaterMarkFlagChangedListener(const sptr<IWaterMarkFlagChangedListener>& listener);
-
-    /**
-     * @brief Register application focus changed listener.
-     *
-     * @param listener IApplicationFocusChangedListener.
-     * @return WM_OK means register success, others means register failed.
-     */
-    WMError RegisterApplicationFocusChangedListener(const sptr<IApplicationFocusChangedListener>& listener);
-
-    /**
-     * @brief Unregister application focus changed listener.
-     *
-     * @param listener IApplicationFocusChangedListener.
-     * @return WM_OK means unregister success, others means unregister failed.
-     */
-    WMError UnregisterApplicationFocusChangedListener(const sptr<IApplicationFocusChangedListener>& listener);
 
     /**
      * @brief Register gesture navigation enabled changed listener.
@@ -948,16 +917,16 @@ public:
      * @param windowInfoList the changed window info list.
      * @return WM_OK means notify success, others means notify failed.
      */
-    void NotifyWindowPropertyChange(uint32_t propertyDirtyFlags, const WindowInfoList& windowInfoList);
+    void NotifyWindowPropertyChange(uint32_t propertyDirtyFlags,
+        const std::vector<std::unordered_map<WindowInfoKey, WindowChangeInfoType>>& windowInfoList);
 
     /**
      * @brief Minimize all app window.
      *
      * @param displayId Display id.
-     * @param excludeWindowId Exclude window id.
      * @return WM_OK means minimize success, others means minimize failed.
      */
-    WMError MinimizeAllAppWindows(DisplayId displayId, int32_t excludeWindowId = 0);
+    WMError MinimizeAllAppWindows(DisplayId displayId);
 
     /**
      * @brief Toggle all app windows to the foreground.
@@ -973,24 +942,6 @@ public:
      * @return WM_OK means set success, others means set failed.
      */
     WMError SetWindowLayoutMode(WindowLayoutMode mode);
-
-    /**
-     * @brief Global coordinate to relative coordinate conversion in Extension
-     *
-     * @param rect Rect relative to the default display
-     * @param newRect Converted relative coordinates
-     * @param newDisplayId Current displayID
-     * @return WM_OK means converted, others means not converted.
-     */
-    WMError ConvertToRelativeCoordinateExtended(const Rect& rect, Rect& newRect, DisplayId& newDisplayId);
-
-    /**
-     * @brief Obtain cross-process window information
-     *
-     * @param crossProcessWindowInfo Cross-process window information
-     * @return WM_OK means get success, others means get failed.
-     */
-    WMError GetCrossProcessWindowInfo(CrossProcessWindowInfo& crossProcessWindowInfo);
 
     /**
      * @brief Get accessibility window info.
@@ -1037,34 +988,6 @@ public:
     WMError GetGlobalWindowMode(DisplayId displayId, GlobalWindowMode& globalWinMode) const;
 
     /**
-     * @brief Get main window info.
-     *
-     * @param infos Main Window infos.
-     * @return WM_OK means get success, others means get failed.
-     */
-    WMError GetAllMainWindowInfo(std::vector<sptr<MainWindowInfo>>& infos) const;
-
-    /**
-     * @brief Get main window snap shot.
-     *
-     * @param windowIds Window id which want to get.
-     * @param config Snapshot configuration.
-     * @param callback callback.
-     * @return WM_OK means get success, others means get failed.
-     */
-    WMError GetMainWindowSnapshot(const std::vector<int32_t>& windowIds, const WindowSnapshotConfiguration& config,
-        const sptr<IRemoteObject>& callback) const;
-
-    /**
-     * @brief Set skip flag of window snapshot.
-     *
-     * @param windowId Window id which want to set.
-     * @param isSkip True means skip the snapshot, false means the opposite.
-     * @return WM_OK means set success, others means set failed.
-     */
-    WMError SetWindowSnapshotSkip(int32_t windowId, bool isSkip);
-
-    /**
      * @brief Get the name of the top page.
      *
      * @param windowId Window id which want to get.
@@ -1106,15 +1029,6 @@ public:
     void GetFocusWindowInfo(FocusChangeInfo& focusInfo, DisplayId displayId = DEFAULT_DISPLAY_ID);
 
     /**
-     * @brief Get focus window info.
-     *
-     * @param focusInfo Focus window info.
-     * @param abilityToken Ability token.
-     * @return FocusChangeInfo object about focus window.
-     */
-    void GetFocusWindowInfoByAbilityToken(FocusChangeInfo& focusInfo, const sptr<IRemoteObject>& abilityToken);
-
-    /**
      * @brief Dump all session info
      *
      * @param infos session infos
@@ -1138,15 +1052,6 @@ public:
      * @return WM_OK if successfully retrieved uiContentRemoteObj
      */
     WMError GetUIContentRemoteObj(int32_t windowId, sptr<IRemoteObject>& uiContentRemoteObj);
-
-    /**
-     * @brief Get uiContent remote object for root scene
-     *
-     * @param displayId display id
-     * @param uiContentRemoteObj remote uiContent object
-     * @return WM_OK means set success, others means set failed.
-     */
-    WMError GetRootUIContentRemoteObj(DisplayId displayId, sptr<IRemoteObject>& uiContentRemoteObj);
 
     /**
      * @brief raise window to top by windowId
@@ -1176,15 +1081,6 @@ public:
     WMError ShiftAppWindowFocus(int32_t sourcePersistentId, int32_t targetPersistentId);
 
     /**
-     * @brief Set zIndex of the specific system window with window type.
-     *
-     * @param windowType Window type of the specific system window
-     * @param zIndex  The value of ZIndex
-     * @return WM_OK means set zIndex success, others means failed.
-     */
-    WMError SetSpecificSystemWindowZIndex(WindowType windowType, int32_t zIndex);
-
-    /**
      * @brief Set start window background color.
      *
      * @param moduleName Module name that needs to be set
@@ -1194,18 +1090,6 @@ public:
      */
     WMError SetStartWindowBackgroundColor(
         const std::string& moduleName, const std::string& abilityName, uint32_t color);
-
-    /**
-     * @brief Snapshot by window id.
-     * @caller SA
-     * @permission SA permission
-     *
-     * @param pixelMap Snapshot output pixel map.
-     * @param windowId Window id which want to snapshot.
-     * @param config Snapshot configuration.
-     * @return WM_OK means snapshot success, others means failed.
-     */
-    WMError Snapshot(std::shared_ptr<Media::PixelMap>& pixelMap, int32_t windowId, const SnapshotConfig& config);
 
     /**
      * @brief Get snapshot by window id.
@@ -1336,7 +1220,7 @@ public:
      * this priority is highest.
      *
      * @param dragResizeType global drag resize type to set
-     * @return WM_OK means set success, others means failed.
+     * @return WM_OK means get success, others means failed.
      */
     WMError SetGlobalDragResizeType(DragResizeType dragResizeType);
 
@@ -1355,7 +1239,7 @@ public:
      *
      * @param bundleName bundleName of specific app
      * @param dragResizeType drag resize type to set
-     * @return WM_OK means set success, others means failed.
+     * @return WM_OK means get success, others means failed.
      */
     WMError SetAppDragResizeType(const std::string& bundleName, DragResizeType dragResizeType);
 
@@ -1381,7 +1265,7 @@ public:
      *
      * @param bundleName bundleName of specific app
      * @param keyFramePolicy param of key frame
-     * @return WM_OK means set success, others means failed.
+     * @return WM_OK means get success, others means failed.
      */
     WMError SetAppKeyFramePolicy(const std::string& bundleName, const KeyFramePolicy& keyFramePolicy);
 
@@ -1399,7 +1283,7 @@ public:
      * @brief Notify screenshot event.
      *
      * @param type screenshot event type.
-     * @return WM_OK means notify success, others means notify failed.
+     * @return WM_OK means set success, others means set failed.
      */
     WMError NotifyScreenshotEvent(ScreenshotEventType type);
 
@@ -1486,27 +1370,6 @@ public:
     WMError UnregisterWindowLifeCycleCallback(const sptr<IWindowLifeCycleListener>& listener);
 
     /**
-     * @brief Register window support rotation change listener.
-     *
-     * @param listener IWindowSupportRotationListener.
-     * @return WM_OK means register success, others means register failed.
-     */
-    WMError RegisterWindowSupportRotationListener(const sptr<IWindowSupportRotationListener>& listener);
-
-    /**
-     * @brief Unregister window support rotation change listener.
-     *
-     * @param listener IWindowSupportRotationListener.
-     * @return WM_OK means unregister success, others means unregister failed.
-     */
-    WMError UnregisterWindowSupportRotationListener(const sptr<IWindowSupportRotationListener>& listener);
-
-    /*
-     * notify support rotation change to listener
-     */
-    void NotifySupportRotationChange(const SupportRotationInfo& supportRotationInfo);
-
-    /**
      * @brief Register get js window callback.
      * @param getJSWindowFunc get js window obj callback.
      */
@@ -1517,12 +1380,6 @@ public:
      * @param lifeCycleInfo window lifecycle info.
      */
     void NotifyWMSWindowDestroyed(const WindowLifeCycleInfo& lifeCycleInfo);
-
-    /**
-     * @brief notify application focus changed.
-     * @param isFocus application focus state.
-     */
-    void NotifyApplicationFocusChangedResult(bool isFocused) const;
 
     /**
      * @brief Add BundleNames to the list that will hide on virtual screen.
@@ -1542,41 +1399,25 @@ public:
     WMError RemoveSessionBlackList(
         const std::unordered_set<std::string>& bundleNames, const std::unordered_set<std::string>& privacyWindowTags);
 
-    /**
-     * @brief Update outline style of window.
-     * @param remoteObject Remote object who needs to update outline.
-     * @param outlineParams The outline params.
-     * @return WM_OK means update success, others means update failed.
-     */
-    WMError UpdateOutline(const sptr<IRemoteObject>& remoteObject, const OutlineParams& outlineParams);
+    ~WindowManager() override;
 
 private:
     /**
      * multi user and multi screen
      */
-    friend class sptr<WindowManager>;
-    explicit WindowManager(const int32_t userId = INVALID_USER_ID);
-    ~WindowManager() override;
-
-    const int32_t userId_;
+    WindowManager(const int32_t userId = INVALID_USER_ID);
+    int32_t userId_;
     static std::unordered_map<int32_t, sptr<WindowManager>> windowManagerMap_;
     static std::mutex windowManagerMapMutex_;
 
     std::recursive_mutex mutex_;
     class Impl;
     std::unique_ptr<Impl> pImpl_;
+    bool destroyed_ = false;
     std::unordered_set<std::string> isModuleHookOffSet_;
     std::unordered_map<WindowInfoKey, uint32_t> interestInfoMap_;
     GetJSWindowObjFunc getJSWindowObjFunc_;
 
-    /**
-     * Update window outline.
-     */
-    sptr<IRemoteObject> outlineRemoteObject_ = nullptr;
-    OutlineParams outlineParams_;
-    bool isOutlineRecoverRegistered_ = false;
-    WMError CheckOutlineParams(const sptr<IRemoteObject>& remoteObject, const OutlineParams& outlineParams);
-    
     void OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected) const;
     void UpdateFocusStatus(uint32_t windowId, const sptr<IRemoteObject>& abilityToken, WindowType windowType,
         DisplayId displayId, bool focused) const;
@@ -1592,6 +1433,7 @@ private:
     void UpdateCameraFloatWindowStatus(uint32_t accessTokenId, bool isShowing) const;
     void NotifyWaterMarkFlagChangedResult(bool showWaterMark) const;
     void NotifyGestureNavigationEnabledResult(bool enable) const;
+    void NotifyWindowBufferAvailableChanged(bool isBufferAvailable) const;
     void UpdateVisibleWindowNum(const std::vector<VisibleWindowNumInfo>& visibleWindowNumInfo);
     WMError NotifyWindowStyleChange(WindowStyleType type);
     void NotifyWindowPidVisibilityChanged(const sptr<WindowPidVisibilityInfo>& info) const;
@@ -1605,20 +1447,12 @@ private:
     WMError UnregisterDisplayIdChangedListener(const sptr<IWindowInfoChangedListener>& listener);
     WMError RegisterRectChangedListener(const sptr<IWindowInfoChangedListener>& listener);
     WMError UnregisterRectChangedListener(const sptr<IWindowInfoChangedListener>& listener);
-    WMError RegisterGlobalRectChangedListener(const sptr<IWindowInfoChangedListener>& listener);
-    WMError UnregisterGlobalRectChangedListener(const sptr<IWindowInfoChangedListener>& listener);
     WMError RegisterWindowModeChangedListenerForPropertyChange(const sptr<IWindowInfoChangedListener>& listener);
     WMError UnregisterWindowModeChangedListenerForPropertyChange(const sptr<IWindowInfoChangedListener>& listener);
     WMError RegisterFloatingScaleChangedListener(const sptr<IWindowInfoChangedListener>& listener);
     WMError UnregisterFloatingScaleChangedListener(const sptr<IWindowInfoChangedListener>& listener);
-    WMError RegisterMidSceneChangedListener(const sptr<IWindowInfoChangedListener>& listener);
-    WMError UnregisterMidSceneChangedListener(const sptr<IWindowInfoChangedListener>& listener);
     void SetIsModuleHookOffToSet(const std::string& moduleName);
     bool GetIsModuleHookOffFromSet(const std::string& moduleName);
-
-    // For fault agent re-register.
-    void ActiveFaultAgentReregister(const WindowManagerAgentType type,
-        const sptr<WindowManagerAgent>& agent, WMError& ret);
 };
 } // namespace Rosen
 } // namespace OHOS

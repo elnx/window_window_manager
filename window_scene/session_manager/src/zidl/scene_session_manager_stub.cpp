@@ -67,8 +67,6 @@ int SceneSessionManagerStub::ProcessRemoteRequest(uint32_t code, MessageParcel& 
             return HandleUnregisterWindowPropertyChangeAgent(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_FOCUS_SESSION_INFO):
             return HandleGetFocusSessionInfo(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_FOCUS_SESSION_INFO_BY_ABILITY_TOKEN):
-            return HandleGetFocusWindowInfoByAbilityToken(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_SESSION_LABEL):
             return HandleSetSessionLabel(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_SESSION_ICON):
@@ -89,8 +87,6 @@ int SceneSessionManagerStub::ProcessRemoteRequest(uint32_t code, MessageParcel& 
             return HandleSetGestureNavigationEnabled(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_WINDOW_INFO):
             return HandleGetAccessibilityWindowInfo(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GLOBAL_COORDINATE_TO_RELATIVE_COORDINATE):
-            return HandleConvertToRelativeCoordinateExtended(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_UNRELIABLE_WINDOW_INFO):
             return HandleGetUnreliableWindowInfo(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_REGISTER_SESSION_LISTENER):
@@ -119,8 +115,6 @@ int SceneSessionManagerStub::ProcessRemoteRequest(uint32_t code, MessageParcel& 
             return HandleGetSessionSnapshotById(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_UI_CONTENT_REMOTE_OBJ):
             return HandleGetUIContentRemoteObj(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_ROOT_UI_CONTENT_REMOTE_OBJ):
-            return HandleGetRootUIContentRemoteObj(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_BIND_DIALOG_TARGET):
             return HandleBindDialogTarget(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_NOTIFY_DUMP_INFO_RESULT):
@@ -155,26 +149,12 @@ int SceneSessionManagerStub::ProcessRemoteRequest(uint32_t code, MessageParcel& 
             return HandleNotifyWindowExtensionVisibilityChange(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_UPDATE_WINDOW_VISIBILITY_LISTENER):
             return HandleUpdateSessionWindowVisibilityListener(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_UPDATE_SESSION_SCREENSHOT_LISTENER):
-            return HandleUpdateSessionScreenshotListener(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_UPDATE_SESSION_OCCLUSION_STATE_LISTENER):
-            return HandleUpdateSessionOcclusionStateListener(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_WINDOW_STATE_SNAPSHOT):
-            return HandleGetWindowStateSnapshot(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SHIFT_APP_WINDOW_FOCUS):
             return HandleShiftAppWindowFocus(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_LIST_WINDOW_INFO):
             return HandleListWindowInfo(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_WINDOW_LAYOUT_INFO):
             return HandleGetAllWindowLayoutInfo(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_ALL_MAIN_WINDOW_INFO):
-            return HandleGetAllMainWindowInfo(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_MAIN_WINDOW_SNAPSHOT):
-            return HandleGetMainWindowSnapshot(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SNAPSHOT_BY_WINDOW_ID):
-            return HandleSnapshotByWindowId(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_WINDOW_SNAPSHOT_SKIP):
-            return HandleSetWindowSnapshotSkip(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_GLOBAL_WINDOW_MODE):
             return HandleGetGlobalWindowMode(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_TOP_NAV_DEST_NAME):
@@ -185,14 +165,14 @@ int SceneSessionManagerStub::ProcessRemoteRequest(uint32_t code, MessageParcel& 
             return HandleRecoverWatermarkImageForApp(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_VISIBILITY_WINDOW_INFO_ID):
             return HandleGetVisibilityWindowInfo(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_UPDATE_MODALEXTENSION_RECT_TO_SCB):
-            return HandleUpdateModalExtensionRect(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_PROCESS_MODALEXTENSION_POINTDOWN_TO_SCB):
-            return HandleProcessModalExtensionPointDown(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_ADD_EXTENSION_WINDOW_STAGE_TO_SCB):
             return HandleAddExtensionWindowStageToSCB(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_REMOVE_EXTENSION_WINDOW_STAGE_FROM_SCB):
             return HandleRemoveExtensionWindowStageFromSCB(data, reply);
+        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_UPDATE_MODALEXTENSION_RECT_TO_SCB):
+            return HandleUpdateModalExtensionRect(data, reply);
+        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_PROCESS_MODALEXTENSION_POINTDOWN_TO_SCB):
+            return HandleProcessModalExtensionPointDown(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_ADD_OR_REMOVE_SECURE_SESSION):
             return HandleAddOrRemoveSecureSession(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_UPDATE_EXTENSION_WINDOW_FLAGS):
@@ -260,46 +240,28 @@ int SceneSessionManagerStub::ProcessRemoteRequest(uint32_t code, MessageParcel& 
             return HandleNotifyScreenshotEvent(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_START_WINDOW_BACKGROUND_COLOR):
             return HandleSetStartWindowBackgroundColor(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_PARENT_WINDOW):
-            return HandleSetParentWindow(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_MINIMIZE_BY_WINDOW_ID):
             return HandleMinimizeByWindowId(data, reply);
+        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_PARENT_WINDOW):
+            return HandleSetParentWindow(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_FOREGROUND_WINDOW_NUM):
             return HandleSetForegroundWindowNum(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_USE_IMPLICIT_ANIMATION):
             return HandleUseImplicitAnimation(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_IMAGE_FOR_RECENT):
             return HandleSetImageForRecent(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_IMAGE_FOR_RECENT_PIXELMAP):
-            return HandleSetImageForRecentPixelMap(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_REMOVE_IMAGE_FOR_RECENT):
-            return HandleRemoveImageForRecent(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_ANIMATE_TO_WINDOW):
             return HandleAnimateTo(data, reply);
+        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_CREATE_UI_EFFECT_CONTROLLER):
+            return HandleCreateUIEffectController(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_ADD_SESSION_BLACK_LIST):
             return HandleAddSessionBlackList(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_REMOVE_SESSION_BLACK_LIST):
             return HandleRemoveSessionBlackList(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_CREATE_UI_EFFECT_CONTROLLER):
-            return HandleCreateUIEffectController(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_PIP_SWITCH_STATUS):
             return HandleGetPiPSettingSwitchStatus(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_PIP_IS_PIP_ENABLED):
-            return HandleGetIsPipEnabled(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_RECOVER_WINDOW_PROPERTY_CHANGE_FLAG):
             return HandleRecoverWindowPropertyChangeFlag(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_MINIMIZE_ALL_WINDOW):
-            return HandleMinimizeAllAppWindows(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_UPDATE_OUTLINE):
-            return HandleUpdateOutline(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_SPECIFIC_WINDOW_ZINDEX):
-            return HandleSetSpecificWindowZIndex(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_RESET_SPECIFIC_WINDOW_ZINDEX):
-            return HandleResetSpecificWindowZIndex(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SUPPORT_ROTATION_REGISTERED):
-            return HandleNotifySupportRotationRegistered(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_CROSS_PROCESS_WINDOW_INFO):
-            return HandleGetCrossProcessWindowInfo(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -543,7 +505,9 @@ int SceneSessionManagerStub::HandleRegisterWindowManagerAgent(MessageParcel& dat
     sptr<IRemoteObject> windowManagerAgentObject = data.ReadRemoteObject();
     sptr<IWindowManagerAgent> windowManagerAgentProxy =
         iface_cast<IWindowManagerAgent>(windowManagerAgentObject);
-    WMError errCode = RegisterWindowManagerAgent(type, windowManagerAgentProxy);
+    int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID);
+    data.ReadInt32(windowId);
+    WMError errCode = RegisterWindowManagerAgent(type, windowManagerAgentProxy, windowId);
     reply.WriteInt32(static_cast<int32_t>(errCode));
     return ERR_NONE;
 }
@@ -561,7 +525,9 @@ int SceneSessionManagerStub::HandleUnregisterWindowManagerAgent(MessageParcel& d
     sptr<IRemoteObject> windowManagerAgentObject = data.ReadRemoteObject();
     sptr<IWindowManagerAgent> windowManagerAgentProxy =
         iface_cast<IWindowManagerAgent>(windowManagerAgentObject);
-    WMError errCode = UnregisterWindowManagerAgent(type, windowManagerAgentProxy);
+    int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID);
+    data.ReadInt32(windowId);
+    WMError errCode = UnregisterWindowManagerAgent(type, windowManagerAgentProxy, windowId);
     reply.WriteInt32(static_cast<int32_t>(errCode));
     return ERR_NONE;
 }
@@ -647,20 +613,6 @@ int SceneSessionManagerStub::HandleGetFocusSessionInfo(MessageParcel& data, Mess
         return ERR_INVALID_DATA;
     }
     GetFocusWindowInfo(focusInfo, displayId);
-    reply.WriteParcelable(&focusInfo);
-    return ERR_NONE;
-}
-
-int SceneSessionManagerStub::HandleGetFocusWindowInfoByAbilityToken(MessageParcel& data, MessageParcel& reply)
-{
-    TLOGD(WmsLogTag::WMS_FOCUS, "Run");
-    sptr<IRemoteObject> abilityToken = data.ReadRemoteObject();
-    if (!abilityToken) {
-        TLOGE(WmsLogTag::WMS_FOCUS, "AbilityToken is null.");
-        return ERR_INVALID_DATA;
-    }
-    FocusChangeInfo focusInfo;
-    GetFocusWindowInfoByAbilityToken(focusInfo, abilityToken);
     reply.WriteParcelable(&focusInfo);
     return ERR_NONE;
 }
@@ -964,40 +916,6 @@ int SceneSessionManagerStub::HandleSetGestureNavigationEnabled(MessageParcel& da
     return ERR_NONE;
 }
 
-int SceneSessionManagerStub::HandleConvertToRelativeCoordinateExtended(MessageParcel& data, MessageParcel& reply)
-{
-    int32_t posX_ = 0;
-    int32_t posY_ = 0;
-    uint32_t width_ = 0;
-    uint32_t height_ = 0;
-    DisplayId newDisplayId = 0;
-    if (!data.ReadInt32(posX_) || !data.ReadInt32(posY_) ||
-        !data.ReadUint32(width_) || !data.ReadUint32(height_) ||
-        !data.ReadUint64(newDisplayId)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Read window infos failed.");
-        return ERR_TRANSACTION_FAILED;
-    }
-    Rect rect = {posX_, posY_, width_, height_};
-    Rect newRect;
-    WMError errCode = ConvertToRelativeCoordinateExtended(rect, newRect, newDisplayId);
-    if (!reply.WriteInt32(static_cast<int32_t>(newRect.posX_)) ||
-        !reply.WriteInt32(static_cast<int32_t>(newRect.posY_)) ||
-        !reply.WriteUint32(static_cast<uint32_t>(newRect.width_)) ||
-        !reply.WriteUint32(static_cast<uint32_t>(newRect.height_))) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Write rect failed.");
-        return ERR_TRANSACTION_FAILED;
-    }
-    if (!reply.WriteUint64(static_cast<uint64_t>(newDisplayId))) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Write newDisplayId failed.");
-        return ERR_TRANSACTION_FAILED;
-    }
-    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Write errCode failed.");
-        return ERR_TRANSACTION_FAILED;
-    }
-    return ERR_NONE;
-}
-
 int SceneSessionManagerStub::HandleGetAccessibilityWindowInfo(MessageParcel& data, MessageParcel& reply)
 {
     std::vector<sptr<AccessibilityWindowInfo>> infos;
@@ -1131,30 +1049,6 @@ int SceneSessionManagerStub::HandleGetUIContentRemoteObj(MessageParcel& data, Me
     return ERR_NONE;
 }
 
-int SceneSessionManagerStub::HandleGetRootUIContentRemoteObj(MessageParcel& data, MessageParcel& reply)
-{
-    DisplayId displayId = 0;
-    if (!data.ReadUint64(displayId)) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read displayId failed");
-        return ERR_INVALID_DATA;
-    }
-    sptr<IRemoteObject> uiContentRemoteObj;
-    auto errCode = GetRootUIContentRemoteObj(displayId, uiContentRemoteObj);
-    if (errCode != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "get uiContent failed");
-        return ERR_INVALID_DATA;
-    }
-    if (!reply.WriteRemoteObject(uiContentRemoteObj)) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "write remote object failed");
-        return ERR_INVALID_DATA;
-    }
-    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Write errCode failed.");
-        return ERR_INVALID_DATA;
-    }
-    return ERR_NONE;
-}
-
 int SceneSessionManagerStub::HandleBindDialogTarget(MessageParcel& data, MessageParcel& reply)
 {
     WLOGFI("run HandleBindDialogTarget!");
@@ -1172,8 +1066,8 @@ int SceneSessionManagerStub::HandleBindDialogTarget(MessageParcel& data, Message
 int SceneSessionManagerStub::HandleNotifyDumpInfoResult(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD(WmsLogTag::DEFAULT, "Enter");
-    uint64_t vectorSize;
-    if (!data.ReadUint64(vectorSize)) {
+    uint32_t vectorSize;
+    if (!data.ReadUint32(vectorSize)) {
         TLOGE(WmsLogTag::DEFAULT, "Failed to read vectorSize");
         return ERR_INVALID_DATA;
     }
@@ -1182,8 +1076,8 @@ int SceneSessionManagerStub::HandleNotifyDumpInfoResult(MessageParcel& data, Mes
         return ERR_INVALID_DATA;
     }
     std::vector<std::string> info;
-    for (uint64_t i = 0; i < vectorSize; i++) {
-        uint64_t curSize = data.ReadUint64();
+    for (uint32_t i = 0; i < vectorSize; i++) {
+        uint32_t curSize = data.ReadUint32();
         std::string curInfo = "";
         if (curSize != 0) {
             const char* infoPtr = nullptr;
@@ -1191,7 +1085,7 @@ int SceneSessionManagerStub::HandleNotifyDumpInfoResult(MessageParcel& data, Mes
             curInfo = (infoPtr) ? std::string(infoPtr, curSize) : "";
         }
         info.emplace_back(curInfo);
-        TLOGD(WmsLogTag::DEFAULT, "InfoResult count: %{public}" PRIu64 ", infoSize: %{public}" PRIu64, i, curSize);
+        TLOGD(WmsLogTag::DEFAULT, "InfoResult count: %{public}u, infoSize: %{public}u", i, curSize);
     }
     NotifyDumpInfoResult(info);
     return ERR_NONE;
@@ -1361,7 +1255,7 @@ int SceneSessionManagerStub::HandleGetTopWindowId(MessageParcel& data, MessagePa
         TLOGE(WmsLogTag::WMS_HIERARCHY, "read mainWinId failed");
         return ERR_INVALID_DATA;
     }
-    uint32_t topWinId = 0;
+    uint32_t topWinId;
     WMError ret = GetTopWindowId(mainWinId, topWinId);
     reply.WriteUint32(topWinId);
     reply.WriteUint32(static_cast<uint32_t>(ret));
@@ -1398,7 +1292,7 @@ int SceneSessionManagerStub::HandleWatchGestureConsumeResult(MessageParcel& data
         TLOGE(WmsLogTag::WMS_EVENT, "read isConsumed failed");
         return ERR_INVALID_DATA;
     }
-    TLOGD(WmsLogTag::WMS_EVENT, "isConsumed:%{public}d", isConsumed);
+    TLOGD(WmsLogTag::WMS_EVENT, "keyCode:%{public}d isConsumed:%{public}d", keyCode, isConsumed);
     WMError ret = NotifyWatchGestureConsumeResult(keyCode, isConsumed);
     if (!reply.WriteInt32(static_cast<int32_t>(ret))) {
         return ERR_INVALID_DATA;
@@ -1436,70 +1330,6 @@ int SceneSessionManagerStub::HandleUpdateSessionWindowVisibilityListener(Message
     }
     WSError ret = UpdateSessionWindowVisibilityListener(persistentId, haveListener);
     reply.WriteUint32(static_cast<uint32_t>(ret));
-    return ERR_NONE;
-}
-
-int SceneSessionManagerStub::HandleUpdateSessionScreenshotListener(MessageParcel& data, MessageParcel& reply)
-{
-    int32_t persistentId = 0;
-    if (!data.ReadInt32(persistentId)) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read persistentId fail");
-        return ERR_INVALID_DATA;
-    }
-    bool haveListener = false;
-    if (!data.ReadBool(haveListener)) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read haveListener fail");
-        return ERR_INVALID_DATA;
-    }
-    auto errCode = UpdateSessionScreenshotListener(persistentId, haveListener);
-    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "write error code failed");
-        return ERR_INVALID_DATA;
-    }
-    return ERR_NONE;
-}
-
-int SceneSessionManagerStub::HandleUpdateSessionOcclusionStateListener(MessageParcel& data, MessageParcel& reply)
-{
-    int32_t persistentId = 0;
-    if (!data.ReadInt32(persistentId)) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read persistentId fail");
-        return ERR_INVALID_DATA;
-    }
-    bool haveListener = false;
-    if (!data.ReadBool(haveListener)) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read haveListener fail");
-        return ERR_INVALID_DATA;
-    }
-    auto errCode = UpdateSessionOcclusionStateListener(persistentId, haveListener);
-    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "write error code failed");
-        return ERR_INVALID_DATA;
-    }
-    return ERR_NONE;
-}
-
-int SceneSessionManagerStub::HandleGetWindowStateSnapshot(MessageParcel& data, MessageParcel& reply)
-{
-    int32_t persistentId = 0;
-    if (!data.ReadInt32(persistentId)) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read persistentId fail");
-        return ERR_INVALID_DATA;
-    }
-    std::string winStateSnapshotJsonStr;
-    if (!data.ReadString(winStateSnapshotJsonStr)) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read winStateSnapshotJsonStr failed");
-        return ERR_INVALID_DATA;
-    }
-    auto errCode = GetWindowStateSnapshot(persistentId, winStateSnapshotJsonStr);
-    if (!reply.WriteString(winStateSnapshotJsonStr)) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "write winStateSnapshotJsonStr failed");
-        return ERR_INVALID_DATA;
-    }
-    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "write error code failed");
-        return ERR_INVALID_DATA;
-    }
     return ERR_NONE;
 }
 
@@ -1572,91 +1402,6 @@ int SceneSessionManagerStub::HandleGetAllWindowLayoutInfo(MessageParcel& data, M
     return ERR_NONE;
 }
 
-int SceneSessionManagerStub::HandleGetAllMainWindowInfo(MessageParcel& data, MessageParcel& reply)
-{
-    std::vector<sptr<MainWindowInfo>> infos;
-    WMError errCode = GetAllMainWindowInfo(infos);
-    if (!MarshallingHelper::MarshallingVectorParcelableObj<MainWindowInfo>(reply, infos)) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Failed to write main window info");
-        return ERR_INVALID_DATA;
-    }
-    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Write errCode fail");
-        return ERR_INVALID_DATA;
-    }
-    return ERR_NONE;
-}
- 
-int SceneSessionManagerStub::HandleGetMainWindowSnapshot(MessageParcel& data, MessageParcel& reply)
-{
-    std::vector<int32_t> windowIds;
-    if (!data.ReadInt32Vector(&windowIds)) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Read windowIds Failed");
-        return ERR_INVALID_DATA;
-    }
-    WindowSnapshotConfiguration config;
-    if (!data.ReadBool(config.useCache)) {
-        TLOGE(WmsLogTag::WMS_LIFE, "read useCache failed!");
-        return ERR_INVALID_DATA;
-    }
-    sptr<IRemoteObject> callback = data.ReadRemoteObject();
-    if (callback == nullptr) {
-        TLOGE(WmsLogTag::WMS_LIFE, "callback is null");
-        return ERR_INVALID_DATA;
-    }
-    WMError errCode = GetMainWindowSnapshot(windowIds, config, callback);
-    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Write errCode fail");
-        return ERR_INVALID_DATA;
-    }
-    return ERR_NONE;
-}
-
-int SceneSessionManagerStub::HandleSnapshotByWindowId(MessageParcel& data, MessageParcel& reply)
-{
-    int32_t persistentId = 0;
-    if (!data.ReadInt32(persistentId)) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read persistentId failed");
-        return ERR_INVALID_DATA;
-    }
-    std::unique_ptr<SnapshotConfig> config(data.ReadParcelable<SnapshotConfig>());
-    if (config == nullptr) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read snapshot config failed");
-        return ERR_INVALID_DATA;
-    }
-    std::shared_ptr<Media::PixelMap> pixelMap = nullptr;
-    WMError errCode = Snapshot(pixelMap, persistentId, *config);
-    if (!reply.WriteParcelable(pixelMap.get())) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "write pixelMap failed");
-        return ERR_INVALID_DATA;
-    }
-    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write errCode fail");
-        return ERR_INVALID_DATA;
-    }
-    return ERR_NONE;
-}
-
-int SceneSessionManagerStub::HandleSetWindowSnapshotSkip(MessageParcel& data, MessageParcel& reply)
-{
-    int32_t windowId = 0;
-    if (!data.ReadInt32(windowId)) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read windowId fail");
-        return ERR_INVALID_DATA;
-    }
-    bool isSkip = false;
-    if (!data.ReadBool(isSkip)) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read isSkip failed");
-        return ERR_INVALID_DATA;
-    }
-    auto errCode = SetWindowSnapshotSkip(windowId, isSkip);
-    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Write errCode failed.");
-        return ERR_INVALID_DATA;
-    }
-    return ERR_NONE;
-}
-
 int SceneSessionManagerStub::HandleGetGlobalWindowMode(MessageParcel& data, MessageParcel& reply)
 {
     uint64_t displayId = 0;
@@ -1688,7 +1433,12 @@ int SceneSessionManagerStub::HandleGetTopNavDestinationName(MessageParcel& data,
     if (errCode != WMError::WM_OK) {
         TLOGW(WmsLogTag::WMS_ATTRIBUTE, "get top page name failed");
     }
-    if (!reply.WriteString(topNavDestName)) {
+    uint32_t size = static_cast<uint32_t>(topNavDestName.length());
+    if (!reply.WriteUint32(size)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "write the size of top page name failed");
+        return ERR_INVALID_DATA;
+    }
+    if (size > 0 && !reply.WriteRawData(topNavDestName.c_str(), size)) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "write top page name failed");
         return ERR_INVALID_DATA;
     }
@@ -1768,18 +1518,12 @@ int SceneSessionManagerStub::HandleAddExtensionWindowStageToSCB(MessageParcel& d
         TLOGE(WmsLogTag::WMS_UIEXT, "read surfaceNodeId failed");
         return ERR_INVALID_DATA;
     }
-    int64_t startModalExtensionTimeStamp = -1;
-    if (!data.ReadInt64(startModalExtensionTimeStamp)) {
-        TLOGE(WmsLogTag::WMS_UIEXT, "read startModalExtensionTimeStamp failed");
-        return ERR_INVALID_DATA;
-    }
     bool isConstrainedModal = false;
     if (!data.ReadBool(isConstrainedModal)) {
         TLOGE(WmsLogTag::WMS_UIEXT, "read isConstrainedModal failed");
         return ERR_INVALID_DATA;
     }
-    AddExtensionWindowStageToSCB(sessionStage, token, surfaceNodeId, startModalExtensionTimeStamp,
-        isConstrainedModal);
+    AddExtensionWindowStageToSCB(sessionStage, token, surfaceNodeId, isConstrainedModal);
     return ERR_NONE;
 }
 
@@ -1946,16 +1690,16 @@ int SceneSessionManagerStub::HandleGetFreeMultiWindowEnableState(MessageParcel& 
 int SceneSessionManagerStub::HandleGetCallingWindowWindowStatus(MessageParcel&data, MessageParcel&reply)
 {
     TLOGD(WmsLogTag::WMS_KEYBOARD, "In!");
-    uint32_t callingWindowId;
-    if (!data.ReadUint32(callingWindowId)) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "read callingWindowId failed");
+    int32_t persistentId;
+    if (!data.ReadInt32(persistentId)) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "read persistentId failed");
         return ERR_INVALID_DATA;
     }
     WindowStatus windowStatus = WindowStatus::WINDOW_STATUS_UNDEFINED;
-    WMError ret = GetCallingWindowWindowStatus(callingWindowId, windowStatus);
+    WMError ret = GetCallingWindowWindowStatus(persistentId, windowStatus);
     reply.WriteUint32(static_cast<int32_t>(ret));
     if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "Failed to GetCallingWindowWindowStatus(%{public}u)", callingWindowId);
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Failed to GetCallingWindowWindowStatus(%{public}d)", persistentId);
         return ERR_INVALID_DATA;
     }
     reply.WriteUint32(static_cast<uint32_t>(windowStatus));
@@ -1965,16 +1709,16 @@ int SceneSessionManagerStub::HandleGetCallingWindowWindowStatus(MessageParcel&da
 int SceneSessionManagerStub::HandleGetCallingWindowRect(MessageParcel&data, MessageParcel& reply)
 {
     TLOGD(WmsLogTag::WMS_KEYBOARD, "In!");
-    uint32_t callingWindowId;
-    if (!data.ReadUint32(callingWindowId)) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "read callingWindowId failed");
+    int32_t persistentId;
+    if (!data.ReadInt32(persistentId)) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "read persistentId failed");
         return ERR_INVALID_DATA;
     }
     Rect rect = {0, 0, 0, 0};
-    WMError ret = GetCallingWindowRect(callingWindowId, rect);
+    WMError ret = GetCallingWindowRect(persistentId, rect);
     reply.WriteInt32(static_cast<int32_t>(ret));
     if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "Failed to GetCallingWindowRect(%{public}u)", callingWindowId);
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Failed to GetCallingWindowRect(%{public}d)", persistentId);
         return ERR_INVALID_DATA;
     }
     reply.WriteInt32(rect.posX_);
@@ -2358,46 +2102,6 @@ int SceneSessionManagerStub::HandleSetImageForRecent(MessageParcel& data, Messag
     return ERR_NONE;
 }
 
-int SceneSessionManagerStub::HandleSetImageForRecentPixelMap(MessageParcel& data, MessageParcel& reply)
-{
-    std::shared_ptr<Media::PixelMap> pixelMap(data.ReadParcelable<Media::PixelMap>());
-    if (!pixelMap) {
-        TLOGE(WmsLogTag::WMS_PATTERN, "Read pixelMap failed.");
-        return ERR_INVALID_DATA;
-    }
-    uint32_t imageFit = 0;
-    if (!data.ReadUint32(imageFit)) {
-        TLOGE(WmsLogTag::WMS_PATTERN, "Read imageFit failed.");
-        return ERR_INVALID_DATA;
-    }
-    int32_t persistentId = 0;
-    if (!data.ReadInt32(persistentId)) {
-        TLOGE(WmsLogTag::WMS_PATTERN, "Read persistentId failed.");
-        return ERR_INVALID_DATA;
-    }
-    WMError errCode = SetImageForRecentPixelMap(pixelMap, static_cast<ImageFit>(imageFit), persistentId);
-    if (!reply.WriteUint32(static_cast<uint32_t>(errCode))) {
-        TLOGE(WmsLogTag::WMS_PATTERN, "Write errCode failed.");
-        return ERR_INVALID_DATA;
-    }
-    return ERR_NONE;
-}
-
-int SceneSessionManagerStub::HandleRemoveImageForRecent(MessageParcel& data, MessageParcel& reply)
-{
-    int32_t persistentId = 0;
-    if (!data.ReadInt32(persistentId)) {
-        TLOGE(WmsLogTag::WMS_PATTERN, "Read persistentId failed.");
-        return ERR_INVALID_DATA;
-    }
-    WMError errCode = RemoveImageForRecent(persistentId);
-    if (!reply.WriteUint32(static_cast<uint32_t>(errCode))) {
-        TLOGE(WmsLogTag::WMS_PATTERN, "Write errCode failed.");
-        return ERR_INVALID_DATA;
-    }
-    return ERR_NONE;
-}
-
 int SceneSessionManagerStub::HandleSetGlobalDragResizeType(MessageParcel& data, MessageParcel& reply)
 {
     uint32_t dragResizeType;
@@ -2580,26 +2284,6 @@ int SceneSessionManagerStub::HandleMinimizeByWindowId(MessageParcel& data, Messa
     return ERR_NONE;
 }
 
-int SceneSessionManagerStub::HandleMinimizeAllAppWindows(MessageParcel& data, MessageParcel& reply)
-{
-    DisplayId displayId = 0;
-    if (!data.ReadUint64(displayId)) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Read displayId failed.");
-        return ERR_INVALID_DATA;
-    }
-    int32_t excludeWindowId = 0;
-    if (!data.ReadInt32(excludeWindowId)) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Read excludeWindowId failed.");
-        return ERR_INVALID_DATA;
-    }
-    WMError errCode = MinimizeAllAppWindows(displayId, excludeWindowId);
-    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Write errCode failed.");
-        return ERR_INVALID_DATA;
-    }
-    return ERR_NONE;
-}
-
 int SceneSessionManagerStub::HandleSetForegroundWindowNum(MessageParcel& data, MessageParcel& reply)
 {
     uint32_t windowNum = 0;
@@ -2661,7 +2345,6 @@ int SceneSessionManagerStub::HandleAnimateTo(MessageParcel& data, MessageParcel&
     }
     return ERR_NONE;
 }
-
 int SceneSessionManagerStub::HandleCreateUIEffectController(MessageParcel& data, MessageParcel& reply)
 {
     sptr<IRemoteObject> controllerObject = data.ReadRemoteObject();
@@ -2695,36 +2378,6 @@ int SceneSessionManagerStub::HandleCreateUIEffectController(MessageParcel& data,
     return ERR_NONE;
 }
 
-int SceneSessionManagerStub::HandleGetPiPSettingSwitchStatus(MessageParcel& data, MessageParcel& reply)
-{
-    bool switchStatus = false;
-    WMError errCode = GetPiPSettingSwitchStatus(switchStatus);
-    if (!reply.WriteBool(switchStatus)) {
-        TLOGE(WmsLogTag::WMS_PIP, "Write switchStatus fail.");
-        return ERR_INVALID_DATA;
-    }
-    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
-        TLOGE(WmsLogTag::WMS_PIP, "Write errCode fail.");
-        return ERR_INVALID_DATA;
-    }
-    return ERR_NONE;
-}
-
-int SceneSessionManagerStub::HandleGetIsPipEnabled(MessageParcel& data, MessageParcel& reply)
-{
-    bool isPipEnabled = false;
-    WMError errCode = GetIsPipEnabled(isPipEnabled);
-    if (!reply.WriteBool(isPipEnabled)) {
-        TLOGE(WmsLogTag::WMS_PIP, "Write isPipEnabled fail.");
-        return ERR_INVALID_DATA;
-    }
-    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
-        TLOGE(WmsLogTag::WMS_PIP, "Write errCode fail.");
-        return ERR_INVALID_DATA;
-    }
-    return ERR_NONE;
-}
-
 int SceneSessionManagerStub::HandleAddSessionBlackList(MessageParcel& data, MessageParcel& reply)
 {
     uint64_t size = 0;
@@ -2740,7 +2393,7 @@ int SceneSessionManagerStub::HandleAddSessionBlackList(MessageParcel& data, Mess
     for (uint64_t i = 0; i < size; i++) {
         std::string bundleName;
         if (!data.ReadString(bundleName)) {
-            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read bundleName failed");
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read windowId failed");
             return ERR_INVALID_DATA;
         }
         bundleNames.insert(bundleName);
@@ -2757,7 +2410,7 @@ int SceneSessionManagerStub::HandleAddSessionBlackList(MessageParcel& data, Mess
     }
     std::unordered_set<std::string> privacyWindowTags;
     for (uint64_t i = 0; i < size; i++) {
-        std::string privacyWindowTag = "";
+        std::string privacyWindowTag = 0;
         if (!data.ReadString(privacyWindowTag)) {
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read privacyWindowTag failed");
             return ERR_INVALID_DATA;
@@ -2804,7 +2457,7 @@ int SceneSessionManagerStub::HandleRemoveSessionBlackList(MessageParcel& data, M
     }
     std::unordered_set<std::string> privacyWindowTags;
     for (uint64_t i = 0; i < size; i++) {
-        std::string privacyWindowTag = "";
+        std::string privacyWindowTag = 0;
         if (!data.ReadString(privacyWindowTag)) {
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read privacyWindowTag failed");
             return ERR_INVALID_DATA;
@@ -2818,90 +2471,18 @@ int SceneSessionManagerStub::HandleRemoveSessionBlackList(MessageParcel& data, M
     }
     return ERR_NONE;
 }
-
-int SceneSessionManagerStub::HandleUpdateOutline(MessageParcel& data, MessageParcel& reply)
-{
-    sptr<IRemoteObject> remoteObject = data.ReadRemoteObject();
-    if (!remoteObject) {
-        TLOGE(WmsLogTag::WMS_ANIMATION, "Read remote object failed.");
-        return ERR_INVALID_DATA;
-    }
-    sptr<OutlineParams> outlineParams = data.ReadParcelable<OutlineParams>();
-    if (!outlineParams) {
-        TLOGE(WmsLogTag::WMS_ANIMATION, "Read outline params failed.");
-        return ERR_INVALID_DATA;
-    }
-    WMError ret = UpdateOutline(remoteObject, *outlineParams);
-    if (!reply.WriteUint32(static_cast<uint32_t>(ret))) {
-        TLOGE(WmsLogTag::WMS_ANIMATION, "Write errCode failed.");
-        return ERR_INVALID_DATA;
-    }
-    return ERR_NONE;
-}
-
-int SceneSessionManagerStub::HandleSetSpecificWindowZIndex(MessageParcel& data, MessageParcel& reply)
-{
-    TLOGI(WmsLogTag::WMS_FOCUS, "in");
-    uint32_t windowTypeValue = 0;
-    if (!data.ReadUint32(windowTypeValue)) {
-        TLOGE(WmsLogTag::WMS_FOCUS, "Read windowType failed");
-        return ERR_INVALID_DATA;
-    }
-    WindowType windowType = static_cast<WindowType>(windowTypeValue);
-    int32_t zIndex = 0;
-    if (!data.ReadInt32(zIndex)) {
-        TLOGE(WmsLogTag::WMS_FOCUS, "read zIndex failed");
-        return ERR_INVALID_DATA;
-    }
-    WSError ret = SetSpecificWindowZIndex(windowType, zIndex);
-    if (!reply.WriteInt32(static_cast<int32_t>(ret))) {
-        TLOGE(WmsLogTag::WMS_FOCUS, "Write errCode fail");
-        return ERR_INVALID_DATA;
-    }
-    return ERR_NONE;
-}
-
-int SceneSessionManagerStub::HandleResetSpecificWindowZIndex(MessageParcel& data, MessageParcel& reply)
-{
-    TLOGI(WmsLogTag::WMS_FOCUS, "in");
-    int32_t pid = 0;
-    if (!data.ReadInt32(pid)) {
-        TLOGE(WmsLogTag::WMS_FOCUS, "Read pid fail");
-        return ERR_INVALID_DATA;
-    }
-    WSError ret = ResetSpecificWindowZIndex(pid);
-    if (!reply.WriteInt32(static_cast<int32_t>(ret))) {
-        TLOGE(WmsLogTag::WMS_FOCUS, "Write errCode fail");
-        return ERR_INVALID_DATA;
-    }
-    return ERR_NONE;
-}
 // LCOV_EXCL_STOP
-int SceneSessionManagerStub::HandleNotifySupportRotationRegistered(MessageParcel& data, MessageParcel& reply)
-{
-    NotifySupportRotationRegistered();
-    return ERR_NONE;
-}
 
-int SceneSessionManagerStub::HandleGetCrossProcessWindowInfo(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerStub::HandleGetPiPSettingSwitchStatus(MessageParcel& data, MessageParcel& reply)
 {
-    TLOGI(WmsLogTag::WMS_LIFE, "in");
-    int32_t persistentId = 0;
-    if (!data.ReadInt32(persistentId)) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Read persistentId fail");
+    bool switchStatus = false;
+    WMError errCode = GetPiPSettingSwitchStatus(switchStatus);
+    if (!reply.WriteBool(switchStatus)) {
+        TLOGE(WmsLogTag::WMS_PIP, "Write switchStatus fail.");
         return ERR_INVALID_DATA;
     }
-    CrossProcessWindowInfo newCrossProcessWindowInfo;
-    newCrossProcessWindowInfo.persistentId = persistentId;
-    WMError ret = GetCrossProcessWindowInfo(newCrossProcessWindowInfo);
-    if (ret != WMError::WM_OK) {
-        return static_cast<int>(ret);
-    }
-    reply.WriteUint64(newCrossProcessWindowInfo.displayId);
-    reply.WriteBool(newCrossProcessWindowInfo.isPcAppInPad);
-    reply.WriteBool(newCrossProcessWindowInfo.isPcAppInpadCompatibleMode);
-    if (!reply.WriteInt32(static_cast<int32_t>(ret))) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Write errCode fail");
+    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+        TLOGE(WmsLogTag::WMS_PIP, "Write errCode fail.");
         return ERR_INVALID_DATA;
     }
     return ERR_NONE;
