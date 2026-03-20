@@ -3256,6 +3256,9 @@ HWTEST_F(SceneSessionTest5, OnContainerModalEvent, TestSize.Level1)
     sptr<MainSession> mainSession = sptr<MainSession>::MakeSptr(info, nullptr);
     ASSERT_NE(mainSession, nullptr);
 
+    auto sessionStage = sptr<SessionStageMocker>::MakeSptr();
+    mainSession->sessionStage_ = sessionStage;
+
     WSRect rect = { 100, 100, 400, 400 };
     mainSession->GetLayoutController()->SetSessionRect(rect);
 
@@ -3269,11 +3272,13 @@ HWTEST_F(SceneSessionTest5, OnContainerModalEvent, TestSize.Level1)
     EXPECT_EQ(ret, WSError::WS_OK);
 
     mainSession->isLayoutFullScreen_ = true;
+    EXPECT_CALL(*sessionStage, UpdateTitleInTargetPos(false, 0)).Times(1);
     ret = mainSession->OnContainerModalEvent("windowRelocationEvent", "true");
     EXPECT_EQ(ret, WSError::WS_OK);
     EXPECT_EQ(mainSession->isLayoutFullScreen_, true);
 
     mainSession->isLayoutFullScreen_ = false;
+    EXPECT_CALL(*sessionStage, UpdateTitleInTargetPos(_, _)).Times(0);
     ret = mainSession->OnContainerModalEvent("windowRelocationEvent", "true");
     EXPECT_EQ(ret, WSError::WS_OK);
     EXPECT_EQ(mainSession->isLayoutFullScreen_, false);
