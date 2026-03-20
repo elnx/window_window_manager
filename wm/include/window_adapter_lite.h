@@ -45,9 +45,11 @@ public:
     virtual void GetAllGroupInfo(std::unordered_map<DisplayId, DisplayGroupId>& displayId2GroupIdMap,
                                  std::vector<sptr<FocusChangeInfo>>& allFocusInfoList);
     virtual WMError RegisterWindowManagerAgent(WindowManagerAgentType type,
-        const sptr<IWindowManagerAgent>& windowManagerAgent);
+        const sptr<IWindowManagerAgent>& windowManagerAgent,
+        int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID));
     virtual WMError UnregisterWindowManagerAgent(WindowManagerAgentType type,
-        const sptr<IWindowManagerAgent>& windowManagerAgent);
+        const sptr<IWindowManagerAgent>& windowManagerAgent,
+        int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID));
     virtual WMError RegisterWindowPropertyChangeAgent(WindowInfoKey windowInfoKey, uint32_t interestInfo,
         const sptr<IWindowManagerAgent>& windowManagerAgent);
     virtual WMError UnregisterWindowPropertyChangeAgent(WindowInfoKey windowInfoKey, uint32_t interestInfo,

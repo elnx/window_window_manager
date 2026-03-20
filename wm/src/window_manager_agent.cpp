@@ -98,6 +98,11 @@ void WindowManagerAgent::NotifyWindowSystemBarPropertyChange(
     WindowManager::GetInstance(userId_).NotifyWindowSystemBarPropertyChange(type, systemBarProperty);
 }
 
+void WindowManagerAgent::NotifyWindowBufferAvailableChanged(bool isBufferAvailable)
+{
+    SingletonContainer::Get<WindowManager>().NotifyWindowBufferAvailableChanged(isBufferAvailable);
+}
+
 void WindowManagerAgent::NotifyRootSceneBufferAvailableChanged(bool isBufferAvailable)
 {
     SingletonContainer::Get<WindowManager>().NotifyRootSceneBufferAvailableChanged(isBufferAvailable);

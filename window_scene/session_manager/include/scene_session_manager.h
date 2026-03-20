@@ -311,9 +311,11 @@ public:
     WSError BindDialogSessionTarget(uint64_t persistentId, sptr<IRemoteObject> targetToken) override;
     WMError SetGestureNavigationEnabled(bool enable) override;
     WMError RegisterWindowManagerAgent(WindowManagerAgentType type,
-        const sptr<IWindowManagerAgent>& windowManagerAgent) override;
+        const sptr<IWindowManagerAgent>& windowManagerAgent,
+        int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID)) override;
     WMError UnregisterWindowManagerAgent(WindowManagerAgentType type,
-        const sptr<IWindowManagerAgent>& windowManagerAgent) override;
+        const sptr<IWindowManagerAgent>& windowManagerAgent,
+        int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID)) override;
 
     /*
      * Dump
@@ -1086,7 +1088,9 @@ private:
     sptr<SceneSession> GetSceneSessionBySessionInfo(const SessionInfo& sessionInfo);
     void CreateRootSceneSession();
     void RegisterRootSceneSession();
-    void UpdateRootSceneBufferAvailableCallback();
+    WMError CheckAndGetWindowBufferAvailableSession(int32_t windowId, sptr<SceneSession>& sceneSession);
+    WMError RegisterWindowBufferAvailableCallback(int32_t windowId, int32_t callingPid);
+    void UnregisterWindowBufferAvailableCallback(int32_t windowId, int32_t callingPid);
     void InitSceneSession(sptr<SceneSession>& sceneSession, const SessionInfo& sessionInfo,
         const sptr<WindowSessionProperty>& property) REQUIRES(SCENE_GUARD);
     void InitFbWindow(const sptr<SceneSession>& sceneSession, const sptr<WindowSessionProperty>& property);
@@ -1403,7 +1407,9 @@ private:
     NotifyWatchFocusActiveChangeFunc onWatchFocusActiveChangeFunc_;
 
     sptr<RootSceneSession> rootSceneSession_;
-    std::function<void(bool)> rootSceneBufferAvailableCallback_;
+    std::unordered_map<int32_t, std::function<void(bool)>> windowBufferAvailableCallbackMap_;
+    std::unordered_map<int32_t, int32_t> windowBufferAvailablePidMap_;
+    std::unordered_map<int32_t, uint32_t> windowBufferAvailableRefCountMap_;
     std::weak_ptr<AbilityRuntime::Context> rootSceneContextWeak_;
     mutable std::shared_mutex sceneSessionMapMutex_;
     std::map<int32_t, sptr<SceneSession>> sceneSessionMap_;

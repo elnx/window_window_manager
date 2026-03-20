@@ -242,7 +242,7 @@ AvoidArea WindowManagerProxy::GetAvoidAreaByType(uint32_t windowId, AvoidAreaTyp
 }
 
 WMError WindowManagerProxy::RegisterWindowManagerAgent(WindowManagerAgentType type,
-    const sptr<IWindowManagerAgent>& windowManagerAgent)
+    const sptr<IWindowManagerAgent>& windowManagerAgent, int32_t windowId)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -259,6 +259,10 @@ WMError WindowManagerProxy::RegisterWindowManagerAgent(WindowManagerAgentType ty
 
     if (!data.WriteRemoteObject(windowManagerAgent->AsObject())) {
         WLOGFE("Write IWindowManagerAgent failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteInt32(windowId)) {
+        WLOGFE("Write windowId failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
 
@@ -277,7 +281,7 @@ WMError WindowManagerProxy::RegisterWindowManagerAgent(WindowManagerAgentType ty
 }
 
 WMError WindowManagerProxy::UnregisterWindowManagerAgent(WindowManagerAgentType type,
-    const sptr<IWindowManagerAgent>& windowManagerAgent)
+    const sptr<IWindowManagerAgent>& windowManagerAgent, int32_t windowId)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -294,6 +298,10 @@ WMError WindowManagerProxy::UnregisterWindowManagerAgent(WindowManagerAgentType 
 
     if (!data.WriteRemoteObject(windowManagerAgent->AsObject())) {
         WLOGFE("Write IWindowManagerAgent failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteInt32(windowId)) {
+        WLOGFE("Write windowId failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
 

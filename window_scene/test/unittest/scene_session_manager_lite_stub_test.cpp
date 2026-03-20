@@ -158,12 +158,14 @@ class MockSceneSessionManagerLiteStub : public SceneSessionManagerLiteStub {
         return WSError::WS_OK;
     }
     WMError RegisterWindowManagerAgent(WindowManagerAgentType type,
-                                       const sptr<IWindowManagerAgent>& windowManagerAgent) override
+                                       const sptr<IWindowManagerAgent>& windowManagerAgent,
+                                       int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID)) override
     {
         return WMError::WM_OK;
     }
     WMError UnregisterWindowManagerAgent(WindowManagerAgentType type,
-                                         const sptr<IWindowManagerAgent>& windowManagerAgent) override
+                                         const sptr<IWindowManagerAgent>& windowManagerAgent,
+                                         int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID)) override
     {
         return WMError::WM_OK;
     }

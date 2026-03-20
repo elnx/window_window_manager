@@ -226,18 +226,18 @@ public:
 };
 
 /**
- * @class IRootSceneBufferAvailableChangedListener
+ * @class IWindowBufferAvailableChangedListener
  *
- * @brief Listener to observe root scene buffer available changed.
+ * @brief Listener to observe window buffer available changed.
  */
-class IRootSceneBufferAvailableChangedListener : virtual public RefBase {
+class IWindowBufferAvailableChangedListener : virtual public RefBase {
 public:
     /**
-     * @brief Notify caller when root scene buffer available changed.
+     * @brief Notify caller when window buffer available changed.
      *
-     * @param isBufferAvailable Whether root scene buffer is available.
+     * @param isBufferAvailable Whether window buffer is available.
      */
-    virtual void OnRootSceneBufferAvailableChanged(bool isBufferAvailable) = 0;
+    virtual void OnWindowBufferAvailableChanged(bool isBufferAvailable) = 0;
 };
 
 /**
@@ -813,22 +813,24 @@ public:
     WMError UnregisterDrawingContentChangedListener(const sptr<IDrawingContentChangedListener>& listener);
 
     /**
-     * @brief Register root scene buffer available changed listener.
+     * @brief Register window buffer available changed listener.
      *
-     * @param listener IRootSceneBufferAvailableChangedListener.
+     * @param windowId Target window id.
+     * @param listener IWindowBufferAvailableChangedListener.
      * @return WM_OK means register success, others means register failed.
      */
-    WMError RegisterRootSceneBufferAvailableChangedListener(
-        const sptr<IRootSceneBufferAvailableChangedListener>& listener);
+    WMError RegisterWindowBufferAvailableChangedListener(int32_t windowId,
+        const sptr<IWindowBufferAvailableChangedListener>& listener);
 
     /**
-     * @brief Unregister root scene buffer available changed listener.
+     * @brief Unregister window buffer available changed listener.
      *
-     * @param listener IRootSceneBufferAvailableChangedListener.
+     * @param windowId Target window id.
+     * @param listener IWindowBufferAvailableChangedListener.
      * @return WM_OK means unregister success, others means unregister failed.
      */
-    WMError UnregisterRootSceneBufferAvailableChangedListener(
-        const sptr<IRootSceneBufferAvailableChangedListener>& listener);
+    WMError UnregisterWindowBufferAvailableChangedListener(int32_t windowId,
+        const sptr<IWindowBufferAvailableChangedListener>& listener);
 
     /**
      * @brief Register camera float window changed listener.
@@ -1625,7 +1627,7 @@ private:
     void UpdateCameraFloatWindowStatus(uint32_t accessTokenId, bool isShowing) const;
     void NotifyWaterMarkFlagChangedResult(bool showWaterMark) const;
     void NotifyGestureNavigationEnabledResult(bool enable) const;
-    void NotifyRootSceneBufferAvailableChanged(bool isBufferAvailable) const;
+    void NotifyWindowBufferAvailableChanged(bool isBufferAvailable) const;
     void UpdateVisibleWindowNum(const std::vector<VisibleWindowNumInfo>& visibleWindowNumInfo);
     WMError NotifyWindowStyleChange(WindowStyleType type);
     void NotifyWindowPidVisibilityChanged(const sptr<WindowPidVisibilityInfo>& info) const;
