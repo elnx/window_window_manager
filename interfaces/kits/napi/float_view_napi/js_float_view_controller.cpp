@@ -15,8 +15,10 @@
 #include "js_float_view_controller.h"
 
 #include "js_float_view_utils.h"
+
 #include "js_err_utils.h"
 #include "window_manager_hilog.h"
+#include "napi_common_want.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -24,6 +26,10 @@ using namespace AbilityRuntime;
 
 namespace {
 const std::string FLOATING_BALL_PERMISSION = "ohos.permission.FLOAT_VIEW";
+constexpr size_t ARG_COUNT_ZERO = 0;
+constexpr size_t ARG_COUNT_ONE = 1;
+constexpr size_t INDEX_ZERO = 0;
+constexpr size_t ONE_PARAMS_SIZE = 1;
 }
 
 void BindFunctions(napi_env env, napi_value object, const char* moduleName)
@@ -35,6 +41,7 @@ void BindFunctions(napi_env env, napi_value object, const char* moduleName)
         JsFloatViewController::SetFloatViewVisibilityInApp);
     BindNativeFunction(env, object, "setWindowSize", moduleName, JsFloatViewController::SetWindowSize);
     BindNativeFunction(env, object, "getWindowProperties", moduleName, JsFloatViewController::GetWindowProperties);
+    BindNativeFunction(env, object, "restoreMainWindow", moduleName, JsFloatViewController::RestoreMainWindow);
 }
 
 napi_value CreateJsFloatViewControllerObject(napi_env env, const sptr<FloatViewController>& floatViewController)
@@ -379,5 +386,58 @@ napi_value JsFloatViewController::OnGetWindowProperties(napi_env env, napi_callb
     return jsObject;
 }
 
+napi_value JsFloatViewController::RestoreMainWindow(napi_env env, napi_callback_info info)
+{
+    JsFloatViewController* me = CheckParamsAndGetThis<JsFloatViewController>(env, info);
+    return (me != nullptr) ? me->OnRestoreMainWindow(env, info) : nullptr;
+}
+
+napi_value JsFloatViewController::OnRestoreMainWindow(napi_env env, napi_callback_info info)
+{
+    size_t argc = ARG_COUNT_ONE;
+    napi_value argv[ONE_PARAMS_SIZE] = { nullptr };
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+
+    AAFwk::WantParams wantParams;
+    if (argc > ARG_COUNT_ZERO) {
+        napi_value wantValue = argv[INDEX_ZERO];
+        if (wantValue != nullptr && !AppExecFwk::UnwrapWantParams(env, wantValue, wantParams)) {
+            TLOGE(WmsLogTag::WMS_LIFE, "Failed to convert parameters to wantParameters");
+            return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+                "Failed to convert parameters to wantParameters.");
+        }
+    }
+
+    std::shared_ptr<WmErrorCode> errCodePtr = std::make_shared<WmErrorCode>(WmErrorCode::WM_OK);
+    wptr<FloatViewController> weakController(fwController_);
+    std::shared_ptr<AAFwk::WantParams> parameters = std::make_shared<AAFwk::WantParams>(wantParams);
+    NapiAsyncTask::ExecuteCallback execute = [weakController, errCodePtr, parameters] {
+        if (errCodePtr == nullptr || parameters == nullptr) {
+            return;
+        }
+        auto controller = weakController.promote();
+        if (controller == nullptr) {
+            *errCodePtr = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+            return;
+        }
+        *errCodePtr = WM_JS_TO_ERROR_CODE_MAP.at(controller->RestoreMainWindow(parameters));
+    };
+    NapiAsyncTask::CompleteCallback complete =
+        [errCodePtr, parameters](napi_env env, NapiAsyncTask& task, int32_t status) {
+            if (errCodePtr == nullptr || parameters == nullptr) {
+                task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY));
+                return;
+            }
+            if (*errCodePtr == WmErrorCode::WM_OK) {
+                task.Resolve(env, NapiGetUndefined(env));
+            } else {
+                task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr, "restore main window failed."));
+            }
+        };
+    napi_value result = nullptr;
+    NapiAsyncTask::Schedule("JsFloatViewController::OnRestoreMainWindow",
+        env, CreateAsyncTaskWithLastParam(env, nullptr, std::move(execute), std::move(complete), &result));
+    return result;
+}
 } // namespace Rosen
 } // namespace OHOS

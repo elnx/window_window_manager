@@ -68,6 +68,7 @@ public:
     WSError SendFwActionEvent(const std::string& action) override;
     WSError SyncFwWindowInfo(const FloatViewWindowInfo& windowInfo) override;
     WMError UpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo) override;
+    WMError RestoreFloatViewMainWindow(const std::shared_ptr<AAFwk::WantParams>& wantParameters) override;
     void SetFloatViewUpdateCallback(NotifyUpdateFloatViewFunc&& func) override;
     WSError SyncFloatViewLimits(const FloatViewLimits &limits) override;
 

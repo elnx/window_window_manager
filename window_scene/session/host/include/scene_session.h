@@ -1148,10 +1148,10 @@ protected:
     NotifyUseImplicitAnimationChangeFunc useImplicitAnimationChangeFunc_;
 
     /*
-     * Float Window
+     * Float Window and Float View
      */
-    std::mutex floatWindowDownEventMutex_;
-    uint8_t floatWindowDownEventCnt_ {0};
+    std::mutex floatDownEventMutex_;
+    uint8_t floatDownEventCnt_ {0};
 
     /*
      * PiP Window

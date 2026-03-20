@@ -444,6 +444,8 @@ public:
     WSError SyncFwWindowInfo(const FloatViewWindowInfo& windowInfo) override;
     WSError SyncFwLimits(const FloatViewLimits& limits) override;
     WMError UpdateFloatView(const FloatViewTemplateInfo& fwTemplateInfo) override;
+    WMError RestoreFloatViewMainWindow(const std::shared_ptr<AAFwk::WantParams>& wantParams) override;
+
     /*
      * Window Decor
      */

@@ -24,7 +24,7 @@ class FloatViewManager {
 public:
     FloatViewManager() = default;
     virtual ~FloatViewManager() = default;
-    static bool IsSupportFloatView();
+    static bool isSupportFloatView;
 
     static bool HasActiveController();
     static bool IsActiveController(const wptr<FloatViewController>& fwController);

@@ -29,11 +29,6 @@ const std::map<std::string, std::function<void()>> FW_ACTION_MAP {
 
 sptr<FloatViewController> FloatViewManager::activeController_ = nullptr;
 
-bool FloatViewManager::IsSupportFloatView()
-{
-    return true;
-}
-
 bool FloatViewManager::HasActiveController()
 {
     return activeController_ != nullptr;
