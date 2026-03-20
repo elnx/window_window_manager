@@ -3242,6 +3242,7 @@ HWTEST_F(SceneSessionTest5, IsCrossAxisOfLayout_Polymorphism, TestSize.Level1)
     // Should return true through base class pointer (polymorphism)
     EXPECT_EQ(baseSession->IsCrossAxisOfLayout(), true);
 }
+
 /**
  * @tc.name: OnContainerModalEvent
  * @tc.desc: OnContainerModalEvent - test window relocation event and layout fullscreen branch
