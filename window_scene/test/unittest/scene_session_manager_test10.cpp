@@ -1601,6 +1601,73 @@ HWTEST_F(SceneSessionManagerTest10, ListWindowInfo02, TestSize.Level1)
 }
 
 /**
+ * @tc.name: ListWindowInfo03
+ * @tc.desc: verify shell calling can access ListWindowInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, ListWindowInfo03, TestSize.Level1)
+{
+    auto defaultDisplay = DisplayManager::GetInstance().GetDefaultDisplay();
+    ASSERT_NE(defaultDisplay, nullptr);
+    MockAccesstokenKit::MockTokenType(Security::AccessToken::ATokenTypeEnum::TOKEN_SHELL);
+    ssm_->sceneSessionMap_.clear();
+
+    SessionInfo sessionInfo;
+    sessionInfo.isSystem_ = false;
+    sessionInfo.persistentId_ = 302;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    sceneSession->SetSessionState(SessionState::STATE_FOREGROUND);
+    sceneSession->SetVisibilityState(WINDOW_VISIBILITY_STATE_NO_OCCLUSION);
+    sceneSession->GetSessionProperty()->SetWindowName("shellListWindowInfoTest");
+    sceneSession->GetSessionProperty()->SetDisplayId(defaultDisplay->GetId());
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), sceneSession });
+
+    WindowInfoOption windowInfoOption;
+    windowInfoOption.windowId = sceneSession->GetWindowId();
+    windowInfoOption.windowInfoTypeOption =
+        WindowInfoTypeOption::WINDOW_DISPLAY_INFO | WindowInfoTypeOption::WINDOW_META_INFO;
+    std::vector<sptr<WindowInfo>> infos;
+    ASSERT_EQ(ssm_->ListWindowInfo(windowInfoOption, infos), WMError::WM_OK);
+    ASSERT_EQ(infos.size(), 1);
+    ASSERT_NE(infos[0], nullptr);
+    EXPECT_EQ(infos[0]->windowDisplayInfo.displayName, defaultDisplay->GetName());
+}
+
+/**
+ * @tc.name: ListWindowInfo04
+ * @tc.desc: verify displayName keeps default when display is not found
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, ListWindowInfo04, TestSize.Level1)
+{
+    constexpr DisplayId INVALID_TEST_DISPLAY_ID = 123456;
+    MockAccesstokenKit::MockIsSACalling(true);
+    ssm_->sceneSessionMap_.clear();
+
+    SessionInfo sessionInfo;
+    sessionInfo.isSystem_ = false;
+    sessionInfo.persistentId_ = 303;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    sceneSession->SetSessionState(SessionState::STATE_FOREGROUND);
+    sceneSession->SetVisibilityState(WINDOW_VISIBILITY_STATE_NO_OCCLUSION);
+    sceneSession->GetSessionProperty()->SetWindowName("invalidDisplayWindow");
+    sceneSession->GetSessionProperty()->SetDisplayId(INVALID_TEST_DISPLAY_ID);
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), sceneSession });
+
+    WindowInfoOption windowInfoOption;
+    windowInfoOption.windowId = sceneSession->GetWindowId();
+    windowInfoOption.windowInfoTypeOption = WindowInfoTypeOption::WINDOW_DISPLAY_INFO;
+    std::vector<sptr<WindowInfo>> infos;
+    ASSERT_EQ(ssm_->ListWindowInfo(windowInfoOption, infos), WMError::WM_OK);
+    ASSERT_EQ(infos.size(), 1);
+    ASSERT_NE(infos[0], nullptr);
+    EXPECT_EQ(infos[0]->windowDisplayInfo.displayId, INVALID_TEST_DISPLAY_ID);
+    EXPECT_TRUE(infos[0]->windowDisplayInfo.displayName.empty());
+}
+
+/**
  * @tc.name: FilterForListWindowInfo01
  * @tc.desc: ALL
  * @tc.type: FUNC

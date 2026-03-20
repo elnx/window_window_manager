@@ -24,6 +24,7 @@ namespace {
 bool g_isSystemApp = true;
 bool g_isUseTokenMap = false;
 bool g_isMockGetTokenTypeFlagRet = true;
+ATokenTypeEnum g_tokenType = Security::AccessToken::ATokenTypeEnum::TOKEN_NATIVE;
 int32_t g_accessTokenKitRet = 0;
 std::map<std::string, int32_t> g_tokenMap;
 }
@@ -36,6 +37,14 @@ void MockAccesstokenKit::MockIsSystemApp(const bool isSystemApp)
 void MockAccesstokenKit::MockIsSACalling(const bool mockGetTokenTypeFlagRet)
 {
     g_isMockGetTokenTypeFlagRet = mockGetTokenTypeFlagRet;
+    g_tokenType = mockGetTokenTypeFlagRet ? Security::AccessToken::ATokenTypeEnum::TOKEN_NATIVE :
+        Security::AccessToken::ATokenTypeEnum::TOKEN_INVALID;
+}
+
+void MockAccesstokenKit::MockTokenType(Security::AccessToken::ATokenTypeEnum tokenType)
+{
+    g_isMockGetTokenTypeFlagRet = false;
+    g_tokenType = tokenType;
 }
 
 void MockAccesstokenKit::MockAccessTokenKitRet(int32_t accessTokenKitRet)
@@ -57,6 +66,7 @@ void MockAccesstokenKit::ChangeMockStateToInit()
 {
     g_isSystemApp = true;
     g_isMockGetTokenTypeFlagRet = true;
+    g_tokenType = Security::AccessToken::ATokenTypeEnum::TOKEN_NATIVE;
     g_accessTokenKitRet = 0;
     g_isUseTokenMap = false;
     g_tokenMap.clear();
@@ -74,7 +84,7 @@ ATokenTypeEnum AccessTokenKit::GetTokenTypeFlag(AccessTokenID tokenId)
     if (Rosen::g_isMockGetTokenTypeFlagRet) {
         return Security::AccessToken::ATokenTypeEnum::TOKEN_NATIVE;
     }
-    return Security::AccessToken::ATokenTypeEnum::TOKEN_INVALID;
+    return Rosen::g_tokenType;
 }
 
 int32_t AccessTokenKit::VerifyAccessToken(uint32_t AccessTokenID, const std::string& permissionName)
