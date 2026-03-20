@@ -58,6 +58,7 @@ public:
         const std::vector<sptr<WindowVisibilityInfo>>& windowVisibilityInfos, WindowInfoList& windowChangeInfos);
     void NotifyWindowDrawingContentInfoChanged(const std::vector<sptr<WindowDrawingContentInfo>>&
         windowDrawingContentInfos);
+    void NotifyWindowBufferAvailableChanged(bool isBufferAvailable);
     void UpdateCameraFloatWindowStatus(uint32_t accessTokenId, bool isShowing);
     void NotifyWaterMarkFlagChangedResult(bool showWaterMark);
     void NotifyVisibleWindowNumChanged(const std::vector<VisibleWindowNumInfo>& visibleWindowNumInfo);
@@ -95,6 +96,9 @@ public:
     sptr<WindowManagerAgent> windowVisibilityStateListenerAgent_;
     std::vector<sptr<IDrawingContentChangedListener>> windowDrawingContentListeners_;
     sptr<WindowManagerAgent> windowDrawingContentListenerAgent_;
+    std::vector<sptr<IWindowBufferAvailableChangedListener>> windowBufferAvailableListeners_;
+    sptr<WindowManagerAgent> windowBufferAvailableListenerAgent_;
+    int32_t windowBufferAvailableListenerWindowId_ = static_cast<int32_t>(INVALID_WINDOW_ID);
     std::vector<sptr<ICameraFloatWindowChangedListener>> cameraFloatWindowChangedListeners_;
     sptr<WindowManagerAgent> cameraFloatWindowChangedListenerAgent_;
     std::vector<sptr<IWaterMarkFlagChangedListener>> waterMarkFlagChangeListeners_;
@@ -332,6 +336,21 @@ void WindowManager::Impl::NotifyWindowDrawingContentInfoChanged(
     for (auto& listener : windowDrawingContentChangeListeners) {
         WLOGFD("Notify windowDrawingContentInfo to caller");
         listener->OnWindowDrawingContentChanged(windowDrawingContentInfos);
+    }
+}
+
+void WindowManager::Impl::NotifyWindowBufferAvailableChanged(bool isBufferAvailable)
+{
+    std::vector<sptr<IWindowBufferAvailableChangedListener>> windowBufferAvailableListeners;
+    {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        windowBufferAvailableListeners = windowBufferAvailableListeners_;
+    }
+    for (auto& listener : windowBufferAvailableListeners) {
+        if (listener == nullptr) {
+            continue;
+        }
+        listener->OnWindowBufferAvailableChanged(isBufferAvailable);
     }
 }
 
@@ -2152,6 +2171,11 @@ void WindowManager::NotifyGestureNavigationEnabledResult(bool enable) const
     pImpl_->NotifyGestureNavigationEnabledResult(enable);
 }
 
+void WindowManager::NotifyWindowBufferAvailableChanged(bool isBufferAvailable) const
+{
+    pImpl_->NotifyWindowBufferAvailableChanged(isBufferAvailable);
+}
+
 void WindowManager::NotifyWindowPidVisibilityChanged(const sptr<WindowPidVisibilityInfo>& info) const
 {
     pImpl_->NotifyWindowPidVisibilityChanged(info);
@@ -2220,6 +2244,83 @@ WMError WindowManager::UnregisterDrawingContentChangedListener(const sptr<IDrawi
             pImpl_->windowDrawingContentListenerAgent_);
         if (ret == WMError::WM_OK) {
             pImpl_->windowDrawingContentListenerAgent_ = nullptr;
+        }
+    }
+    return ret;
+}
+
+WMError WindowManager::RegisterWindowBufferAvailableChangedListener(int32_t windowId,
+    const sptr<IWindowBufferAvailableChangedListener>& listener)
+{
+    if (windowId <= static_cast<int32_t>(INVALID_WINDOW_ID)) {
+        WLOGFE("windowId is invalid");
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+    if (listener == nullptr) {
+        WLOGFE("listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
+    auto iter = std::find(pImpl_->windowBufferAvailableListeners_.begin(),
+        pImpl_->windowBufferAvailableListeners_.end(), listener);
+    if (iter != pImpl_->windowBufferAvailableListeners_.end()) {
+        WLOGFW("Listener is already registered.");
+        return WMError::WM_OK;
+    }
+    if (!pImpl_->windowBufferAvailableListeners_.empty() &&
+        pImpl_->windowBufferAvailableListenerWindowId_ != windowId) {
+        WLOGFE("windowId does not match current registered windowId");
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+
+    WMError ret = WMError::WM_OK;
+    bool needRegisterAgent = pImpl_->windowBufferAvailableListeners_.empty() ||
+        pImpl_->windowBufferAvailableListenerAgent_ == nullptr;
+    if (needRegisterAgent) {
+        if (pImpl_->windowBufferAvailableListenerAgent_ == nullptr) {
+            pImpl_->windowBufferAvailableListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr(userId_);
+        }
+        ret = WindowAdapter::GetInstance(userId_).RegisterWindowManagerAgent(
+            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_BUFFER_AVAILABLE,
+            pImpl_->windowBufferAvailableListenerAgent_, windowId);
+        if (ret != WMError::WM_OK) {
+            WLOGFW("RegisterWindowManagerAgent failed!");
+            pImpl_->windowBufferAvailableListenerAgent_ = nullptr;
+            return ret;
+        }
+    }
+    pImpl_->windowBufferAvailableListeners_.emplace_back(listener);
+    pImpl_->windowBufferAvailableListenerWindowId_ = windowId;
+    return WMError::WM_OK;
+}
+
+WMError WindowManager::UnregisterWindowBufferAvailableChangedListener(int32_t windowId,
+    const sptr<IWindowBufferAvailableChangedListener>& listener)
+{
+    if (windowId <= static_cast<int32_t>(INVALID_WINDOW_ID)) {
+        WLOGFE("windowId is invalid");
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+    if (listener == nullptr) {
+        WLOGFE("listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
+    pImpl_->windowBufferAvailableListeners_.erase(std::remove_if(pImpl_->windowBufferAvailableListeners_.begin(),
+        pImpl_->windowBufferAvailableListeners_.end(),
+        [listener](const sptr<IWindowBufferAvailableChangedListener>& registeredListener) {
+            return registeredListener == listener;
+        }),
+        pImpl_->windowBufferAvailableListeners_.end());
+
+    WMError ret = WMError::WM_OK;
+    if (pImpl_->windowBufferAvailableListeners_.empty() && pImpl_->windowBufferAvailableListenerAgent_ != nullptr) {
+        ret = WindowAdapter::GetInstance(userId_).UnregisterWindowManagerAgent(
+            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_BUFFER_AVAILABLE,
+            pImpl_->windowBufferAvailableListenerAgent_, windowId);
+        if (ret == WMError::WM_OK) {
+            pImpl_->windowBufferAvailableListenerAgent_ = nullptr;
+            pImpl_->windowBufferAvailableListenerWindowId_ = static_cast<int32_t>(INVALID_WINDOW_ID);
         }
     }
     return ret;

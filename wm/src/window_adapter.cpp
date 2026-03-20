@@ -172,17 +172,18 @@ WMError WindowAdapter::RequestFocus(uint32_t windowId)
 }
 
 WMError WindowAdapter::RegisterWindowManagerAgent(WindowManagerAgentType type,
-    const sptr<IWindowManagerAgent>& windowManagerAgent)
+    const sptr<IWindowManagerAgent>& windowManagerAgent, int32_t windowId)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
 
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
 
-    auto ret = wmsProxy->RegisterWindowManagerAgent(type, windowManagerAgent);
+    auto ret = wmsProxy->RegisterWindowManagerAgent(type, windowManagerAgent, windowId);
     if (ret == WMError::WM_OK) {
         std::lock_guard<std::mutex> lock(wmAgentMapMutex_);
         windowManagerAgentMap_[type].insert(windowManagerAgent);
+        windowManagerAgentWindowIdMap_[type] = windowId;
     } else {
         TLOGE(WmsLogTag::WMS_SCB, "failed due to proxy, type: %{public}d", type);
     }
@@ -199,13 +200,13 @@ void WindowAdapter::RegisterWindowManagerAgentWhenSCBFault(WindowManagerAgentTyp
 }
 
 WMError WindowAdapter::UnregisterWindowManagerAgent(WindowManagerAgentType type,
-    const sptr<IWindowManagerAgent>& windowManagerAgent)
+    const sptr<IWindowManagerAgent>& windowManagerAgent, int32_t windowId)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
 
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    auto ret = wmsProxy->UnregisterWindowManagerAgent(type, windowManagerAgent);
+    auto ret = wmsProxy->UnregisterWindowManagerAgent(type, windowManagerAgent, windowId);
     if (ret != WMError::WM_OK) {
         TLOGW(WmsLogTag::WMS_SCB, "unregister failed due to proxy, ret: %{public}d", ret);
         return ret;
@@ -216,6 +217,9 @@ WMError WindowAdapter::UnregisterWindowManagerAgent(WindowManagerAgentType type,
         TLOGI(WmsLogTag::WMS_SCB, "erase success, type: %{public}d", type);
     } else {
         TLOGW(WmsLogTag::WMS_SCB, "agent not found, type: %{public}d", type);
+    }
+    if (windowManagerAgentMap_[type].empty()) {
+        windowManagerAgentWindowIdMap_.erase(type);
     }
     return ret;
 }
@@ -690,7 +694,15 @@ void WindowAdapter::ReregisterWindowManagerAgent()
         }
     }
     for (const auto& [type, agent] : agentsToRegister) {
-        if (wmsProxy->RegisterWindowManagerAgent(type, agent) != WMError::WM_OK) {
+        int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID);
+        {
+            std::lock_guard<std::mutex> lock(wmAgentMapMutex_);
+            auto iter = windowManagerAgentWindowIdMap_.find(type);
+            if (iter != windowManagerAgentWindowIdMap_.end()) {
+                windowId = iter->second;
+            }
+        }
+        if (wmsProxy->RegisterWindowManagerAgent(type, agent, windowId) != WMError::WM_OK) {
             TLOGE(WmsLogTag::WMS_RECOVER, "register failed due to wms proxy, type: %{public}" PRIu32, type);
         }
     }
@@ -715,7 +727,12 @@ void WindowAdapter::ReregisterWindowManagerFaultAgent(const sptr<IWindowManager>
             TLOGI(WmsLogTag::WMS_RECOVER, "agent type: %{public}" PRIu32 ", size: %{public}zu",
                 type, faultAgents.size());
             for (auto it = faultAgents.begin(); it != faultAgents.end();) {
-                if (proxy->RegisterWindowManagerAgent(type, *it) == WMError::WM_OK) {
+                int32_t windowId = static_cast<int32_t>(INVALID_WINDOW_ID);
+                auto winIdIter = windowManagerAgentWindowIdMap_.find(type);
+                if (winIdIter != windowManagerAgentWindowIdMap_.end()) {
+                    windowId = winIdIter->second;
+                }
+                if (proxy->RegisterWindowManagerAgent(type, *it, windowId) == WMError::WM_OK) {
                     // Re-register success, move agent from fault map to normal.
                     windowManagerAgentMap_[type].insert(*it);
                     it = faultAgents.erase(it);

@@ -14,6 +14,7 @@
  */
 
 #include "session_manager_agent_controller.h"
+#include "scene_session_manager.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -208,6 +209,9 @@ void SessionManagerAgentController::DoAfterAgentDeath(const sptr<IRemoteObject>&
     auto it = windowManagerAgentPairMap_.find(remoteObject);
     if (it != windowManagerAgentPairMap_.end()) {
         auto [pid, type] = it->second;
+        if (type == WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_BUFFER_AVAILABLE) {
+            SceneSessionManager::GetInstance().OnWindowBufferAvailableAgentDied(pid);
+        }
         auto pidIter = windowManagerPidAgentMap_.find(pid);
         if (pidIter != windowManagerPidAgentMap_.end()) {
             auto& typeAgentMap = pidIter->second;
@@ -298,6 +302,21 @@ void SessionManagerAgentController::NotifyWindowSystemBarPropertyChange(
             agent->NotifyWindowSystemBarPropertyChange(type, systemBarProperty);
         }
     }
+}
+
+void SessionManagerAgentController::NotifyWindowBufferAvailableChanged(int32_t pid, bool isBufferAvailable)
+{
+    std::lock_guard<std::mutex> lock(windowManagerAgentPidMapMutex_);
+    auto pidIter = windowManagerPidAgentMap_.find(pid);
+    if (pidIter == windowManagerPidAgentMap_.end()) {
+        return;
+    }
+    auto& typeAgentMap = pidIter->second;
+    auto typeAgentIter = typeAgentMap.find(WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_BUFFER_AVAILABLE);
+    if (typeAgentIter == typeAgentMap.end() || typeAgentIter->second == nullptr) {
+        return;
+    }
+    typeAgentIter->second->NotifyWindowBufferAvailableChanged(isBufferAvailable);
 }
 
 void SessionManagerAgentController::NotifyWindowPropertyChange(

@@ -98,6 +98,11 @@ void WindowManagerAgent::NotifyWindowSystemBarPropertyChange(
     WindowManager::GetInstance(userId_).NotifyWindowSystemBarPropertyChange(type, systemBarProperty);
 }
 
+void WindowManagerAgent::NotifyWindowBufferAvailableChanged(bool isBufferAvailable)
+{
+    WindowManager::GetInstance(userId_).NotifyWindowBufferAvailableChanged(isBufferAvailable);
+}
+
 void WindowManagerAgent::NotifyWindowPidVisibilityChanged(const sptr<WindowPidVisibilityInfo>& info)
 {
     TLOGD(WmsLogTag::WMS_LIFE, "userId_=%{public}d", userId_);
