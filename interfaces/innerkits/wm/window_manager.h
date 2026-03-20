@@ -226,6 +226,21 @@ public:
 };
 
 /**
+ * @class IRootSceneBufferAvailableChangedListener
+ *
+ * @brief Listener to observe root scene buffer available changed.
+ */
+class IRootSceneBufferAvailableChangedListener : virtual public RefBase {
+public:
+    /**
+     * @brief Notify caller when root scene buffer available changed.
+     *
+     * @param isBufferAvailable Whether root scene buffer is available.
+     */
+    virtual void OnRootSceneBufferAvailableChanged(bool isBufferAvailable) = 0;
+};
+
+/**
  * @class IWindowStyleChangedListener
  *
  * @brief Listener to observe windowStyle changed.
@@ -796,6 +811,24 @@ public:
      * @return WM_OK means unregister success, others means unregister failed.
      */
     WMError UnregisterDrawingContentChangedListener(const sptr<IDrawingContentChangedListener>& listener);
+
+    /**
+     * @brief Register root scene buffer available changed listener.
+     *
+     * @param listener IRootSceneBufferAvailableChangedListener.
+     * @return WM_OK means register success, others means register failed.
+     */
+    WMError RegisterRootSceneBufferAvailableChangedListener(
+        const sptr<IRootSceneBufferAvailableChangedListener>& listener);
+
+    /**
+     * @brief Unregister root scene buffer available changed listener.
+     *
+     * @param listener IRootSceneBufferAvailableChangedListener.
+     * @return WM_OK means unregister success, others means unregister failed.
+     */
+    WMError UnregisterRootSceneBufferAvailableChangedListener(
+        const sptr<IRootSceneBufferAvailableChangedListener>& listener);
 
     /**
      * @brief Register camera float window changed listener.
@@ -1592,6 +1625,7 @@ private:
     void UpdateCameraFloatWindowStatus(uint32_t accessTokenId, bool isShowing) const;
     void NotifyWaterMarkFlagChangedResult(bool showWaterMark) const;
     void NotifyGestureNavigationEnabledResult(bool enable) const;
+    void NotifyRootSceneBufferAvailableChanged(bool isBufferAvailable) const;
     void UpdateVisibleWindowNum(const std::vector<VisibleWindowNumInfo>& visibleWindowNumInfo);
     WMError NotifyWindowStyleChange(WindowStyleType type);
     void NotifyWindowPidVisibilityChanged(const sptr<WindowPidVisibilityInfo>& info) const;

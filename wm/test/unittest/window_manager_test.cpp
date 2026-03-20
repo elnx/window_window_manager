@@ -217,6 +217,15 @@ public:
     }
 };
 
+class TestRootSceneBufferAvailableChangedListener : public IRootSceneBufferAvailableChangedListener {
+public:
+    void OnRootSceneBufferAvailableChanged(bool isBufferAvailable)
+    {
+        TLOGI(WmsLogTag::DMS, "TestRootSceneBufferAvailableChangedListener, isBufferAvailable:%{public}d",
+            isBufferAvailable);
+    }
+};
+
 class TestFocusChangedListener : public IFocusChangedListener {
 public:
     void OnFocused(const sptr<FocusChangeInfo>& focusChangeInfo)
@@ -1424,7 +1433,41 @@ HWTEST_F(WindowManagerTest, UnregisterDrawingContentChangedListener01, TestSize.
 }
 
 /**
- * @tc.name: RegisterFocusChangedListener
+ * @tc.name: RegisterRootSceneBufferAvailableChangedListener01
+ * @tc.desc: check RegisterRootSceneBufferAvailableChangedListener
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, RegisterRootSceneBufferAvailableChangedListener01, TestSize.Level1)
+{
+    WMError ret;
+    sptr<IRootSceneBufferAvailableChangedListener> listener =
+        sptr<TestRootSceneBufferAvailableChangedListener>::MakeSptr();
+    ret = WindowManager::GetInstance().RegisterRootSceneBufferAvailableChangedListener(listener);
+    ASSERT_NE(WMError::WM_OK, ret);
+
+    ret = WindowManager::GetInstance().RegisterRootSceneBufferAvailableChangedListener(nullptr);
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+}
+
+/**
+ * @tc.name: UnregisterRootSceneBufferAvailableChangedListener01
+ * @tc.desc: check UnregisterRootSceneBufferAvailableChangedListener
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, UnregisterRootSceneBufferAvailableChangedListener01, TestSize.Level1)
+{
+    WMError ret;
+    sptr<IRootSceneBufferAvailableChangedListener> listener =
+        sptr<TestRootSceneBufferAvailableChangedListener>::MakeSptr();
+    ret = WindowManager::GetInstance().UnregisterRootSceneBufferAvailableChangedListener(listener);
+    ASSERT_EQ(WMError::WM_OK, ret);
+
+    ret = WindowManager::GetInstance().UnregisterRootSceneBufferAvailableChangedListener(nullptr);
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+}
+
+/**
+ * @tc.name: RegisterFocusChangedListener01
  * @tc.desc: check RegisterFocusChangedListener
  * @tc.type: FUNC
  */

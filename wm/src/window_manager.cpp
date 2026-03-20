@@ -55,9 +55,11 @@ public:
     void NotifyWindowVisibilityInfoChanged(const std::vector<sptr<WindowVisibilityInfo>>& windowVisibilityInfos);
     void NotifyWindowVisibilityStateChanged(const std::vector<sptr<WindowVisibilityInfo>>& windowVisibilityInfos);
     void PackWindowChangeInfo(const std::unordered_set<WindowInfoKey>& interestInfo,
-        const std::vector<sptr<WindowVisibilityInfo>>& windowVisibilityInfos, WindowInfoList& windowChangeInfos);
+        const std::vector<sptr<WindowVisibilityInfo>>& windowVisibilityInfos,
+        WindowInfoList& windowChangeInfos);
     void NotifyWindowDrawingContentInfoChanged(const std::vector<sptr<WindowDrawingContentInfo>>&
         windowDrawingContentInfos);
+    void NotifyRootSceneBufferAvailableChanged(bool isBufferAvailable);
     void UpdateCameraFloatWindowStatus(uint32_t accessTokenId, bool isShowing);
     void NotifyWaterMarkFlagChangedResult(bool showWaterMark);
     void NotifyVisibleWindowNumChanged(const std::vector<VisibleWindowNumInfo>& visibleWindowNumInfo);
@@ -95,6 +97,8 @@ public:
     sptr<WindowManagerAgent> windowVisibilityStateListenerAgent_;
     std::vector<sptr<IDrawingContentChangedListener>> windowDrawingContentListeners_;
     sptr<WindowManagerAgent> windowDrawingContentListenerAgent_;
+    std::vector<sptr<IRootSceneBufferAvailableChangedListener>> rootSceneBufferAvailableListeners_;
+    sptr<WindowManagerAgent> rootSceneBufferAvailableListenerAgent_;
     std::vector<sptr<ICameraFloatWindowChangedListener>> cameraFloatWindowChangedListeners_;
     sptr<WindowManagerAgent> cameraFloatWindowChangedListenerAgent_;
     std::vector<sptr<IWaterMarkFlagChangedListener>> waterMarkFlagChangeListeners_;
@@ -332,6 +336,21 @@ void WindowManager::Impl::NotifyWindowDrawingContentInfoChanged(
     for (auto& listener : windowDrawingContentChangeListeners) {
         WLOGFD("Notify windowDrawingContentInfo to caller");
         listener->OnWindowDrawingContentChanged(windowDrawingContentInfos);
+    }
+}
+
+void WindowManager::Impl::NotifyRootSceneBufferAvailableChanged(bool isBufferAvailable)
+{
+    std::vector<sptr<IRootSceneBufferAvailableChangedListener>> rootSceneBufferAvailableListeners;
+    {
+        std::shared_lock<std::shared_mutex> lock(listenerMutex_);
+        rootSceneBufferAvailableListeners = rootSceneBufferAvailableListeners_;
+    }
+    for (auto& listener : rootSceneBufferAvailableListeners) {
+        if (listener == nullptr) {
+            continue;
+        }
+        listener->OnRootSceneBufferAvailableChanged(isBufferAvailable);
     }
 }
 
@@ -2152,6 +2171,11 @@ void WindowManager::NotifyGestureNavigationEnabledResult(bool enable) const
     pImpl_->NotifyGestureNavigationEnabledResult(enable);
 }
 
+void WindowManager::NotifyRootSceneBufferAvailableChanged(bool isBufferAvailable) const
+{
+    pImpl_->NotifyRootSceneBufferAvailableChanged(isBufferAvailable);
+}
+
 void WindowManager::NotifyWindowPidVisibilityChanged(const sptr<WindowPidVisibilityInfo>& info) const
 {
     pImpl_->NotifyWindowPidVisibilityChanged(info);
@@ -2220,6 +2244,69 @@ WMError WindowManager::UnregisterDrawingContentChangedListener(const sptr<IDrawi
             pImpl_->windowDrawingContentListenerAgent_);
         if (ret == WMError::WM_OK) {
             pImpl_->windowDrawingContentListenerAgent_ = nullptr;
+        }
+    }
+    return ret;
+}
+
+WMError WindowManager::RegisterRootSceneBufferAvailableChangedListener(
+    const sptr<IRootSceneBufferAvailableChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        WLOGFE("listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
+    auto iter = std::find(pImpl_->rootSceneBufferAvailableListeners_.begin(),
+        pImpl_->rootSceneBufferAvailableListeners_.end(), listener);
+    if (iter != pImpl_->rootSceneBufferAvailableListeners_.end()) {
+        WLOGFW("Listener is already registered.");
+        return WMError::WM_OK;
+    }
+
+    WMError ret = WMError::WM_OK;
+    bool needRegisterAgent = pImpl_->rootSceneBufferAvailableListeners_.empty() ||
+        pImpl_->rootSceneBufferAvailableListenerAgent_ == nullptr;
+    if (needRegisterAgent) {
+        if (pImpl_->rootSceneBufferAvailableListenerAgent_ == nullptr) {
+            pImpl_->rootSceneBufferAvailableListenerAgent_ = new WindowManagerAgent();
+        }
+        ret = WindowAdapter::GetInstance(userId_)->RegisterWindowManagerAgent(
+            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_ROOT_SCENE_BUFFER_AVAILABLE,
+            pImpl_->rootSceneBufferAvailableListenerAgent_);
+        if (ret != WMError::WM_OK) {
+            WLOGFW("RegisterWindowManagerAgent failed!");
+            pImpl_->rootSceneBufferAvailableListenerAgent_ = nullptr;
+        }
+    }
+    if (ret == WMError::WM_OK) {
+        pImpl_->rootSceneBufferAvailableListeners_.emplace_back(listener);
+    }
+    return ret;
+}
+
+WMError WindowManager::UnregisterRootSceneBufferAvailableChangedListener(
+    const sptr<IRootSceneBufferAvailableChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        WLOGFE("listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
+    pImpl_->rootSceneBufferAvailableListeners_.erase(std::remove_if(pImpl_->rootSceneBufferAvailableListeners_.begin(),
+        pImpl_->rootSceneBufferAvailableListeners_.end(),
+        [listener](sptr<IRootSceneBufferAvailableChangedListener> registeredListener) {
+            return registeredListener == listener;
+        }),
+        pImpl_->rootSceneBufferAvailableListeners_.end());
+
+    WMError ret = WMError::WM_OK;
+    if (pImpl_->rootSceneBufferAvailableListeners_.empty() && pImpl_->rootSceneBufferAvailableListenerAgent_ != nullptr) {
+        ret = WindowAdapter::GetInstance(userId_)->UnregisterWindowManagerAgent(
+            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_ROOT_SCENE_BUFFER_AVAILABLE,
+            pImpl_->rootSceneBufferAvailableListenerAgent_);
+        if (ret == WMError::WM_OK) {
+            pImpl_->rootSceneBufferAvailableListenerAgent_ = nullptr;
         }
     }
     return ret;

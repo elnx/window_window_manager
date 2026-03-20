@@ -302,6 +302,18 @@ void SessionManagerAgentController::NotifyWindowSystemBarPropertyChange(
 
 void SessionManagerAgentController::NotifyWindowPropertyChange(
     uint32_t propertyDirtyFlags, const WindowInfoList& windowInfoList)
+void SessionManagerAgentController::NotifyRootSceneBufferAvailableChanged(bool isBufferAvailable)
+{
+    for (auto& agent : smAgentContainer_.GetAgentsByType(
+        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_ROOT_SCENE_BUFFER_AVAILABLE)) {
+        if (agent != nullptr) {
+            agent->NotifyRootSceneBufferAvailableChanged(isBufferAvailable);
+        }
+    }
+}
+
+void SessionManagerAgentController::NotifyWindowPropertyChange(
+    uint32_t propertyDirtyFlags, const WindowInfoList& windowInfoList)
 {
     for (const auto& agent : smAgentContainer_.GetAgentsByType(
         WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PROPERTY)) {
@@ -321,6 +333,12 @@ void SessionManagerAgentController::NotifySupportRotationChange(const SupportRot
             TLOGE(WmsLogTag::WMS_ROTATION, "agent is nullptr");
         }
     }
+}
+
+bool SessionManagerAgentController::HasWindowManagerAgent(WindowManagerAgentType type)
+{
+    auto agents = smAgentContainer_.GetAgentsByType(type);
+    return !agents.empty();
 }
 } // namespace Rosen
 } // namespace OHOS
