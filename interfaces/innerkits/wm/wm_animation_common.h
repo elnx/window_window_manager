@@ -245,7 +245,7 @@ struct StartAnimationSystemOptions : public Parcelable {
 struct WindowCreateParams : public Parcelable {
     std::shared_ptr<StartAnimationOptions> animationParams = nullptr;
     std::shared_ptr<StartAnimationSystemOptions> animationSystemParams = nullptr;
-    std::shared_ptr<bool> needAnimation = nullptr; // 这里空指针等同于 true
+    std::shared_ptr<bool> needAnimation = nullptr;
     bool isWindowLimitsForcible = false;
 
     // LCOV_EXCL_START
