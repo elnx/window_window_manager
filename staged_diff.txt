@@ -1,0 +1,1996 @@
+diff --git a/interfaces/innerkits/wm/window_manager.h b/interfaces/innerkits/wm/window_manager.h
+index a3693baf25..eca373c860 100644
+--- a/interfaces/innerkits/wm/window_manager.h
++++ b/interfaces/innerkits/wm/window_manager.h
+@@ -91,22 +91,42 @@ public:
+ class IWMSConnectionChangedListener : virtual public RefBase {
+ public:
+     /**
+-     * @brief Notify caller when WMS connected
++     * @brief Notify caller when WMS connected (2-parameter version for backward compatibility)
+      *
+-     * @param userId ID of the user who has connected to the WMS.
+-     *
+-     * @param screenId ID of the screen that is connected to the WMS, screenId is currently always 0.
++     * @param userId ID of the user who has connected to WMS.
++     * @param screenId ID of the screen that is connected to WMS, screenId is currently always 0.
+      */
+     virtual void OnConnected(int32_t userId, int32_t screenId) = 0;
+ 
+     /**
+-     * @brief Notify caller when WMS disconnected
+-     *
+-     * @param userId ID of the user who has disconnected to the WMS.
++     * @brief Notify caller when WMS disconnected (2-parameter version for backward compatibility)
+      *
+-     * @param screenId ID of the screen that is disconnected to the WMS, screenId is currently always 0.
++     * @param userId ID of the user who has disconnected to WMS.
++     * @param screenId ID of the screen that is disconnected to WMS, screenId is currently always 0.
+      */
+     virtual void OnDisconnected(int32_t userId, int32_t screenId) = 0;
++
++    /**
++     * @brief Notify caller when WMS connected (3-parameter version with pid)
++     *
++     * @param userId ID of the user who has connected to WMS.
++     * @param screenId ID of the screen that is connected to WMS, screenId is currently always 0.
++     * @param pid Process ID of the WMS.
++     */
++    virtual void OnConnected(int32_t userId, int32_t screenId, int32_t pid) {
++        OnConnected(userId, screenId);
++    }
++
++    /**
++     * @brief Notify caller when WMS disconnected (3-parameter version with pid)
++     *
++     * @param userId ID of the user who has disconnected to WMS.
++     * @param screenId ID of the screen that is disconnected to WMS, screenId is currently always 0.
++     * @param pid Process ID of the WMS.
++     */
++    virtual void OnDisconnected(int32_t userId, int32_t screenId, int32_t pid) {
++        OnDisconnected(userId, screenId);
++    }
+ };
+ 
+ /**
+@@ -1577,7 +1597,7 @@ private:
+     bool isOutlineRecoverRegistered_ = false;
+     WMError CheckOutlineParams(const sptr<IRemoteObject>& remoteObject, const OutlineParams& outlineParams);
+     
+-    void OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected) const;
++    void OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected, int32_t pid) const;
+     void UpdateFocusStatus(uint32_t windowId, const sptr<IRemoteObject>& abilityToken, WindowType windowType,
+         DisplayId displayId, bool focused) const;
+     void UpdateFocusChangeInfo(const sptr<FocusChangeInfo>& focusChangeInfo, bool focused) const;
+diff --git a/interfaces/innerkits/wm/window_manager_lite.h b/interfaces/innerkits/wm/window_manager_lite.h
+index d250b2345e..677ffee3d3 100644
+--- a/interfaces/innerkits/wm/window_manager_lite.h
++++ b/interfaces/innerkits/wm/window_manager_lite.h
+@@ -531,7 +531,7 @@ private:
+     void UpdateCameraWindowStatus(uint32_t accessTokenId, bool isShowing) const;
+     void UpdatePiPWindowStateChanged(const std::string& bundleName, bool isForeground) const;
+     void OnRemoteDied();
+-    void OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected) const;
++    void OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected, int32_t pid) const;
+     WMError NotifyWindowStyleChange(WindowStyleType type);
+     void NotifyAccessibilityWindowInfo(const std::vector<sptr<AccessibilityWindowInfo>>& infos,
+         WindowUpdateType type) const;
+diff --git a/window_scene/session_manager/include/session_manager.h b/window_scene/session_manager/include/session_manager.h
+index b027ef2c4a..95ce8366c1 100644
+--- a/window_scene/session_manager/include/session_manager.h
++++ b/window_scene/session_manager/include/session_manager.h
+@@ -31,9 +31,10 @@ public:
+     int32_t OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParcel& reply, MessageOption& option) override;
+     void OnSessionManagerServiceRecover(const sptr<IRemoteObject>& sessionManagerService) override;
+     void OnWMSConnectionChanged(int32_t wmsUserId,
+-                                int32_t screenId,
+-                                bool isConnected,
+-                                const sptr<IRemoteObject>& sessionManagerService) override;
++                                 int32_t screenId,
++                                 bool isConnected,
++                                 const sptr<IRemoteObject>& sessionManagerService,
++                                 int32_t pid) override;
+ 
+ private:
+     const int32_t userId_;
+@@ -72,11 +73,11 @@ public:
+     /*
+      * Multi User
+      */
+-    using WMSConnectionChangedCallbackFunc = std::function<void(int32_t, int32_t, bool)>;
++    using WMSConnectionChangedCallbackFunc = std::function<void(int32_t, int32_t, bool, int32_t)>;
+     WMError RegisterWMSConnectionChangedListener(const WMSConnectionChangedCallbackFunc& callbackFunc);
+     WMError UnregisterWMSConnectionChangedListener();
+     void OnWMSConnectionChanged(
+-        int32_t userId, int32_t screenId, bool isConnected, const sptr<ISessionManagerService>& sessionManagerService);
++        int32_t userId, int32_t screenId, bool isConnected, const sptr<ISessionManagerService>& sessionManagerService, int32_t pid);
+ 
+     using UserSwitchCallbackFunc = std::function<void()>;
+     void RegisterUserSwitchListener(const UserSwitchCallbackFunc& callbackFunc);
+@@ -129,7 +130,7 @@ private:
+     /*
+      * Multi User and multi screen
+      */
+-    void OnWMSConnectionChangedCallback(int32_t userId, int32_t screenId, bool isConnected);
++    void OnWMSConnectionChangedCallback(int32_t userId, int32_t screenId, bool isConnected, int32_t pid);
+     void OnUserSwitch(const sptr<ISessionManagerService>& sessionManagerService);
+     const int32_t userId_;
+     static std::unordered_map<int32_t, sptr<SessionManager>> sessionManagerMap_;
+diff --git a/window_scene/session_manager/include/session_manager_lite.h b/window_scene/session_manager/include/session_manager_lite.h
+index 5a90f2936a..25fa4c7559 100644
+--- a/window_scene/session_manager/include/session_manager_lite.h
++++ b/window_scene/session_manager/include/session_manager_lite.h
+@@ -37,7 +37,8 @@ public:
+     void OnWMSConnectionChanged(int32_t wmsUserId,
+                                 int32_t screenId,
+                                 bool isConnected,
+-                                const sptr<IRemoteObject>& sessionManagerService) override;
++                                const sptr<IRemoteObject>& sessionManagerService,
++                                int32_t pid) override;
+ 
+ private:
+     const int32_t userId_;
+@@ -82,11 +83,11 @@ public:
+     /*
+      * Multi User
+      */
+-    using WMSConnectionChangedCallbackFunc = std::function<void(int32_t, int32_t, bool)>;
++    using WMSConnectionChangedCallbackFunc = std::function<void(int32_t, int32_t, bool, int32_t)>;
+     WMError RegisterWMSConnectionChangedListener(const WMSConnectionChangedCallbackFunc& callbackFunc);
+     WMError UnregisterWMSConnectionChangedListener();
+     void OnWMSConnectionChanged(
+-        int32_t userId, int32_t screenId, bool isConnected, const sptr<ISessionManagerService>& sessionManagerService);
++        int32_t userId, int32_t screenId, bool isConnected, const sptr<ISessionManagerService>& sessionManagerService, int32_t pid);
+ 
+     using UserSwitchCallbackFunc = std::function<void()>;
+     void RegisterUserSwitchListener(const UserSwitchCallbackFunc& callbackFunc);
+@@ -117,7 +118,7 @@ private:
+     static std::unordered_map<int32_t, sptr<SessionManagerLite>> sessionManagerLiteMap_;
+     static std::mutex sessionManagerLiteMapMutex_;
+     void OnUserSwitch(const sptr<ISessionManagerService>& sessionManagerService);
+-    void OnWMSConnectionChangedCallback(int32_t userId, int32_t screenId, bool isConnected);
++    void OnWMSConnectionChangedCallback(int32_t userId, int32_t screenId, bool isConnected, int32_t pid);
+ 
+     /*
+      * Window Recover
+diff --git a/window_scene/session_manager/src/session_manager.cpp b/window_scene/session_manager/src/session_manager.cpp
+index a843f70bb0..292a9cdb29 100644
+--- a/window_scene/session_manager/src/session_manager.cpp
++++ b/window_scene/session_manager/src/session_manager.cpp
+@@ -32,7 +32,7 @@ int32_t SessionManagerServiceRecoverListener::OnRemoteRequest(uint32_t code,
+                                                               MessageOption& option)
+ {
+     if (data.ReadInterfaceToken() != GetDescriptor()) {
+-        TLOGE(WmsLogTag::WMS_RECOVER, "InterfaceToken check failed");
++        TLOGE(WmsLogTag::WMS_RECOVER, "InterfaceToken check failed, userId=%{public}d", userId_);
+         return ERR_TRANSACTION_FAILED;
+     }
+     auto msgId = static_cast<SessionManagerServiceRecoverMessage>(code);
+@@ -47,20 +47,21 @@ int32_t SessionManagerServiceRecoverListener::OnRemoteRequest(uint32_t code,
+             int32_t wmsUserId = INVALID_USER_ID;
+             int32_t screenId = DEFAULT_SCREEN_ID;
+             bool isConnected = false;
+-            if (!data.ReadInt32(wmsUserId) || !data.ReadInt32(screenId) || !data.ReadBool(isConnected)) {
+-                TLOGE(WmsLogTag::WMS_RECOVER, "Read data failed!");
++            int32_t pid = INVALID_PID;
++            if (!data.ReadInt32(wmsUserId) || !data.ReadInt32(screenId) || !data.ReadBool(isConnected) || !data.ReadInt32(pid)) {
++                TLOGE(WmsLogTag::WMS_RECOVER, "Read data failed, userId=%{public}d", userId_);
+                 return ERR_TRANSACTION_FAILED;
+             }
+             if (isConnected) {
+-                // Even if data.ReadRemoteObject() is null, the WMS connection still needs to be notified.
+-                OnWMSConnectionChanged(wmsUserId, screenId, isConnected, data.ReadRemoteObject());
++                // Even if data.ReadRemoteObject() is null, WMS connection still needs to be notified.
++                OnWMSConnectionChanged(wmsUserId, screenId, isConnected, data.ReadRemoteObject(), pid);
+             } else {
+-                OnWMSConnectionChanged(wmsUserId, screenId, isConnected, nullptr);
++                OnWMSConnectionChanged(wmsUserId, screenId, isConnected, nullptr, pid);
+             }
+             break;
+         }
+         default:
+-            TLOGW(WmsLogTag::WMS_RECOVER, "unknown transaction code: %{public}d", code);
++            TLOGW(WmsLogTag::WMS_RECOVER, "unknown transaction code: %{public}d, userId=%{public}d", code, userId_);
+             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
+     }
+     return ERR_NONE;
+@@ -69,7 +70,7 @@ int32_t SessionManagerServiceRecoverListener::OnRemoteRequest(uint32_t code,
+ void SessionManagerServiceRecoverListener::OnSessionManagerServiceRecover(
+     const sptr<IRemoteObject>& sessionManagerService)
+ {
+-    TLOGD(WmsLogTag::WMS_RECOVER, "enter");
++    TLOGD(WmsLogTag::WMS_RECOVER, "enter, userId=%{public}d", userId_);
+     SessionManager::GetInstance(userId_).RemoveSSMDeathRecipient();
+     SessionManager::GetInstance(userId_).ClearSessionManagerProxy();
+ 
+@@ -78,13 +79,14 @@ void SessionManagerServiceRecoverListener::OnSessionManagerServiceRecover(
+ }
+ 
+ void SessionManagerServiceRecoverListener::OnWMSConnectionChanged(int32_t wmsUserId,
+-                                                                  int32_t screenId,
+-                                                                  bool isConnected,
+-                                                                  const sptr<IRemoteObject>& sessionManagerService)
++                                                                    int32_t screenId,
++                                                                    bool isConnected,
++                                                                    const sptr<IRemoteObject>& sessionManagerService,
++                                                                    int32_t pid)
+ {
+-    TLOGD(WmsLogTag::WMS_RECOVER, "enter");
++    TLOGD(WmsLogTag::WMS_RECOVER, "enter, userId=%{public}d", userId_);
+     auto sms = iface_cast<ISessionManagerService>(sessionManagerService);
+-    SessionManager::GetInstance(userId_).OnWMSConnectionChanged(wmsUserId, screenId, isConnected, sms);
++    SessionManager::GetInstance(userId_).OnWMSConnectionChanged(wmsUserId, screenId, isConnected, sms, pid);
+ }
+ 
+ SessionManager::~SessionManager()
+@@ -106,12 +108,13 @@ SessionManager& SessionManager::GetInstance()
+ SessionManager& SessionManager::GetInstance(const int32_t userId)
+ {
+     if (userId <= INVALID_USER_ID) {
++        TLOGD(WmsLogTag::WMS_MULTI_USER, "get default instance, userId: %{public}d", userId);
+         return GetInstance();
+     }
+-    // multi-instance mode
+     std::lock_guard<std::mutex> lock(sessionManagerMapMutex_);
+     auto iter = sessionManagerMap_.find(userId);
+     if (iter != sessionManagerMap_.end() && iter->second) {
++        TLOGD(WmsLogTag::WMS_MULTI_USER, "get existing instance, userId: %{public}d", userId);
+         return *iter->second;
+     }
+     auto instance = sptr<SessionManager>::MakeSptr(userId);
+@@ -120,7 +123,7 @@ SessionManager& SessionManager::GetInstance(const int32_t userId)
+     return *sessionManagerMap_[userId];
+ }
+ 
+-void SessionManager::OnWMSConnectionChangedCallback(int32_t userId, int32_t screenId, bool isConnected)
++void SessionManager::OnWMSConnectionChangedCallback(int32_t userId, int32_t screenId, bool isConnected, int32_t pid)
+ {
+     WMSConnectionChangedCallbackFunc callbackFunc = nullptr;
+     {
+@@ -132,13 +135,13 @@ void SessionManager::OnWMSConnectionChangedCallback(int32_t userId, int32_t scre
+         callbackFunc = wmsConnectionChangedFunc_;
+     }
+     TLOGI(WmsLogTag::WMS_MULTI_USER,
+-        "WMS connection changed with userId=%{public}d, screenId=%{public}d, isConnected=%{public}d",
+-        userId, screenId, isConnected);
+-    callbackFunc(userId, screenId, isConnected);
++        "WMS connection changed with userId=%{public}d, screenId=%{public}d, isConnected=%{public}d, pid=%{public}d",
++        userId, screenId, isConnected, pid);
++    callbackFunc(userId, screenId, isConnected, pid);
+ }
+ 
+ void SessionManager::OnWMSConnectionChanged(
+-    int32_t userId, int32_t screenId, bool isConnected, const sptr<ISessionManagerService>& sessionManagerService)
++    int32_t userId, int32_t screenId, bool isConnected, const sptr<ISessionManagerService>& sessionManagerService, int32_t pid)
+ {
+     int32_t lastUserId = INVALID_USER_ID;
+     int32_t lastScreenId = DEFAULT_SCREEN_ID;
+@@ -157,15 +160,15 @@ void SessionManager::OnWMSConnectionChanged(
+         }
+     }
+     TLOGD(WmsLogTag::WMS_MULTI_USER,
+-          "curUserId=%{public}d, oldUserId=%{public}d, screenId=%{public}d, isConnected=%{public}d",
+-          userId, lastUserId, screenId, isConnected);
+-    if (isConnected && lastUserId > INVALID_USER_ID && lastUserId != userId) {
++          "curUserId=%{public}d, oldUserId=%{public}d, screenId=%{public}d, isConnected=%{public}d, instanceUserId=%{public}d",
++          userId, lastUserId, screenId, isConnected, userId_);
++    if (isConnected && lastUserId > INVALID_USER_ID && lastUserId != userId && userId_ == INVALID_USER_ID) {
+         // Notify the user that the old wms has been disconnected.
+-        OnWMSConnectionChangedCallback(lastUserId, lastScreenId, false);
++        OnWMSConnectionChangedCallback(lastUserId, lastScreenId, false, pid);
+         OnUserSwitch(sessionManagerService);
+     }
+     // Notify the user that the current wms connection has changed.
+-    OnWMSConnectionChangedCallback(userId, screenId, isConnected);
++    OnWMSConnectionChangedCallback(userId, screenId, isConnected, pid);
+ }
+ 
+ void SessionManager::ClearSessionManagerProxy()
+@@ -187,7 +190,7 @@ __attribute__((no_sanitize("cfi"))) sptr<ISceneSessionManager> SessionManager::G
+ {
+     InitSessionManagerServiceProxy();
+     InitSceneSessionManagerProxy();
+-    TLOGI(WmsLogTag::WMS_SCB, "init first time.");
++    TLOGI(WmsLogTag::WMS_SCB, "init first time, userId=%{public}d", userId_);
+     {
+         std::lock_guard<std::mutex> lock(sceneSessionManagerMutex_);
+         if (sceneSessionManagerProxy_ != nullptr) {
+@@ -195,7 +198,7 @@ __attribute__((no_sanitize("cfi"))) sptr<ISceneSessionManager> SessionManager::G
+         }
+     }
+     // Fix the issue where proxy returns null because thread B clears proxy immediately after thread A initializes it
+-    TLOGW(WmsLogTag::WMS_SCB, "sceneSessionManagerProxy_ is nullptr, try again");
++    TLOGW(WmsLogTag::WMS_SCB, "sceneSessionManagerProxy_ is nullptr, try again, userId=%{public}d", userId_);
+     InitSessionManagerServiceProxy();
+     InitSceneSessionManagerProxy();
+     TLOGW(WmsLogTag::WMS_SCB, "sceneSessionManagerProxy_ is nullptr, try again end");
+@@ -212,7 +215,7 @@ void SessionManager::InitSessionManagerServiceProxy()
+         }
+     }
+     if (InitMockSMSProxy() != WMError::WM_OK) {
+-        TLOGE(WmsLogTag::WMS_SCB, "init failed");
++        TLOGE(WmsLogTag::WMS_SCB, "init failed, userId=%{public}d", userId_);
+         return;
+     }
+ 
+@@ -222,7 +225,7 @@ void SessionManager::InitSessionManagerServiceProxy()
+     std::lock_guard<std::mutex> lock(sessionManagerServiceMutex_);
+     sessionManagerServiceProxy_ = proxy;
+     if (!sessionManagerServiceProxy_) {
+-        TLOGE(WmsLogTag::WMS_SCB, "failed to get sms proxy");
++        TLOGE(WmsLogTag::WMS_SCB, "failed to get sms proxy, userId=%{public}d", userId_);
+     }
+ }
+ 
+@@ -237,19 +240,19 @@ WMError SessionManager::InitMockSMSProxy()
+     }
+     auto systemAbilityManager = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+     if (!systemAbilityManager) {
+-        TLOGE(WmsLogTag::DEFAULT, "Get SA manager failed");
++        TLOGE(WmsLogTag::DEFAULT, "Get SA manager failed, userId=%{public}d", userId_);
+         return WMError::WM_ERROR_NULLPTR;
+     }
+     sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(WINDOW_MANAGER_SERVICE_ID);
+     if (!remoteObject) {
+-        TLOGE(WmsLogTag::DEFAULT, "Get remote from SA failed");
++        TLOGE(WmsLogTag::DEFAULT, "Get remote from SA failed, userId=%{public}d", userId_);
+         return WMError::WM_ERROR_NULLPTR;
+     }
+     {
+         std::lock_guard<std::mutex> lock(mockSessionManagerServiceMutex_);
+         mockSessionManagerServiceProxy_ = iface_cast<IMockSessionManagerInterface>(remoteObject);
+         if (!mockSessionManagerServiceProxy_) {
+-            TLOGE(WmsLogTag::DEFAULT, "IPC convert failed");
++            TLOGE(WmsLogTag::DEFAULT, "IPC convert failed, userId=%{public}d", userId_);
+             return WMError::WM_ERROR_NULLPTR;
+         }
+     }
+@@ -266,7 +269,7 @@ WMError SessionManager::InitMockSMSProxy()
+         deathRecipient = mockFoundationDeathRecipient_;
+     }
+     if (remoteObject->IsProxyObject() && !remoteObject->AddDeathRecipient(deathRecipient)) {
+-        TLOGE(WmsLogTag::DEFAULT, "Add death recipient failed");
++        TLOGE(WmsLogTag::DEFAULT, "Add death recipient failed, userId=%{public}d", userId_);
+         {
+             std::lock_guard<std::mutex> lock(mockSessionManagerServiceMutex_);
+             mockSessionManagerServiceProxy_ = nullptr;
+@@ -278,7 +281,7 @@ WMError SessionManager::InitMockSMSProxy()
+ 
+ __attribute__((no_sanitize("cfi"))) void SessionManager::InitSceneSessionManagerProxy()
+ {
+-    TLOGI(WmsLogTag::WMS_SCB, "enter");
++    TLOGI(WmsLogTag::WMS_SCB, "enter, userId=%{public}d", userId_);
+     {
+         std::lock_guard<std::mutex> lock(sceneSessionManagerMutex_);
+         if (sceneSessionManagerProxy_) {
+@@ -289,12 +292,12 @@ __attribute__((no_sanitize("cfi"))) void SessionManager::InitSceneSessionManager
+     {
+         std::lock_guard<std::mutex> lock(sessionManagerServiceMutex_);
+         if (sessionManagerServiceProxy_ == nullptr) {
+-            TLOGE(WmsLogTag::WMS_SCB, "sms proxy is null");
++            TLOGE(WmsLogTag::WMS_SCB, "sms proxy is null, userId=%{public}d", userId_);
+             return;
+         }
+         remoteObject = sessionManagerServiceProxy_->GetSceneSessionManager();
+         if (remoteObject == nullptr) {
+-            TLOGE(WmsLogTag::WMS_SCB, "get sms proxy failed");
++            TLOGE(WmsLogTag::WMS_SCB, "get sms proxy failed, userId=%{public}d", userId_);
+             return;
+         }
+     }
+@@ -305,12 +308,12 @@ __attribute__((no_sanitize("cfi"))) void SessionManager::InitSceneSessionManager
+         std::lock_guard<std::mutex> lock(sceneSessionManagerMutex_);
+         sceneSessionManagerProxy_ = iface_cast<ISceneSessionManager>(remoteObject);
+         if (sceneSessionManagerProxy_ == nullptr) {
+-            TLOGE(WmsLogTag::WMS_SCB, "Get scene session manager proxy failed");
++            TLOGE(WmsLogTag::WMS_SCB, "Get scene session manager proxy failed, userId=%{public}d", userId_);
+             return;
+         }
+     }
+     if (remoteObject->IsProxyObject() && !remoteObject->AddDeathRecipient(sceneSessionManagerDeath_)) {
+-        TLOGE(WmsLogTag::WMS_SCB, "failed to add death recipient");
++        TLOGE(WmsLogTag::WMS_SCB, "failed to add death recipient, userId=%{public}d", userId_);
+         return;
+     }
+ }
+@@ -331,7 +334,7 @@ void SessionManager::RegisterSMSRecoverListener()
+     {
+         std::lock_guard<std::mutex> lock(mockSessionManagerServiceMutex_);
+         if (mockSessionManagerServiceProxy_ == nullptr) {
+-            TLOGE(WmsLogTag::WMS_SCB, "get mock sms proxy failed");
++            TLOGE(WmsLogTag::WMS_SCB, "get mock sms proxy failed, userId=%{public}d", userId_);
+             return;
+         }
+         mockProxy = mockSessionManagerServiceProxy_;
+@@ -381,16 +384,16 @@ void SessionManager::RecoverSessionManagerService(const sptr<ISessionManagerServ
+         callbackFunc = windowManagerRecoverFunc_;
+     }
+     if (callbackFunc) {
+-        TLOGI(WmsLogTag::WMS_RECOVER, "begin recover");
++        TLOGI(WmsLogTag::WMS_RECOVER, "begin recover, userId=%{public}d", userId_);
+         callbackFunc();
+     } else {
+-        TLOGE(WmsLogTag::WMS_RECOVER, "callback func is null");
++        TLOGE(WmsLogTag::WMS_RECOVER, "callback func is null, userId=%{public}d", userId_);
+     }
+ }
+ 
+ void SessionManager::OnUserSwitch(const sptr<ISessionManagerService>& sessionManagerService)
+ {
+-    TLOGD(WmsLogTag::WMS_MULTI_USER, "enter");
++    TLOGD(WmsLogTag::WMS_MULTI_USER, "enter, userId=%{public}d", userId_);
+     RemoveSSMDeathRecipient();
+     ClearSessionManagerProxy();
+     {
+@@ -401,7 +404,7 @@ void SessionManager::OnUserSwitch(const sptr<ISessionManagerService>& sessionMan
+     {
+         std::lock_guard<std::mutex> lock(sceneSessionManagerMutex_);
+         if (sceneSessionManagerProxy_ == nullptr) {
+-            TLOGE(WmsLogTag::WMS_MULTI_USER, "init ssm proxy failed");
++            TLOGE(WmsLogTag::WMS_MULTI_USER, "init ssm proxy failed, userId=%{public}d", userId_);
+             return;
+         }
+     }
+@@ -412,10 +415,10 @@ void SessionManager::OnUserSwitch(const sptr<ISessionManagerService>& sessionMan
+         callbackFunc = userSwitchCallbackFunc_;
+     }
+     if (callbackFunc) {
+-        TLOGI(WmsLogTag::WMS_MULTI_USER, "run callback func");
++        TLOGI(WmsLogTag::WMS_MULTI_USER, "run callback func, userId=%{public}d", userId_);
+         callbackFunc();
+     } else {
+-        TLOGE(WmsLogTag::WMS_MULTI_USER, "callback func is null");
++        TLOGE(WmsLogTag::WMS_MULTI_USER, "callback func is null, userId=%{public}d", userId_);
+     }
+ }
+ 
+@@ -431,7 +434,7 @@ void SessionManager::RemoveSSMDeathRecipient()
+     if (remoteObject) {
+         remoteObject->RemoveDeathRecipient(sceneSessionManagerDeath_);
+     }
+-    TLOGI(WmsLogTag::WMS_SCB, "removed");
++    TLOGI(WmsLogTag::WMS_SCB, "removed, userId=%{public}d", userId_);
+ }
+ 
+ void SessionManager::RemoveMockFoundationDeathRecipient()
+@@ -473,7 +476,7 @@ WMError SessionManager::RegisterWMSConnectionChangedListener(const WMSConnection
+     }
+     if (isWMSAlreadyConnected) {
+         TLOGI(WmsLogTag::WMS_MULTI_USER, "WMS already connected, notify immediately");
+-        OnWMSConnectionChangedCallback(userId, screenId, true);
++        OnWMSConnectionChangedCallback(userId, screenId, true, INVALID_PID);
+     }
+ 
+     ret = InitMockSMSProxy();
+@@ -497,7 +500,7 @@ WMError SessionManager::UnregisterWMSConnectionChangedListener()
+ 
+ void SessionManager::RegisterUserSwitchListener(const UserSwitchCallbackFunc& callbackFunc)
+ {
+-    TLOGD(WmsLogTag::WMS_MULTI_USER, "enter");
++    TLOGD(WmsLogTag::WMS_MULTI_USER, "enter, userId=%{public}d", userId_);
+     std::lock_guard<std::mutex> lock(userSwitchCallbackFuncMutex_);
+     userSwitchCallbackFunc_ = callbackFunc;
+ }
+@@ -524,12 +527,12 @@ void SessionManager::OnFoundationDied()
+         std::lock_guard<std::mutex> lock(mockSessionManagerServiceMutex_);
+         mockSessionManagerServiceProxy_ = nullptr;
+     }
+-    TLOGI(WmsLogTag::DEFAULT, "Clear success");
++    TLOGI(WmsLogTag::DEFAULT, "Clear success, userId=%{public}d", userId_);
+ }
+ 
+ void SessionManager::NotifySetSpecificWindowZIndex()
+ {
+-    TLOGI(WmsLogTag::WMS_FOCUS, "enter");
++    TLOGI(WmsLogTag::WMS_FOCUS, "enter, userId=%{public}d", userId_);
+     sptr<IMockSessionManagerInterface> mockProxy = nullptr;
+     {
+         std::lock_guard<std::mutex> lock(mockSessionManagerServiceMutex_);
+diff --git a/window_scene/session_manager/src/session_manager_lite.cpp b/window_scene/session_manager/src/session_manager_lite.cpp
+index 51a3b5df0e..781a2495f7 100644
+--- a/window_scene/session_manager/src/session_manager_lite.cpp
++++ b/window_scene/session_manager/src/session_manager_lite.cpp
+@@ -34,7 +34,7 @@ int32_t SessionManagerServiceLiteRecoverListener::OnRemoteRequest(uint32_t code,
+                                                                   MessageOption& option)
+ {
+     if (data.ReadInterfaceToken() != GetDescriptor()) {
+-        TLOGE(WmsLogTag::WMS_RECOVER, "InterfaceToken check failed");
++        TLOGE(WmsLogTag::WMS_RECOVER, "InterfaceToken check failed, userId=%{public}d", userId_);
+         return ERR_TRANSACTION_FAILED;
+     }
+     auto msgId = static_cast<SessionManagerServiceRecoverMessage>(code);
+@@ -49,20 +49,21 @@ int32_t SessionManagerServiceLiteRecoverListener::OnRemoteRequest(uint32_t code,
+             int32_t wmsUserId = INVALID_USER_ID;
+             int32_t screenId = DEFAULT_SCREEN_ID;
+             bool isConnected = false;
+-            if (!data.ReadInt32(wmsUserId) || !data.ReadInt32(screenId) || !data.ReadBool(isConnected)) {
+-                TLOGE(WmsLogTag::WMS_MULTI_USER, "Read data failed in lite!");
++            int32_t pid = INVALID_PID;
++            if (!data.ReadInt32(wmsUserId) || !data.ReadInt32(screenId) || !data.ReadBool(isConnected) || !data.ReadInt32(pid)) {
++                TLOGE(WmsLogTag::WMS_MULTI_USER, "Read data failed in lite, userId=%{public}d", userId_);
+                 return ERR_TRANSACTION_FAILED;
+             }
+             if (isConnected) {
+-                // Even if data.ReadRemoteObject() is null, the WMS connection still needs to be notified.
+-                OnWMSConnectionChanged(wmsUserId, screenId, isConnected, data.ReadRemoteObject());
++                // Even if data.ReadRemoteObject() is null, WMS connection still needs to be notified.
++                OnWMSConnectionChanged(wmsUserId, screenId, isConnected, data.ReadRemoteObject(), pid);
+             } else {
+-                OnWMSConnectionChanged(wmsUserId, screenId, isConnected, nullptr);
++                OnWMSConnectionChanged(wmsUserId, screenId, isConnected, nullptr, pid);
+             }
+             break;
+         }
+         default:
+-            TLOGW(WmsLogTag::WMS_RECOVER, "unknown transaction code %{public}d", code);
++            TLOGW(WmsLogTag::WMS_RECOVER, "unknown transaction code %{public}d, userId=%{public}d", code, userId_);
+             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
+     }
+     return ERR_NONE;
+@@ -71,6 +72,7 @@ int32_t SessionManagerServiceLiteRecoverListener::OnRemoteRequest(uint32_t code,
+ void SessionManagerServiceLiteRecoverListener::OnSessionManagerServiceRecover(
+     const sptr<IRemoteObject>& sessionManagerService)
+ {
++    TLOGD(WmsLogTag::WMS_RECOVER, "enter, userId=%{public}d", userId_);
+     SessionManagerLite::GetInstance(userId_).RemoveSSMDeathRecipient();
+     SessionManagerLite::GetInstance(userId_).ClearSessionManagerProxy();
+ 
+@@ -79,12 +81,14 @@ void SessionManagerServiceLiteRecoverListener::OnSessionManagerServiceRecover(
+ }
+ 
+ void SessionManagerServiceLiteRecoverListener::OnWMSConnectionChanged(int32_t wmsUserId,
+-                                                                      int32_t screenId,
+-                                                                      bool isConnected,
+-                                                                      const sptr<IRemoteObject>& sessionManagerService)
++                                                                        int32_t screenId,
++                                                                        bool isConnected,
++                                                                        const sptr<IRemoteObject>& sessionManagerService,
++                                                                        int32_t pid)
+ {
++    TLOGD(WmsLogTag::WMS_RECOVER, "enter, userId=%{public}d", userId_);
+     auto sms = iface_cast<ISessionManagerService>(sessionManagerService);
+-    SessionManagerLite::GetInstance(userId_).OnWMSConnectionChanged(wmsUserId, screenId, isConnected, sms);
++    SessionManagerLite::GetInstance(userId_).OnWMSConnectionChanged(wmsUserId, screenId, isConnected, sms, pid);
+ }
+ 
+ class SceneSessionManagerLiteProxyMock : public SceneSessionManagerLiteProxy {
+@@ -130,12 +134,13 @@ SessionManagerLite& SessionManagerLite::GetInstance()
+ SessionManagerLite& SessionManagerLite::GetInstance(const int32_t userId)
+ {
+     if (userId <= INVALID_USER_ID) {
++        TLOGD(WmsLogTag::WMS_MULTI_USER, "get default instance, userId: %{public}d", userId);
+         return GetInstance();
+     }
+-    //multi-instance mode
+     std::lock_guard<std::mutex> lock(sessionManagerLiteMapMutex_);
+     auto iter = sessionManagerLiteMap_.find(userId);
+     if (iter != sessionManagerLiteMap_.end() && iter->second) {
++        TLOGD(WmsLogTag::WMS_MULTI_USER, "get existing instance, userId: %{public}d", userId);
+         return *iter->second;
+     }
+     auto instance = sptr<SessionManagerLite>::MakeSptr(userId);
+@@ -180,12 +185,12 @@ sptr<ISceneSessionManagerLite> SessionManagerLite::GetSceneSessionManagerLitePro
+ {
+     WMError ret = InitSessionManagerServiceProxy();
+     if (ret != WMError::WM_OK) {
+-        TLOGE(WmsLogTag::DEFAULT, "Init session manager service proxy failed");
++        TLOGE(WmsLogTag::DEFAULT, "Init session manager service proxy failed, userId=%{public}d", userId_);
+         return nullptr;
+     }
+     ret = InitSceneSessionManagerLiteProxy();
+     if (ret != WMError::WM_OK) {
+-        TLOGE(WmsLogTag::DEFAULT, "Init scene session manager lite proxy failed");
++        TLOGE(WmsLogTag::DEFAULT, "Init scene session manager lite proxy failed, userId=%{public}d", userId_);
+         return nullptr;
+     }
+     std::lock_guard<std::mutex> lock(ssmLiteProxyMutex_);
+@@ -196,12 +201,12 @@ sptr<IScreenSessionManagerLite> SessionManagerLite::GetScreenSessionManagerLiteP
+ {
+     WMError ret = InitSessionManagerServiceProxy();
+     if (ret != WMError::WM_OK) {
+-        TLOGE(WmsLogTag::DEFAULT, "Init session manager service proxy failed");
++        TLOGE(WmsLogTag::DEFAULT, "Init session manager service proxy failed, userId=%{public}d", userId_);
+         return nullptr;
+     }
+     ret = InitScreenSessionManagerLiteProxy();
+     if (ret != WMError::WM_OK) {
+-        TLOGE(WmsLogTag::DEFAULT, "Init screen session manager lite proxy failed");
++        TLOGE(WmsLogTag::DEFAULT, "Init screen session manager lite proxy failed, userId=%{public}d", userId_);
+         return nullptr;
+     }
+     std::lock_guard<std::mutex> lock(screenSMLiteProxyMutex_);
+@@ -212,7 +217,7 @@ sptr<ISessionManagerService> SessionManagerLite::GetSessionManagerServiceProxy()
+ {
+     WMError ret = InitSessionManagerServiceProxy();
+     if (ret != WMError::WM_OK) {
+-        TLOGE(WmsLogTag::DEFAULT, "Init session manager service proxy failed");
++        TLOGE(WmsLogTag::DEFAULT, "Init session manager service proxy failed, userId=%{public}d", userId_);
+         return nullptr;
+     }
+     InitSceneSessionManagerLiteProxy();
+@@ -223,7 +228,7 @@ sptr<ISessionManagerService> SessionManagerLite::GetSessionManagerServiceProxy()
+ void SessionManagerLite::SaveSessionListener(const sptr<ISessionListener>& listener)
+ {
+     if (listener == nullptr) {
+-        TLOGW(WmsLogTag::DEFAULT, "listener is nullptr");
++        TLOGW(WmsLogTag::DEFAULT, "listener is nullptr, userId=%{public}d", userId_);
+         return;
+     }
+     std::lock_guard<std::recursive_mutex> guard(listenerLock_);
+@@ -232,7 +237,7 @@ void SessionManagerLite::SaveSessionListener(const sptr<ISessionListener>& liste
+             return (item && item->AsObject() == listener->AsObject());
+         });
+     if (it != sessionListeners_.end()) {
+-        TLOGW(WmsLogTag::DEFAULT, "listener was already added, do not add again");
++        TLOGW(WmsLogTag::DEFAULT, "listener was already added, do not add again, userId=%{public}d", userId_);
+         return;
+     }
+     sessionListeners_.emplace_back(listener);
+@@ -240,7 +245,7 @@ void SessionManagerLite::SaveSessionListener(const sptr<ISessionListener>& liste
+ 
+ void SessionManagerLite::DeleteSessionListener(const sptr<ISessionListener>& listener)
+ {
+-    TLOGI(WmsLogTag::DEFAULT, "called");
++    TLOGI(WmsLogTag::DEFAULT, "called, userId=%{public}d", userId_);
+     std::lock_guard<std::recursive_mutex> guard(listenerLock_);
+     auto it = std::find_if(sessionListeners_.begin(), sessionListeners_.end(),
+         [&listener](const sptr<ISessionListener>& item) {
+@@ -253,6 +258,7 @@ void SessionManagerLite::DeleteSessionListener(const sptr<ISessionListener>& lis
+ 
+ void SessionManagerLite::DeleteAllSessionListeners()
+ {
++    TLOGD(WmsLogTag::DEFAULT, "delete all listeners, userId=%{public}d", userId_);
+     std::lock_guard<std::recursive_mutex> guard(listenerLock_);
+     sessionListeners_.clear();
+ }
+@@ -271,10 +277,10 @@ void SessionManagerLite::RecoverSessionManagerService(const sptr<ISessionManager
+         callbackFunc = userSwitchCallbackFunc_;
+     }
+     if (callbackFunc) {
+-        TLOGI(WmsLogTag::WMS_RECOVER, "begin user switch");
++        TLOGI(WmsLogTag::WMS_RECOVER, "begin user switch, userId=%{public}d", userId_);
+         callbackFunc();
+     } else {
+-        TLOGE(WmsLogTag::WMS_RECOVER, "callback func is null");
++        TLOGE(WmsLogTag::WMS_RECOVER, "callback func is null, userId=%{public}d", userId_);
+     }
+ }
+ 
+@@ -303,18 +309,18 @@ void SessionManagerLite::ReregisterSessionListener()
+ 
+ void SessionManagerLite::RegisterUserSwitchListener(const UserSwitchCallbackFunc& callbackFunc)
+ {
+-    TLOGD(WmsLogTag::WMS_MULTI_USER, "enter");
++    TLOGD(WmsLogTag::WMS_MULTI_USER, "enter, userId=%{public}d", userId_);
+     std::lock_guard<std::mutex> lock(userSwitchCallbackFuncMutex_);
+     userSwitchCallbackFunc_ = callbackFunc;
+ }
+ 
+ void SessionManagerLite::OnWMSConnectionChanged(
+-    int32_t userId, int32_t screenId, bool isConnected, const sptr<ISessionManagerService>& sessionManagerService)
++    int32_t userId, int32_t screenId, bool isConnected, const sptr<ISessionManagerService>& sessionManagerService, int32_t pid)
+ {
+     int32_t lastUserId = INVALID_USER_ID;
+     int32_t lastScreenId = DEFAULT_SCREEN_ID;
+     {
+-        // The mutex ensures the timing of the following variable states in multiple threads
++        // The mutex ensures a timing of the following variable states in multiple threads
+         std::lock_guard<std::mutex> lock(wmsConnectionMutex_);
+         lastUserId = currentWMSUserId_;
+         lastScreenId = currentScreenId_;
+@@ -328,20 +334,20 @@ void SessionManagerLite::OnWMSConnectionChanged(
+         }
+     }
+     TLOGD(WmsLogTag::WMS_MULTI_USER,
+-          "Lite: curUserId=%{public}d, oldUserId=%{public}d, screenId=%{public}d, isConnected=%{public}d",
+-          userId, lastUserId, screenId, isConnected);
+-    if (isConnected && lastUserId > INVALID_USER_ID && lastUserId != userId) {
++          "Lite: curUserId=%{public}d, oldUserId=%{public}d, screenId=%{public}d, isConnected=%{public}d, instanceUserId=%{public}d",
++          userId, lastUserId, screenId, isConnected, userId_);
++    if (isConnected && lastUserId > INVALID_USER_ID && lastUserId != userId && userId_ == INVALID_USER_ID) {
+         // Notify the user that the old wms has been disconnected.
+-        OnWMSConnectionChangedCallback(lastUserId, lastScreenId, false);
++        OnWMSConnectionChangedCallback(lastUserId, lastScreenId, false, pid);
+         OnUserSwitch(sessionManagerService);
+     }
+     // Notify the user that the current wms connection has changed.
+-    OnWMSConnectionChangedCallback(userId, screenId, isConnected);
++    OnWMSConnectionChangedCallback(userId, screenId, isConnected, pid);
+ }
+ 
+ void SessionManagerLite::OnUserSwitch(const sptr<ISessionManagerService>& sessionManagerService)
+ {
+-    TLOGD(WmsLogTag::WMS_MULTI_USER, "enter");
++    TLOGD(WmsLogTag::WMS_MULTI_USER, "enter, userId=%{public}d", userId_);
+     RemoveSSMDeathRecipient();
+     {
+         std::lock_guard<std::mutex> lock(smsProxyMutex_);
+@@ -353,7 +359,7 @@ void SessionManagerLite::OnUserSwitch(const sptr<ISessionManagerService>& sessio
+     }
+     auto ret = InitSceneSessionManagerLiteProxy();
+     if (ret != WMError::WM_OK) {
+-        TLOGE(WmsLogTag::WMS_MULTI_USER, "Init scene session manager lite proxy failed");
++        TLOGE(WmsLogTag::WMS_MULTI_USER, "Init scene session manager lite proxy failed, userId=%{public}d", userId_);
+         return;
+     }
+     ReregisterSessionListener();
+@@ -363,10 +369,10 @@ void SessionManagerLite::OnUserSwitch(const sptr<ISessionManagerService>& sessio
+         callbackFunc = userSwitchCallbackFunc_;
+     }
+     if (callbackFunc) {
+-        TLOGI(WmsLogTag::WMS_MULTI_USER, "run callback func");
++        TLOGI(WmsLogTag::WMS_MULTI_USER, "run callback func, userId=%{public}d", userId_);
+         callbackFunc();
+     } else {
+-        TLOGE(WmsLogTag::WMS_MULTI_USER, "callback func is null");
++        TLOGE(WmsLogTag::WMS_MULTI_USER, "callback func is null, userId=%{public}d", userId_);
+     }
+ }
+ 
+@@ -381,12 +387,12 @@ WMError SessionManagerLite::InitSessionManagerServiceProxy()
+     // Begin init.
+     WMError ret = RegisterSMSRecoverListener();
+     if (ret != WMError::WM_OK) {
+-        TLOGE(WmsLogTag::WMS_RECOVER, "Register recover listener failed");
++        TLOGE(WmsLogTag::WMS_RECOVER, "Register recover listener failed, userId=%{public}d", userId_);
+         return ret;
+     }
+     auto mockSMSProxy = GetMockSessionManagerServiceProxy();
+     if (!mockSMSProxy) {
+-        TLOGE(WmsLogTag::DEFAULT, "Get mock session manager service proxy failed");
++        TLOGE(WmsLogTag::DEFAULT, "Get mock session manager service proxy failed, userId=%{public}d", userId_);
+         return WMError::WM_ERROR_NULLPTR;
+     }
+     sptr<IRemoteObject> remoteObject = nullptr;
+@@ -401,10 +407,10 @@ WMError SessionManagerLite::InitSessionManagerServiceProxy()
+     std::lock_guard<std::mutex> lock(smsProxyMutex_);
+     sessionManagerServiceProxy_ = iface_cast<ISessionManagerService>(remoteObject);
+     if (!sessionManagerServiceProxy_) {
+-        TLOGE(WmsLogTag::DEFAULT, "IPC convert failed");
++        TLOGE(WmsLogTag::DEFAULT, "IPC convert failed, userId=%{public}d", userId_);
+         return WMError::WM_ERROR_NULLPTR;
+     }
+-    TLOGI(WmsLogTag::DEFAULT, "Init success");
++    TLOGI(WmsLogTag::DEFAULT, "Init success, userId=%{public}d", userId_);
+     return WMError::WM_OK;
+ }
+ 
+@@ -450,13 +456,13 @@ WMError SessionManagerLite::InitSceneSessionManagerLiteProxy()
+     {
+         std::lock_guard<std::mutex> lock(smsProxyMutex_);
+         if (!sessionManagerServiceProxy_) {
+-            TLOGE(WmsLogTag::DEFAULT, "Session manager proxy is null");
++            TLOGE(WmsLogTag::DEFAULT, "Session manager proxy is null, userId=%{public}d", userId_);
+             return WMError::WM_ERROR_NULLPTR;
+         }
+         remoteObject = sessionManagerServiceProxy_->GetSceneSessionManagerLite();
+     }
+     if (!remoteObject) {
+-        TLOGE(WmsLogTag::DEFAULT, "Get remote object failed");
++        TLOGE(WmsLogTag::DEFAULT, "Get remote object failed, userId=%{public}d", userId_);
+         return WMError::WM_ERROR_NULLPTR;
+     }
+     // Covert to get proxy and add death recipient.
+@@ -465,7 +471,7 @@ WMError SessionManagerLite::InitSceneSessionManagerLiteProxy()
+         std::lock_guard<std::mutex> lock(ssmLiteProxyMutex_);
+         sceneSessionManagerLiteProxy_ = iface_cast<ISceneSessionManagerLite>(remoteObject);
+         if (!sceneSessionManagerLiteProxy_) {
+-            TLOGE(WmsLogTag::DEFAULT, "IPC convert failed");
++            TLOGE(WmsLogTag::DEFAULT, "IPC convert failed, userId=%{public}d", userId_);
+             return WMError::WM_ERROR_NULLPTR;
+         }
+         if (!ssmLiteDeathRecipient_) {
+@@ -474,12 +480,12 @@ WMError SessionManagerLite::InitSceneSessionManagerLiteProxy()
+         deathRecipient = ssmLiteDeathRecipient_;
+     }
+     if (remoteObject->IsProxyObject() && !remoteObject->AddDeathRecipient(deathRecipient)) {
+-        TLOGE(WmsLogTag::DEFAULT, "Failed to add death recipient");
++        TLOGE(WmsLogTag::DEFAULT, "Failed to add death recipient, userId=%{public}d", userId_);
+         std::lock_guard<std::mutex> lock(ssmLiteProxyMutex_);
+         sceneSessionManagerLiteProxy_ = nullptr;
+         return WMError::WM_ERROR_NULLPTR;
+     }
+-    TLOGI(WmsLogTag::DEFAULT, "Init success");
++    TLOGI(WmsLogTag::DEFAULT, "Init success, userId=%{public}d", userId_);
+     return WMError::WM_OK;
+ }
+ 
+@@ -496,9 +502,9 @@ void SessionManagerLite::RemoveSSMDeathRecipient()
+     }
+     if (remoteObject) {
+         remoteObject->RemoveDeathRecipient(deathRecipient);
+-        TLOGI(WmsLogTag::DEFAULT, "Removed success");
++        TLOGI(WmsLogTag::DEFAULT, "Removed success, userId=%{public}d", userId_);
+     }
+-    TLOGD(WmsLogTag::DEFAULT, "end");
++    TLOGD(WmsLogTag::DEFAULT, "end, userId=%{public}d", userId_);
+ }
+ 
+ SSMDeathRecipientLite::SSMDeathRecipientLite(const int32_t userId) : userId_(userId) {}
+@@ -512,9 +518,9 @@ void SSMDeathRecipientLite::OnRemoteDied(const wptr<IRemoteObject>& wptrDeath)
+ 
+ WMError SessionManagerLite::RegisterWMSConnectionChangedListener(const WMSConnectionChangedCallbackFunc& callbackFunc)
+ {
+-    TLOGD(WmsLogTag::WMS_MULTI_USER, "Lite in");
++    TLOGD(WmsLogTag::WMS_MULTI_USER, "Lite in, userId=%{public}d", userId_);
+     if (callbackFunc == nullptr) {
+-        TLOGE(WmsLogTag::WMS_MULTI_USER, "Lite callbackFunc is null");
++        TLOGE(WmsLogTag::WMS_MULTI_USER, "Lite callbackFunc is null, userId=%{public}d", userId_);
+         return WMError::WM_ERROR_NULLPTR;
+     }
+     bool isWMSAlreadyConnected = false;
+@@ -529,12 +535,12 @@ WMError SessionManagerLite::RegisterWMSConnectionChangedListener(const WMSConnec
+         screenId = currentScreenId_;
+     }
+     if (isWMSAlreadyConnected) {
+-        TLOGD(WmsLogTag::WMS_MULTI_USER, "Lite WMS already connected, notify immediately");
+-        OnWMSConnectionChangedCallback(userId, screenId, true);
++        TLOGD(WmsLogTag::WMS_MULTI_USER, "Lite WMS already connected, notify immediately, userId=%{public}d", userId_);
++        OnWMSConnectionChangedCallback(userId, screenId, true, INVALID_PID);
+     }
+     WMError ret = RegisterSMSRecoverListener();
+     if (ret != WMError::WM_OK) {
+-        TLOGE(WmsLogTag::WMS_MULTI_USER, "Register sms recover listener failed");
++        TLOGE(WmsLogTag::WMS_MULTI_USER, "Register sms recover listener failed, userId=%{public}d", userId_);
+     }
+     return ret;
+ }
+@@ -560,17 +566,17 @@ sptr<IMockSessionManagerInterface> SessionManagerLite::GetMockSessionManagerServ
+     auto clientUserId = GetUserIdByUid(getuid());
+     auto systemAbilityManager = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+     if (!systemAbilityManager) {
+-        TLOGE(WmsLogTag::DEFAULT, "Failed to get SA manager");
++        TLOGE(WmsLogTag::DEFAULT, "Failed to get SA manager, userId=%{public}d", userId_);
+         return nullptr;
+     }
+     sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(WINDOW_MANAGER_SERVICE_ID);
+     if (!remoteObject) {
+-        TLOGE(WmsLogTag::DEFAULT, "Get remote object failed");
++        TLOGE(WmsLogTag::DEFAULT, "Get remote object failed, userId=%{public}d", userId_);
+         return nullptr;
+     }
+     auto proxy = iface_cast<IMockSessionManagerInterface>(remoteObject);
+     if (!proxy) {
+-        TLOGE(WmsLogTag::DEFAULT, "IPC covert failed");
++        TLOGE(WmsLogTag::DEFAULT, "IPC covert failed, userId=%{public}d", userId_);
+         return nullptr;
+     }
+     {
+@@ -591,7 +597,7 @@ sptr<IMockSessionManagerInterface> SessionManagerLite::GetMockSessionManagerServ
+         deathRecipient = mockFoundationDeathRecipient_;
+     }
+     if (remoteObject->IsProxyObject() && !remoteObject->AddDeathRecipient(deathRecipient)) {
+-        TLOGE(WmsLogTag::DEFAULT, "Add death recipient failed");
++        TLOGE(WmsLogTag::DEFAULT, "Add death recipient failed, userId=%{public}d", userId_);
+         {
+             // Note: If add death recipient failed, mock sms proxy should be re-initialize.
+             std::lock_guard<std::mutex> lock(mockSMSProxyMutex_);
+@@ -599,7 +605,7 @@ sptr<IMockSessionManagerInterface> SessionManagerLite::GetMockSessionManagerServ
+         }
+         return nullptr;
+     }
+-    TLOGI(WmsLogTag::DEFAULT, "Init success");
++    TLOGI(WmsLogTag::DEFAULT, "Init success, userId=%{public}d", userId_);
+     std::lock_guard<std::mutex> lock(mockSMSProxyMutex_);
+     return mockSessionManagerServiceProxy_;
+ }
+@@ -614,7 +620,7 @@ WMError SessionManagerLite::RegisterSMSRecoverListener()
+     }
+     auto mockSMSProxy = GetMockSessionManagerServiceProxy();
+     if (mockSMSProxy == nullptr) {
+-        TLOGE(WmsLogTag::WMS_RECOVER, "Get mock session manager service proxy failed");
++        TLOGE(WmsLogTag::WMS_RECOVER, "Get mock session manager service proxy failed, userId=%{public}d", userId_);
+         return WMError::WM_ERROR_NULLPTR;
+     }
+     // Regsiter session manager service recover listener to foundation process.
+@@ -627,7 +633,7 @@ WMError SessionManagerLite::RegisterSMSRecoverListener()
+         listener = smsRecoverListener_;
+     }
+     std::string identity = IPCSkeleton::ResetCallingIdentity();
+-    // Note: No need to judge the err code, because ipc not necessarily return ERR_OK even though ipc send success.
++    // Note: No need to judge of err code, because ipc not necessarily return ERR_OK even though ipc send success.
+     mockSMSProxy->RegisterSMSRecoverListener(userId_, true, listener);
+     IPCSkeleton::SetCallingIdentity(identity);
+     {
+@@ -648,7 +654,7 @@ void SessionManagerLite::UnregisterSMSRecoverListener()
+     TLOGI(WmsLogTag::WMS_RECOVER, "Unregister end, userId_=%{public}d", userId_);
+ }
+ 
+-void SessionManagerLite::OnWMSConnectionChangedCallback(int32_t userId, int32_t screenId, bool isConnected)
++void SessionManagerLite::OnWMSConnectionChangedCallback(int32_t userId, int32_t screenId, bool isConnected, int32_t pid)
+ {
+     WMSConnectionChangedCallbackFunc callbackFunc = nullptr;
+     {
+@@ -657,11 +663,11 @@ void SessionManagerLite::OnWMSConnectionChangedCallback(int32_t userId, int32_t
+     }
+     if (callbackFunc) {
+         TLOGI(WmsLogTag::WMS_MULTI_USER,
+-            "WMS connection changed with userId=%{public}d, screenId=%{public}d, isConnected=%{public}d", userId,
+-            screenId, isConnected);
+-        callbackFunc(userId, screenId, isConnected);
++            "WMS connection changed with userId=%{public}d, screenId=%{public}d, isConnected=%{public}d, pid=%{public}d", userId,
++            screenId, isConnected, pid);
++        callbackFunc(userId, screenId, isConnected, pid);
+     } else {
+-        TLOGE(WmsLogTag::WMS_MULTI_USER, "Callback is null");
++        TLOGE(WmsLogTag::WMS_MULTI_USER, "Callback is null, userId=%{public}d", userId_);
+     }
+ }
+ 
+@@ -669,13 +675,13 @@ FoundationDeathRecipientLite::FoundationDeathRecipientLite(const int32_t userId)
+ 
+ void FoundationDeathRecipientLite::OnRemoteDied(const wptr<IRemoteObject>& wptrDeath)
+ {
+-    TLOGI(WmsLogTag::WMS_RECOVER, "Foundation died");
++    TLOGI(WmsLogTag::WMS_RECOVER, "Foundation died, userId=%{public}d", userId_);
+     SessionManagerLite::GetInstance(userId_).OnFoundationDied();
+ }
+ 
+ void SessionManagerLite::OnFoundationDied()
+ {
+-    TLOGI(WmsLogTag::DEFAULT, "enter");
++    TLOGI(WmsLogTag::DEFAULT, "enter, userId=%{public}d", userId_);
+     {
+         std::lock_guard<std::mutex> lock(wmsConnectionMutex_);
+         isWMSConnected_ = false;
+diff --git a/window_scene/test/unittest/session_manager_lite_test.cpp b/window_scene/test/unittest/session_manager_lite_test.cpp
+index 001c89a5fa..8b178dc1af 100644
+--- a/window_scene/test/unittest/session_manager_lite_test.cpp
++++ b/window_scene/test/unittest/session_manager_lite_test.cpp
+@@ -228,16 +228,17 @@ HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChangedCallback, TestSize.Level1
+     int32_t userId = 100;
+     int32_t screenId = DEFAULT_SCREEN_ID;
+     bool isConnected = false;
+-    auto callback = [](int32_t userId, int32_t screenId, bool isConnected) {};
++    int32_t pid = INVALID_PID;
++    auto callback = [](int32_t userId, int32_t screenId, bool isConnected, int32_t pid) {};
+ 
+     // branch 1
+     instance_->wmsConnectionChangedFunc_ = nullptr;
+-    instance_->OnWMSConnectionChangedCallback(userId, screenId, isConnected);
++    instance_->OnWMSConnectionChangedCallback(userId, screenId, isConnected, pid);
+     EXPECT_TRUE(g_errLog.find("Callback is null") != std::string::npos);
+ 
+     // branch 2
+     instance_->wmsConnectionChangedFunc_ = callback;
+-    instance_->OnWMSConnectionChangedCallback(userId, screenId, isConnected);
++    instance_->OnWMSConnectionChangedCallback(userId, screenId, isConnected, pid);
+     EXPECT_TRUE(g_errLog.find("WMS connection changed") != std::string::npos);
+ 
+     LOG_SetCallback(nullptr);
+@@ -254,16 +255,17 @@ HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChanged1, TestSize.Level1)
+     int32_t screenId = DEFAULT_SCREEN_ID;
+     sptr<ISessionManagerService> service = nullptr;
+     bool isConnected = true;
++    int32_t pid = 12345;
+ 
+     // branch 1: Into all 'if' branch
+     instance_->currentWMSUserId_ = 200;
+-    instance_->OnWMSConnectionChanged(userId, screenId, isConnected, service);
++    instance_->OnWMSConnectionChanged(userId, screenId, isConnected, service, pid);
+     EXPECT_EQ(instance_->currentWMSUserId_, userId);
+ 
+     // branch 2: Cover all branches
+     isConnected = false;
+     userId = 300;
+-    instance_->OnWMSConnectionChanged(userId, screenId, isConnected, service);
++    instance_->OnWMSConnectionChanged(userId, screenId, isConnected, service, pid);
+     EXPECT_NE(instance_->currentWMSUserId_, userId);
+ }
+ 
+diff --git a/wm/include/window_adapter.h b/wm/include/window_adapter.h
+index 171966c83e..5dc981fcc5 100644
+--- a/wm/include/window_adapter.h
++++ b/wm/include/window_adapter.h
+@@ -44,7 +44,7 @@ public:
+ 
+     using SessionRecoverCallbackFunc = std::function<WMError()>;
+     using UIEffectRecoverCallbackFunc = std::function<WMError()>;
+-    using WMSConnectionChangedCallbackFunc = std::function<void(int32_t, int32_t, bool)>;
++    using WMSConnectionChangedCallbackFunc = std::function<void(int32_t, int32_t, bool, int32_t)>;
+     using OutlineRecoverCallbackFunc = std::function<WMError()>;
+     virtual WMError CreateWindow(sptr<IWindow>& window, sptr<WindowProperty>& windowProperty,
+         std::shared_ptr<RSSurfaceNode> surfaceNode, uint32_t& windowId, const sptr<IRemoteObject>& token);
+diff --git a/wm/include/window_adapter_lite.h b/wm/include/window_adapter_lite.h
+index d5fcaa1401..0e64ac49c8 100644
+--- a/wm/include/window_adapter_lite.h
++++ b/wm/include/window_adapter_lite.h
+@@ -40,7 +40,7 @@ class WindowAdapterLite : public RefBase {
+ public:
+     static WindowAdapterLite& GetInstance(const int32_t userId);
+ 
+-    using WMSConnectionChangedCallbackFunc = std::function<void(int32_t, int32_t, bool)>;
++    using WMSConnectionChangedCallbackFunc = std::function<void(int32_t, int32_t, bool, int32_t)>;
+     virtual void GetFocusWindowInfo(FocusChangeInfo& focusInfo, DisplayId displayId = DEFAULT_DISPLAY_ID);
+     virtual void GetAllGroupInfo(std::unordered_map<DisplayId, DisplayGroupId>& displayId2GroupIdMap,
+                                  std::vector<sptr<FocusChangeInfo>>& allFocusInfoList);
+diff --git a/wm/src/window_adapter.cpp b/wm/src/window_adapter.cpp
+index d0762a774f..950026f414 100644
+--- a/wm/src/window_adapter.cpp
++++ b/wm/src/window_adapter.cpp
+@@ -91,6 +91,7 @@ WindowAdapter& WindowAdapter::GetInstance()
+ WindowAdapter& WindowAdapter::GetInstance(const int32_t userId)
+ {
+     if (userId <= INVALID_USER_ID) {
++        TLOGD(WmsLogTag::WMS_MULTI_USER, "get default instance, userId: %{public}d", userId);
+         return GetInstance();
+     }
+     // multi-instance mode
+diff --git a/wm/src/window_adapter_lite.cpp b/wm/src/window_adapter_lite.cpp
+index 2187744aba..acf552c3e5 100644
+--- a/wm/src/window_adapter_lite.cpp
++++ b/wm/src/window_adapter_lite.cpp
+@@ -75,12 +75,13 @@ WindowAdapterLite& WindowAdapterLite::GetInstance()
+ WindowAdapterLite& WindowAdapterLite::GetInstance(const int32_t userId)
+ {
+     if (userId <= INVALID_USER_ID) {
++        TLOGD(WmsLogTag::WMS_MULTI_USER, "get default instance, userId: %{public}d", userId);
+         return GetInstance();
+     }
+-    // multi-instance mode
+     std::lock_guard<std::mutex> lock(windowAdapterLiteMapMutex_);
+     auto iter = windowAdapterLiteMap_.find(userId);
+     if (iter != windowAdapterLiteMap_.end() && iter->second) {
++        TLOGD(WmsLogTag::WMS_MULTI_USER, "get existing instance, userId: %{public}d", userId);
+         return *iter->second;
+     }
+     auto instance = sptr<WindowAdapterLite>::MakeSptr(userId);
+diff --git a/wm/src/window_manager.cpp b/wm/src/window_manager.cpp
+index 7fa12e50b7..21e994dd32 100644
+--- a/wm/src/window_manager.cpp
++++ b/wm/src/window_manager.cpp
+@@ -40,8 +40,8 @@ std::mutex WindowManager::windowManagerMapMutex_;
+ class WindowManager::Impl {
+ public:
+     explicit Impl(std::recursive_mutex& mutex) : mutex_(mutex) {}
+-    void NotifyWMSConnected(int32_t userId, int32_t screenId);
+-    void NotifyWMSDisconnected(int32_t userId, int32_t screenId);
++    void NotifyWMSConnected(int32_t userId, int32_t screenId, int32_t pid = INVALID_PID);
++    void NotifyWMSDisconnected(int32_t userId, int32_t screenId, int32_t pid = INVALID_PID);
+     void NotifyFocused(uint32_t windowId, const sptr<IRemoteObject>& abilityToken,
+         WindowType windowType, DisplayId displayId);
+     void NotifyUnfocused(uint32_t windowId, const sptr<IRemoteObject>& abilityToken,
+@@ -129,7 +129,7 @@ public:
+     std::mutex wmsConnectionChangedMutex_;
+ };
+ 
+-void WindowManager::Impl::NotifyWMSConnected(int32_t userId, int32_t screenId)
++void WindowManager::Impl::NotifyWMSConnected(int32_t userId, int32_t screenId, int32_t pid)
+ {
+     sptr<IWMSConnectionChangedListener> listener = nullptr;
+     {
+@@ -141,11 +141,11 @@ void WindowManager::Impl::NotifyWMSConnected(int32_t userId, int32_t screenId)
+         }
+         listener = wmsConnectionChangedListener_;
+     }
+-    TLOGI(WmsLogTag::WMS_MULTI_USER, "WMS on connected, userId=%{public}d, screenId=%{public}d", userId, screenId);
+-    listener->OnConnected(userId, screenId);
++    TLOGI(WmsLogTag::WMS_MULTI_USER, "WMS on connected, userId=%{public}d, screenId=%{public}d, pid=%{public}d", userId, screenId, pid);
++    listener->OnConnected(userId, screenId, pid);
+ }
+ 
+-void WindowManager::Impl::NotifyWMSDisconnected(int32_t userId, int32_t screenId)
++void WindowManager::Impl::NotifyWMSDisconnected(int32_t userId, int32_t screenId, int32_t pid)
+ {
+     sptr<IWMSConnectionChangedListener> listener = nullptr;
+     {
+@@ -157,8 +157,8 @@ void WindowManager::Impl::NotifyWMSDisconnected(int32_t userId, int32_t screenId
+         }
+         listener = wmsConnectionChangedListener_;
+     }
+-    TLOGI(WmsLogTag::WMS_MULTI_USER, "WMS on disconnected, userId=%{public}d, screenId=%{public}d", userId, screenId);
+-    listener->OnDisconnected(userId, screenId);
++    TLOGI(WmsLogTag::WMS_MULTI_USER, "WMS on disconnected, userId=%{public}d, screenId=%{public}d, pid=%{public}d", userId, screenId, pid);
++    listener->OnDisconnected(userId, screenId, pid);
+ }
+ 
+ void WindowManager::Impl::NotifyFocused(const sptr<FocusChangeInfo>& focusChangeInfo)
+@@ -622,11 +622,11 @@ WindowManager& WindowManager::GetInstance(const int32_t userId)
+      */
+     int32_t clientUserId = GetUserIdByUid(getuid());
+     if (clientUserId != SYSTEM_USERID || userId <= INVALID_USER_ID) {
++        TLOGD(WmsLogTag::WMS_MULTI_USER, "get default instance, userId: %{public}d", userId);
+         return GetInstance();
+     }
+-
+     if (!WindowManager::IsMultiInstanceEnabled()) {
+-        TLOGD(WmsLogTag::WMS_MULTI_USER, "get default instance, userId: %{public}d", userId);
++        TLOGD(WmsLogTag::WMS_MULTI_USER, "get default instance in muti, userId: %{public}d", userId);
+         return GetInstance();
+     }
+ 
+@@ -638,6 +638,7 @@ WindowManager& WindowManager::GetInstance(const int32_t userId)
+     std::lock_guard<std::mutex> lock(windowManagerMapMutex_);
+     auto iter = windowManagerMap_.find(userId);
+     if (iter != windowManagerMap_.end() && iter->second) {
++        TLOGD(WmsLogTag::WMS_MULTI_USER, "get existing instance, userId: %{public}d", userId);
+         return *iter->second;
+     }
+     TLOGI(WmsLogTag::WMS_MULTI_USER, "create new instance, userId: %{public}d", userId);
+@@ -702,13 +703,13 @@ WMError WindowManager::RegisterWMSConnectionChangedListener(const sptr<IWMSConne
+         pImpl_->wmsConnectionChangedListener_ = listener;
+     }
+     auto ret = WindowAdapter::GetInstance(userId_).RegisterWMSConnectionChangedListener(
+-        [weakThis = wptr(this)](int32_t userId, int32_t screenId, bool isConnected) {
++        [weakThis = wptr(this)](int32_t userId, int32_t screenId, bool isConnected, int32_t pid) {
+             auto windowManager = weakThis.promote();
+             if (!windowManager) {
+                 TLOGE(WmsLogTag::WMS_SCB, "window manager is null");
+                 return;
+             }
+-            windowManager->OnWMSConnectionChanged(userId, screenId, isConnected);
++            windowManager->OnWMSConnectionChanged(userId, screenId, isConnected, pid);
+         });
+     if (ret != WMError::WM_OK) {
+         TLOGE(WmsLogTag::WMS_MULTI_USER, "Register callback failed");
+@@ -1913,15 +1914,16 @@ void WindowManager::GetFocusWindowInfoByAbilityToken(FocusChangeInfo& focusInfo,
+     WindowAdapter::GetInstance(userId_).GetFocusWindowInfoByAbilityToken(focusInfo, abilityToken);
+ }
+ 
+-void WindowManager::OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected) const
++void WindowManager::OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected, int32_t pid) const
+ {
+     if (isConnected) {
+-        pImpl_->NotifyWMSConnected(userId, screenId);
++        pImpl_->NotifyWMSConnected(userId, screenId, pid);
+     } else {
+-        pImpl_->NotifyWMSDisconnected(userId, screenId);
++        pImpl_->NotifyWMSDisconnected(userId, screenId, pid);
+     }
+ }
+ 
++
+ void WindowManager::UpdateFocusChangeInfo(const sptr<FocusChangeInfo>& focusChangeInfo, bool focused) const
+ {
+     if (focusChangeInfo == nullptr) {
+@@ -2350,23 +2352,23 @@ WMError WindowManager::RegisterVisibleWindowNumChangedListener(const sptr<IVisib
+     return ret;
+ }
+ 
+-WMError WindowManager::GetSnapshotByWindowId(int32_t windowId, std::shared_ptr<Media::PixelMap>& pixelMap)
+-{
+-    return WindowAdapter::GetInstance(userId_).GetSnapshotByWindowId(windowId, pixelMap);
+-}
+-
+-WMError WindowManager::Snapshot(
+-    std::shared_ptr<Media::PixelMap>& pixelMap, int32_t windowId, const SnapshotConfig& config)
+-{
+-    WMError ret = WindowAdapter::GetInstance(userId_).Snapshot(pixelMap, windowId, config);
+-    if (ret != WMError::WM_OK) {
+-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "snapshot failed");
+-    }
+-    return ret;
+-}
+-
+-WMError WindowManager::UnregisterVisibleWindowNumChangedListener(const sptr<IVisibleWindowNumChangedListener>& listener)
+-{
++WMError WindowManager::GetSnapshotByWindowId(int32_t windowId, std::shared_ptr<Media::PixelMap>& pixelMap)
++{
++    return WindowAdapter::GetInstance(userId_).GetSnapshotByWindowId(windowId, pixelMap);
++}
++
++WMError WindowManager::Snapshot(
++    std::shared_ptr<Media::PixelMap>& pixelMap, int32_t windowId, const SnapshotConfig& config)
++{
++    WMError ret = WindowAdapter::GetInstance(userId_).Snapshot(pixelMap, windowId, config);
++    if (ret != WMError::WM_OK) {
++        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "snapshot failed");
++    }
++    return ret;
++}
++
++WMError WindowManager::UnregisterVisibleWindowNumChangedListener(const sptr<IVisibleWindowNumChangedListener>& listener)
++{
+     if (listener == nullptr) {
+         TLOGE(WmsLogTag::WMS_MAIN, "listener could not be null");
+         return WMError::WM_ERROR_NULLPTR;
+diff --git a/wm/src/window_manager_lite.cpp b/wm/src/window_manager_lite.cpp
+index 0d29618f31..830f8703c7 100644
+--- a/wm/src/window_manager_lite.cpp
++++ b/wm/src/window_manager_lite.cpp
+@@ -56,8 +56,8 @@ public:
+         windowDrawingContentInfos);
+     void NotifyWindowModeChange(WindowModeType type);
+     void UpdateCameraWindowStatus(uint32_t accessTokenId, bool isShowing);
+-    void NotifyWMSConnected(int32_t userId, int32_t screenId);
+-    void NotifyWMSDisconnected(int32_t userId, int32_t screenId);
++    void NotifyWMSConnected(int32_t userId, int32_t screenId, int32_t pid = INVALID_PID);
++    void NotifyWMSDisconnected(int32_t userId, int32_t screenId, int32_t pid = INVALID_PID);
+     void NotifyWindowStyleChange(WindowStyleType type);
+     void NotifyCallingWindowDisplayChanged(const CallingWindowInfo& callingWindowInfo);
+     void UpdatePiPWindowStateChanged(const std::string& bundleName, bool isForeground);
+@@ -107,7 +107,7 @@ public:
+     std::mutex callingDisplayChangedMutex_;
+ };
+ 
+-void WindowManagerLite::Impl::NotifyWMSConnected(int32_t userId, int32_t screenId)
++void WindowManagerLite::Impl::NotifyWMSConnected(int32_t userId, int32_t screenId, int32_t pid)
+ {
+     sptr<IWMSConnectionChangedListener> listener = nullptr;
+     {
+@@ -119,11 +119,11 @@ void WindowManagerLite::Impl::NotifyWMSConnected(int32_t userId, int32_t screenI
+         }
+         listener = wmsConnectionChangedListener_;
+     }
+-    TLOGI(WmsLogTag::WMS_MULTI_USER, "WMS on connected, userId=%{public}d, screenId=%{public}d", userId, screenId);
+-    listener->OnConnected(userId, screenId);
++    TLOGI(WmsLogTag::WMS_MULTI_USER, "WMS on connected, userId=%{public}d, screenId=%{public}d, pid=%{public}d", userId, screenId, pid);
++    listener->OnConnected(userId, screenId, pid);
+ }
+ 
+-void WindowManagerLite::Impl::NotifyWMSDisconnected(int32_t userId, int32_t screenId)
++void WindowManagerLite::Impl::NotifyWMSDisconnected(int32_t userId, int32_t screenId, int32_t pid)
+ {
+     sptr<IWMSConnectionChangedListener> listener = nullptr;
+     {
+@@ -135,8 +135,8 @@ void WindowManagerLite::Impl::NotifyWMSDisconnected(int32_t userId, int32_t scre
+         }
+         listener = wmsConnectionChangedListener_;
+     }
+-    TLOGI(WmsLogTag::WMS_MULTI_USER, "WMS on disconnected, userId=%{public}d, screenId=%{public}d", userId, screenId);
+-    listener->OnDisconnected(userId, screenId);
++    TLOGI(WmsLogTag::WMS_MULTI_USER, "WMS on disconnected, userId=%{public}d, screenId=%{public}d, pid=%{public}d", userId, screenId, pid);
++    listener->OnDisconnected(userId, screenId, pid);
+ }
+ 
+ void WindowManagerLite::Impl::NotifyFocused(const sptr<FocusChangeInfo>& focusChangeInfo)
+@@ -463,20 +463,20 @@ WindowManagerLite& WindowManagerLite::GetInstance()
+ }
+ 
+ WindowManagerLite& WindowManagerLite::GetInstance(const int32_t userId)
+-{
++{ 
+     /**
+      * Only system applications or services with a userId of 0 are allowed to communicate
+      * with multiple WMS-Servers and are permitted to listen for WMS connection status.
+      */
+     int32_t clientUserId = GetUserIdByUid(getuid());
+     if (clientUserId != SYSTEM_USERID || userId <= INVALID_USER_ID) {
++        TLOGD(WmsLogTag::WMS_MULTI_USER, "get default instance , userId: %{public}d", userId);
+         return GetInstance();
+     }
+     if (!WindowManagerLite::IsMultiInstanceEnabled()) {
+-        TLOGD(WmsLogTag::WMS_MULTI_USER, "get default instance, userId: %{public}d", userId);
++        TLOGD(WmsLogTag::WMS_MULTI_USER, "get default instance in muti, userId: %{public}d", userId);
+         return GetInstance();
+     }
+-
+     /**
+      * multi-instance mode
+      * At present, the map does not have memory leak issues. In actual business scenarios,
+@@ -485,6 +485,7 @@ WindowManagerLite& WindowManagerLite::GetInstance(const int32_t userId)
+     std::lock_guard<std::mutex> lock(windowManagerLiteMapMutex_);
+     auto iter = windowManagerLiteMap_.find(userId);
+     if (iter != windowManagerLiteMap_.end() && iter->second) {
++        TLOGD(WmsLogTag::WMS_MULTI_USER, "get existing instance, userId: %{public}d", userId);
+         return *iter->second;
+     }
+     auto instance = sptr<WindowManagerLite>::MakeSptr(userId);
+@@ -1198,13 +1199,13 @@ WMError WindowManagerLite::RegisterWMSConnectionChangedListener(const sptr<IWMSC
+         pImpl_->wmsConnectionChangedListener_ = listener;
+     }
+     auto ret = WindowAdapterLite::GetInstance(userId_).RegisterWMSConnectionChangedListener(
+-        [weakThis = wptr(this)](int32_t userId, int32_t screenId, bool isConnected) {
++        [weakThis = wptr(this)](int32_t userId, int32_t screenId, bool isConnected, int32_t pid) {
+             auto wml = weakThis.promote();
+             if (!wml) {
+                 TLOGE(WmsLogTag::WMS_SCB, "window manager lite is null");
+                 return;
+             }
+-            wml->OnWMSConnectionChanged(userId, screenId, isConnected);
++            wml->OnWMSConnectionChanged(userId, screenId, isConnected, pid);
+         });
+     if (ret != WMError::WM_OK) {
+         TLOGE(WmsLogTag::WMS_MULTI_USER, "Register callback failed");
+@@ -1225,15 +1226,16 @@ WMError WindowManagerLite::UnregisterWMSConnectionChangedListener()
+     return WMError::WM_OK;
+ }
+ 
+-void WindowManagerLite::OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected) const
++void WindowManagerLite::OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected, int32_t pid) const
+ {
+     if (isConnected) {
+-        pImpl_->NotifyWMSConnected(userId, screenId);
++        pImpl_->NotifyWMSConnected(userId, screenId, pid);
+     } else {
+-        pImpl_->NotifyWMSDisconnected(userId, screenId);
++        pImpl_->NotifyWMSDisconnected(userId, screenId, pid);
+     }
+ }
+ 
++
+ WMError WindowManagerLite::GetAllMainWindowInfos(std::vector<MainWindowInfo>& infos) const
+ {
+     if (!infos.empty()) {
+diff --git a/wm/test/unittest/window_manager_lite_test.cpp b/wm/test/unittest/window_manager_lite_test.cpp
+index 08a09d78bb..7e2ab7f47a 100644
+--- a/wm/test/unittest/window_manager_lite_test.cpp
++++ b/wm/test/unittest/window_manager_lite_test.cpp
+@@ -996,12 +996,12 @@ HWTEST_F(WindowManagerLiteTest, NotifyWMSConnected, TestSize.Level1)
+ 
+     // branch 1: wmsConnectionChangedListener_ is null
+     instance_->pImpl_->wmsConnectionChangedListener_ = nullptr;
+-    instance_->pImpl_->NotifyWMSConnected(userId, screenId);
++    instance_->pImpl_->NotifyWMSConnected(userId, screenId, INVALID_PID);
+     EXPECT_TRUE(g_errLog.find("listener is null") != std::string::npos);
+ 
+     // branch 2: on connected
+     instance_->pImpl_->wmsConnectionChangedListener_ = listener;
+-    instance_->pImpl_->NotifyWMSConnected(userId, screenId);
++    instance_->pImpl_->NotifyWMSConnected(userId, screenId, INVALID_PID);
+     EXPECT_TRUE(g_errLog.find("WMS on connected") != std::string::npos);
+ 
+     LOG_SetCallback(nullptr);
+@@ -1022,12 +1022,12 @@ HWTEST_F(WindowManagerLiteTest, NotifyWMSDisconnected, TestSize.Level1)
+ 
+     // branch 1: wmsConnectionChangedListener_ is null
+     instance_->pImpl_->wmsConnectionChangedListener_ = nullptr;
+-    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId);
++    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId, INVALID_PID);
+     EXPECT_TRUE(g_errLog.find("listener is null") != std::string::npos);
+ 
+     // branch 2: On disconnected
+     instance_->pImpl_->wmsConnectionChangedListener_ = listener;
+-    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId);
++    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId, INVALID_PID);
+     EXPECT_TRUE(g_errLog.find("WMS on disconnected") != std::string::npos);
+ 
+     LOG_SetCallback(nullptr);
+@@ -1048,11 +1048,11 @@ HWTEST_F(WindowManagerLiteTest, OnWMSConnectionChanged, TestSize.Level1)
+ 
+     // branch 1: Set isConnected=true
+     isConnected = true;
+-    instance_->OnWMSConnectionChanged(userId, screenId, isConnected);
++    instance_->OnWMSConnectionChanged(userId, screenId, isConnected, INVALID_PID);
+ 
+     // branch 2: Set isConnected=false
+     isConnected = false;
+-    instance_->OnWMSConnectionChanged(userId, screenId, isConnected);
++    instance_->OnWMSConnectionChanged(userId, screenId, isConnected, INVALID_PID);
+ }
+ 
+ /**
+diff --git a/wm/test/unittest/window_manager_test.cpp b/wm/test/unittest/window_manager_test.cpp
+index ed23b7f7fe..b986a2ffd2 100755
+--- a/wm/test/unittest/window_manager_test.cpp
++++ b/wm/test/unittest/window_manager_test.cpp
+@@ -1786,12 +1786,12 @@ HWTEST_F(WindowManagerTest, NotifyWMSConnected, TestSize.Level1)
+ 
+     // branch 1: wmsConnectionChangedListener_ is null
+     instance_->pImpl_->wmsConnectionChangedListener_ = nullptr;
+-    instance_->pImpl_->NotifyWMSConnected(userId, screenId);
++    instance_->pImpl_->NotifyWMSConnected(userId, screenId, INVALID_PID);
+     EXPECT_TRUE(g_errLog.find("listener is null") != std::string::npos);
+ 
+     // branch 2: on connected
+     instance_->pImpl_->wmsConnectionChangedListener_ = listener;
+-    instance_->pImpl_->NotifyWMSConnected(userId, screenId);
++    instance_->pImpl_->NotifyWMSConnected(userId, screenId, INVALID_PID);
+     EXPECT_TRUE(g_errLog.find("WMS on connected") != std::string::npos);
+ 
+     LOG_SetCallback(nullptr);
+@@ -1812,12 +1812,12 @@ HWTEST_F(WindowManagerTest, NotifyWMSDisconnected, TestSize.Level1)
+ 
+     // branch 1: wmsConnectionChangedListener_ is null
+     instance_->pImpl_->wmsConnectionChangedListener_ = nullptr;
+-    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId);
++    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId, INVALID_PID);
+     EXPECT_TRUE(g_errLog.find("listener is null") != std::string::npos);
+ 
+     // branch 2: On disconnected
+     instance_->pImpl_->wmsConnectionChangedListener_ = listener;
+-    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId);
++    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId, INVALID_PID);
+     EXPECT_TRUE(g_errLog.find("WMS on disconnected") != std::string::npos);
+ 
+     LOG_SetCallback(nullptr);
+@@ -1892,12 +1892,12 @@ HWTEST_F(WindowManagerTest, OnWMSConnectionChanged, TestSize.Level1)
+ 
+     WMError ret_1 = WindowManager::GetInstance().ShiftAppWindowFocus(0, 1);
+     ASSERT_NE(WMError::WM_OK, ret_1);
+-    WindowManager::GetInstance().OnWMSConnectionChanged(userId, screenId, isConnected);
++    WindowManager::GetInstance().OnWMSConnectionChanged(userId, screenId, isConnected, INVALID_PID);
+ 
+     isConnected = 0;
+     WMError ret_2 = WindowManager::GetInstance().ShiftAppWindowFocus(0, 1);
+     ASSERT_NE(WMError::WM_OK, ret_2);
+-    WindowManager::GetInstance().OnWMSConnectionChanged(userId, screenId, isConnected);
++    WindowManager::GetInstance().OnWMSConnectionChanged(userId, screenId, isConnected, INVALID_PID);
+ }
+ 
+ /**
+diff --git a/wmserver/include/mock_session_manager_service.h b/wmserver/include/mock_session_manager_service.h
+index 586c226e61..f036257ea8 100644
+--- a/wmserver/include/mock_session_manager_service.h
++++ b/wmserver/include/mock_session_manager_service.h
+@@ -29,6 +29,7 @@
+ namespace OHOS {
+ namespace Rosen {
+ using SMSRecoverListenerMap = std::unordered_map<int32_t, sptr<ISessionManagerServiceRecoverListener>>;
++using SMSRecoverListenerMapWithUserId = std::unordered_map<int32_t, sptr<ISessionManagerServiceRecoverListener>>;
+ class MockSessionManagerService : public SystemAbility, public MockSessionManagerInterfaceStub {
+ DECLARE_SYSTEM_ABILITY(MockSessionManagerService);
+ WM_DECLARE_SINGLE_INSTANCE_BASE(MockSessionManagerService);
+@@ -62,7 +63,7 @@ public:
+     ErrCode NotifySceneBoardAvailable() override;
+     ErrCode RegisterSMSRecoverListener(int32_t userId, bool isLite, const sptr<IRemoteObject>& listener) override;
+     ErrCode UnregisterSMSRecoverListener(int32_t userId, bool isLite) override;
+-    void UnregisterSMSRecoverListenerInner(int32_t clientUserId, DisplayId displayId, int32_t pid, bool isLite);
++    void UnregisterSMSRecoverListenerInner(int32_t clientUserId, DisplayId displayId, int32_t pid, bool isLite, int32_t userId);
+     virtual ErrCode InitDisplayIdAndUserIdByClient(int32_t clientUserId, int32_t& userId, DisplayId& displayId);
+ 
+     /*
+@@ -115,7 +116,11 @@ private:
+     void NotifySceneBoardAvailableToSystemAppClient(int32_t userId, bool isLite);
+ 
+     void NotifyWMSConnectionChanged(int32_t wmsUserId, DisplayId screenId, bool isConnected);
+-    void NotifyWMSConnectionChangedToClient(int32_t wmsUserId, DisplayId screenId, bool isConnected, bool isLite);
++    void NotifyWMSConnectionChangedToClient(int32_t wmsUserId, DisplayId screenId, bool isConnected, bool isLite, int32_t pid);
++
++    void ProcessPendingListeners(int32_t userId, DisplayId displayId);
++    void RegisterListenerToMap(DisplayId displayId, int32_t userId, int32_t pid, bool isLite,
++        const sptr<ISessionManagerServiceRecoverListener>& smsListener, int32_t clientUserId);
+ 
+     int DumpSessionInfo(const std::vector<std::string>& args, std::string& dumpInfo);
+     void ShowHelpInfo(std::string& dumpInfo);
+@@ -178,6 +183,19 @@ private:
+     std::unordered_map<DisplayId, SMSRecoverListenerMap> liteSystemAppRecoverListenerMap_;
+     std::mutex liteSystemAppRecoverListenerMutex_;
+ 
++    std::unordered_map<DisplayId, std::unordered_map<int32_t, SMSRecoverListenerMapWithUserId>> systemAppRecoverListenerMapWithUserId_;
++    std::mutex systemAppRecoverListenerMapWithUserIdMutex_;
++    std::unordered_map<DisplayId, std::unordered_map<int32_t, SMSRecoverListenerMapWithUserId>> liteSystemAppRecoverListenerMapWithUserId_;
++    std::mutex liteSystemAppRecoverListenerMapWithUserIdMutex_;
++
++    struct PendingListenerInfo {
++        int32_t pid;
++        bool isLite;
++        sptr<ISessionManagerServiceRecoverListener> listener;
++    };
++    std::unordered_map<int32_t, std::vector<PendingListenerInfo>> pendingListenersMap_;
++    std::mutex pendingListenersMutex_;
++
+     /*
+      * Window Hierarchy
+      */
+@@ -189,6 +207,8 @@ private:
+      */
+     std::mutex userIdBundleNamesMapLock_;
+     std::unordered_map<int32_t, std::vector<std::string>> userIdBundleNamesMap_;
++    std::map<int32_t, int32_t> userId2PidMap_;
++    std::mutex userId2PidMapMutex_;
+ };
+ } // namespace Rosen
+ } // namespace OHOS
+diff --git a/wmserver/include/zidl/session_manager_service_recover_interface.h b/wmserver/include/zidl/session_manager_service_recover_interface.h
+index 57e1380c5d..0ed1bd389e 100644
+--- a/wmserver/include/zidl/session_manager_service_recover_interface.h
++++ b/wmserver/include/zidl/session_manager_service_recover_interface.h
+@@ -37,7 +37,7 @@ public:
+      * Multi User
+      */
+     virtual void OnWMSConnectionChanged(
+-        int32_t userId, int32_t screenId, bool isConnected, const sptr<IRemoteObject>& sessionManagerService) = 0;
++        int32_t userId, int32_t screenId, bool isConnected, const sptr<IRemoteObject>& sessionManagerService, int32_t pid) = 0;
+ };
+ }
+ }
+diff --git a/wmserver/include/zidl/session_manager_service_recover_proxy.h b/wmserver/include/zidl/session_manager_service_recover_proxy.h
+index b6740d22cb..fce1abd928 100644
+--- a/wmserver/include/zidl/session_manager_service_recover_proxy.h
++++ b/wmserver/include/zidl/session_manager_service_recover_proxy.h
+@@ -28,7 +28,7 @@ public:
+     ~SessionManagerServiceRecoverProxy() = default;
+     void OnSessionManagerServiceRecover(const sptr<IRemoteObject>& sessionManagerService) override;
+     void OnWMSConnectionChanged(
+-        int32_t userId, int32_t screenId, bool isConnected, const sptr<IRemoteObject>& sessionManagerService) override;
++        int32_t userId, int32_t screenId, bool isConnected, const sptr<IRemoteObject>& sessionManagerService, int32_t pid) override;
+ 
+ private:
+     static inline BrokerDelegator<SessionManagerServiceRecoverProxy> delegator_;
+diff --git a/wmserver/src/mock_session_manager_service.cpp b/wmserver/src/mock_session_manager_service.cpp
+index fc71be1ede..f41513c56b 100644
+--- a/wmserver/src/mock_session_manager_service.cpp
++++ b/wmserver/src/mock_session_manager_service.cpp
+@@ -75,7 +75,7 @@ public:
+     void OnRemoteDied(const wptr<IRemoteObject>& wptrDeath) override
+     {
+         TLOGW(WmsLogTag::WMS_RECOVER, "Client died, pid = %{public}d, isLite = %{public}d", pid_, isLite_);
+-        MockSessionManagerService::GetInstance().UnregisterSMSRecoverListenerInner(userId_, displayId_, pid_, isLite_);
++        MockSessionManagerService::GetInstance().UnregisterSMSRecoverListenerInner(userId_, displayId_, pid_, isLite_, INVALID_USER_ID);
+         if (!isLite_) {
+             MockSessionManagerService::GetInstance().ResetSpecificWindowZIndex(userId_, pid_);
+         }
+@@ -375,20 +375,24 @@ ErrCode MockSessionManagerService::RegisterSMSRecoverListener(int32_t userId,
+         TLOGE(WmsLogTag::WMS_RECOVER, "illegal clientUserId: %{public}d", clientUserId);
+         return ERR_INVALID_VALUE;
+     }
+-    // Adapt to multi user and multi screen, init displayId.
++    if (clientUserId == SYSTEM_USERID) {
++        if (userId == INVALID_USER_ID) {
++            std::lock_guard<std::mutex> lock(defaultWMSUserIdMutex_);
++            TLOGI(WmsLogTag::WMS_RECOVER, "Set userId=%{public}d", defaultWMSUserId_);
++            userId = defaultWMSUserId_;
++        }
++    }
+     DisplayId displayId;
+-    auto ret = InitDisplayIdAndUserIdByClient(clientUserId, userId, displayId);
+-    if (ret != ERR_OK) {
+-        TLOGE(WmsLogTag::WMS_RECOVER, "Init display id failed");
+-        return ret;
++    bool foundDisplayId = false;
++    {
++        std::lock_guard<std::mutex> lock(userId2ScreenIdMapMutex_);
++        auto iter = userId2ScreenIdMap_.find(userId);
++        if (iter != userId2ScreenIdMap_.end()) {
++            displayId = iter->second;
++            foundDisplayId = true;
++        }
+     }
+-    // Init session manager service listener.
+     int32_t pid = IPCSkeleton::GetCallingRealPid();
+-    auto clientDeathListener = sptr<ClientListenerDeathRecipient>::MakeSptr(clientUserId, displayId, pid, isLite);
+-    if (listener->IsProxyObject() && !listener->AddDeathRecipient(clientDeathListener)) {
+-        TLOGE(WmsLogTag::WMS_RECOVER, "failed to add death recipient");
+-        return ERR_INVALID_VALUE;
+-    }
+     auto smsListener = iface_cast<ISessionManagerServiceRecoverListener>(listener);
+     if (!smsListener) {
+         TLOGE(WmsLogTag::WMS_RECOVER, "IPC convert failed");
+@@ -396,22 +400,33 @@ ErrCode MockSessionManagerService::RegisterSMSRecoverListener(int32_t userId,
+     }
+ 
+     TLOGI(WmsLogTag::WMS_RECOVER, "clientUserId: %{public}d, userId: %{public}d, pid: %{public}d,"
+-        "isLite: %{public}d, displayId: %{public}" PRIu64, clientUserId, userId, pid, isLite, displayId);
++        "isLite: %{public}d, displayId: %{public}" PRIu64 ", foundDisplayId: %{public}d",
++        clientUserId, userId, pid, isLite, displayId, foundDisplayId);
++    
+     if (clientUserId == SYSTEM_USERID) {
+-        auto& mapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
+-        {
+-            std::lock_guard<std::mutex> lock(mapMutex);
+-            auto& map = isLite ? liteSystemAppRecoverListenerMap_ : systemAppRecoverListenerMap_;
+-            map[displayId][pid] = smsListener;
++        if (foundDisplayId) {
++            auto clientDeathListener = sptr<ClientListenerDeathRecipient>::MakeSptr(clientUserId, displayId, pid, isLite);
++            if (listener->IsProxyObject() && !listener->AddDeathRecipient(clientDeathListener)) {
++                TLOGE(WmsLogTag::WMS_RECOVER, "failed to add death recipient");
++                return ERR_INVALID_VALUE;
++            }
++            RegisterListenerToMap(displayId, userId, pid, isLite, smsListener, clientUserId);
++            return NotifyWMSConnectionStatus(userId, smsListener);
++        } else {
++            TLOGI(WmsLogTag::WMS_RECOVER, "displayId not found, add to pending cache");
++            {
++                std::lock_guard<std::mutex> lock(pendingListenersMutex_);
++                pendingListenersMap_[userId].push_back({pid, isLite, smsListener});
++            }
++            return ERR_OK;
+         }
+-        return NotifyWMSConnectionStatus(userId, smsListener);
+     } else {
+-        auto& mapMutex = isLite ? liteRecoverListenerMutex_ : recoverListenerMutex_;
+-        {
+-            std::lock_guard<std::mutex> lock(mapMutex);
+-            auto& map = isLite ? liteRecoverListenerMap_ : recoverListenerMap_;
+-            map[clientUserId][pid] = smsListener;
++        auto clientDeathListener = sptr<ClientListenerDeathRecipient>::MakeSptr(clientUserId, displayId, pid, isLite);
++        if (listener->IsProxyObject() && !listener->AddDeathRecipient(clientDeathListener)) {
++            TLOGE(WmsLogTag::WMS_RECOVER, "failed to add death recipient");
++            return ERR_INVALID_VALUE;
+         }
++        RegisterListenerToMap(displayId, userId, pid, isLite, smsListener, clientUserId);
+         return ERR_WOULD_BLOCK;
+     }
+ }
+@@ -441,36 +456,63 @@ ErrCode MockSessionManagerService::UnregisterSMSRecoverListener(int32_t userId,
+         TLOGE(WmsLogTag::WMS_RECOVER, "illegal clientUserId: %{public}d", clientUserId);
+         return ERR_INVALID_VALUE;
+     }
+-    DisplayId displayId;
+-    auto ret = InitDisplayIdAndUserIdByClient(clientUserId, userId, displayId);
+-    if (ret != ERR_OK) {
+-        TLOGE(WmsLogTag::WMS_RECOVER, "Init display id failed");
+-        return ret;
++    if (clientUserId == SYSTEM_USERID) {
++        if (userId == INVALID_USER_ID) {
++            std::lock_guard<std::mutex> lock(defaultWMSUserIdMutex_);
++            userId = defaultWMSUserId_;
++        }
++    }
++    DisplayId displayId = DEFAULT_SCREEN_ID;
++    {
++        std::lock_guard<std::mutex> lock(userId2ScreenIdMapMutex_);
++        auto iter = userId2ScreenIdMap_.find(userId);
++        if (iter != userId2ScreenIdMap_.end()) {
++            displayId = iter->second;
++        }
+     }
+ 
+     int32_t pid = IPCSkeleton::GetCallingRealPid();
+-    UnregisterSMSRecoverListenerInner(clientUserId, displayId, pid, isLite);
++    UnregisterSMSRecoverListenerInner(clientUserId, displayId, pid, isLite, userId);
+     return ERR_OK;
+ }
+ 
+ void MockSessionManagerService::UnregisterSMSRecoverListenerInner(int32_t clientUserId,
+-                                                                  DisplayId displayId,
+-                                                                  int32_t pid,
+-                                                                  bool isLite)
++                                                                   DisplayId displayId,
++                                                                   int32_t pid,
++                                                                   bool isLite,
++                                                                   int32_t userId)
+ {
+     TLOGI(WmsLogTag::WMS_RECOVER,
+-        "clientUserId: %{public}d, pid: %{public}d, isLite: %{public}d, displayId: %{public}" PRIu64,
+-        clientUserId, pid, isLite, displayId);
++        "clientUserId: %{public}d, userId: %{public}d, pid: %{public}d, isLite: %{public}d, displayId: %{public}" PRIu64,
++        clientUserId, userId, pid, isLite, displayId);
++    
+     if (clientUserId == SYSTEM_USERID) {
+-        auto& mapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
++        auto& mapMutexWithUserId = isLite ? liteSystemAppRecoverListenerMapWithUserIdMutex_ : systemAppRecoverListenerMapWithUserIdMutex_;
+         {
+-            std::lock_guard<std::mutex> lock(mapMutex);
++            std::lock_guard<std::mutex> lock(mapMutexWithUserId);
++            auto& mapWithUserId = isLite ? liteSystemAppRecoverListenerMapWithUserId_ : systemAppRecoverListenerMapWithUserId_;
++            auto displayIter = mapWithUserId.find(displayId);
++            if (displayIter != mapWithUserId.end()) {
++                auto pidIter = displayIter->second.find(pid);
++                if (pidIter != displayIter->second.end()) {
++                    pidIter->second.erase(userId);
++                    TLOGD(WmsLogTag::WMS_RECOVER, "Removed userId from mapWithUserId, displayId=%{public}" PRIu64 ", pid=%{public}d, userId=%{public}d", displayId, pid, userId);
++                    if (pidIter->second.empty()) {
++                        displayIter->second.erase(pidIter);
++                    }
++                }
++                if (displayIter->second.empty()) {
++                    mapWithUserId.erase(displayIter);
++                }
++            }
++        }
++        auto& oldMapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
++        {
++            std::lock_guard<std::mutex> lock(oldMapMutex);
+             auto systemAppSmsRecoverListenerMap = GetSystemAppSMSRecoverListenerMap(displayId, isLite);
+-            if (!systemAppSmsRecoverListenerMap) {
+-                TLOGE(WmsLogTag::WMS_RECOVER, "systemAppSmsRecoverListenerMap is null");
+-                return;
++            if (systemAppSmsRecoverListenerMap) {
++                systemAppSmsRecoverListenerMap->erase(pid);
+             }
+-            systemAppSmsRecoverListenerMap->erase(pid);
+         }
+     } else {
+         auto& mapMutex = isLite ? liteRecoverListenerMutex_ : recoverListenerMutex_;
+@@ -484,6 +526,25 @@ void MockSessionManagerService::UnregisterSMSRecoverListenerInner(int32_t client
+             smsRecoverListenerMap->erase(pid);
+         }
+     }
++    
++    // Clean up pending listeners
++    {
++        std::lock_guard<std::mutex> lock(pendingListenersMutex_);
++        auto pendingIter = pendingListenersMap_.find(userId);
++        if (pendingIter != pendingListenersMap_.end()) {
++            auto& pendingList = pendingIter->second;
++            pendingList.erase(
++                std::remove_if(pendingList.begin(), pendingList.end(),
++                    [pid](const PendingListenerInfo& info) {
++                        return info.pid == pid;
++                    }),
++                pendingList.end()
++            );
++            if (pendingList.empty()) {
++                pendingListenersMap_.erase(pendingIter);
++            }
++        }
++    }
+ }
+ 
+ ErrCode MockSessionManagerService::NotifySetSpecificWindowZIndex()
+@@ -535,7 +596,14 @@ ErrCode MockSessionManagerService::NotifySceneBoardAvailable()
+         return ERR_INVALID_VALUE;
+     }
+     TLOGI(WmsLogTag::WMS_RECOVER, "scene board is available with userId=%{public}d", userId);
+-
++    
++    // 建立 userId → pid 映射
++    int32_t pid = IPCSkeleton::GetCallingPid();
++    {
++        std::lock_guard<std::mutex> lock(userId2PidMapMutex_);
++        userId2PidMap_[userId] = pid;
++    }
++    
+     // notify lite
+     NotifySceneBoardAvailableToSystemAppClient(userId, true);
+     NotifySceneBoardAvailableToClient(userId, true);
+@@ -559,17 +627,35 @@ void MockSessionManagerService::NotifySceneBoardAvailableToSystemAppClient(int32
+     }
+ 
+     std::vector<std::pair<int32_t, sptr<ISessionManagerServiceRecoverListener>>> listeners;
+-    auto& mapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
++    auto& mapMutexWithUserId = isLite ? liteSystemAppRecoverListenerMapWithUserIdMutex_ : systemAppRecoverListenerMapWithUserIdMutex_;
+     {
+-        std::lock_guard<std::mutex> lock(mapMutex);
+-        auto systemAppSmsRecoverListenerMap = GetSystemAppSMSRecoverListenerMap(displayId, isLite);
+-        if (!systemAppSmsRecoverListenerMap) {
+-            TLOGE(WmsLogTag::WMS_RECOVER, "systemAppSmsRecoverListenerMap is null");
+-            return;
++        std::lock_guard<std::mutex> lock(mapMutexWithUserId);
++        auto& mapWithUserId = isLite ? liteSystemAppRecoverListenerMapWithUserId_ : systemAppRecoverListenerMapWithUserId_;
++        auto displayIter = mapWithUserId.find(displayId);
++        if (displayIter != mapWithUserId.end()) {
++            for (auto& pidIter : displayIter->second) {
++                // 只回调特定的userID
++                // auto userIdIter = pidIter.second.find(wmsUserId);  // ❌ 只查找特定 userId
++                // if (userIdIter != pidIter.second.end() && userIdIter->second) {
++                //     listeners.push_back({pidIter.first, userIdIter->second});
++                // }
++                for (auto& userIdIter : pidIter.second) {
++                    if (userIdIter.second) {
++                        listeners.push_back({pidIter.first, userIdIter.second});
++                    }
++                }
++            }
+         }
+-        for (auto& iter : *systemAppSmsRecoverListenerMap) {
+-            if (iter.second) {
+-                listeners.push_back(iter);
++    }
++    auto& oldMapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
++    {
++        std::lock_guard<std::mutex> lock(oldMapMutex);
++        auto systemAppSmsRecoverListenerMap = GetSystemAppSMSRecoverListenerMap(displayId, isLite);
++        if (systemAppSmsRecoverListenerMap) {
++            for (auto& iter : *systemAppSmsRecoverListenerMap) {
++                if (iter.second) {
++                    listeners.push_back(iter);
++                }
+             }
+         }
+     }
+@@ -617,6 +703,14 @@ void MockSessionManagerService::NotifyWMSConnected(int32_t userId, DisplayId scr
+ {
+     TLOGI(WmsLogTag::WMS_MULTI_USER, "userId: %{public}d, screenId: [%{public}" PRIu64"], isColdStart: %{public}d",
+         userId, screenId, isColdStart);
++    
++    // 在这里也建立/更新 userId → pid 映射
++    int32_t pid = IPCSkeleton::GetCallingPid();
++    {
++        std::lock_guard<std::mutex> lock(userId2PidMapMutex_);
++        userId2PidMap_[userId] = pid;
++    }
++    
+     if (screenId == defaultScreenId_) {
+         // Note: Adapt to multi user and multi screen. When default screen notified by DMS,
+         // set defaultWMSUserId_ to current sceneboard wms userId.
+@@ -638,24 +732,36 @@ void MockSessionManagerService::NotifyWMSConnected(int32_t userId, DisplayId scr
+         TLOGI(WmsLogTag::WMS_MULTI_USER, "User switched");
+         GetSceneSessionManager();
+     }
++    ProcessPendingListeners(userId, screenId);
+     NotifyWMSConnectionChanged(userId, screenId, true);
+ }
+ 
+ void MockSessionManagerService::NotifyWMSConnectionChanged(int32_t wmsUserId, DisplayId screenId, bool isConnected)
+ {
+-    TLOGI(WmsLogTag::WMS_MULTI_USER, "wmsUserId = %{public}d, isConnected = %{public}d", wmsUserId, isConnected);
++    // 通过 userId 查找对应的 pid
++    int32_t pid = INVALID_PID;
++    {
++        std::lock_guard<std::mutex> lock(userId2PidMapMutex_);
++        auto iter = userId2PidMap_.find(wmsUserId);
++        if (iter != userId2PidMap_.end()) {
++            pid = iter->second;
++        }
++    }
++    
++    TLOGI(WmsLogTag::WMS_MULTI_USER, "wmsUserId = %{public}d, isConnected = %{public}d, pid = %{public}d", wmsUserId, isConnected, pid);
+     {
+         std::lock_guard<std::mutex> lock(wmsConnectionStatusLock_);
+         wmsConnectionStatusMap_[wmsUserId] = isConnected;
+     }
+-    NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnected, true);
+-    NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnected, false);
++    NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnected, true, pid);
++    NotifyWMSConnectionChangedToClient(wmsUserId, screenId, isConnected, false, pid);
+ }
+ 
+ void MockSessionManagerService::NotifyWMSConnectionChangedToClient(int32_t wmsUserId,
+-                                                                   DisplayId screenId,
+-                                                                   bool isConnected,
+-                                                                   bool isLite)
++                                                                    DisplayId screenId,
++                                                                    bool isConnected,
++                                                                    bool isLite,
++                                                                    int32_t pid)
+ {
+     auto sessionManagerService = GetSessionManagerServiceInner(wmsUserId);
+     if (!sessionManagerService) {
+@@ -664,17 +770,35 @@ void MockSessionManagerService::NotifyWMSConnectionChangedToClient(int32_t wmsUs
+     }
+ 
+     std::vector<std::pair<int32_t, sptr<ISessionManagerServiceRecoverListener>>> listeners;
+-    auto& mapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
++    auto& mapMutexWithUserId = isLite ? liteSystemAppRecoverListenerMapWithUserIdMutex_ : systemAppRecoverListenerMapWithUserIdMutex_;
+     {
+-        std::lock_guard<std::mutex> lock(mapMutex);
+-        auto systemAppSmsRecoverListenerMap = GetSystemAppSMSRecoverListenerMap(screenId, isLite);
+-        if (!systemAppSmsRecoverListenerMap) {
+-            TLOGE(WmsLogTag::WMS_MULTI_USER, "systemAppSmsRecoverListenerMap is null");
+-            return;
++        std::lock_guard<std::mutex> lock(mapMutexWithUserId);
++        auto& mapWithUserId = isLite ? liteSystemAppRecoverListenerMapWithUserId_ : systemAppRecoverListenerMapWithUserId_;
++        auto displayIter = mapWithUserId.find(screenId);
++        if (displayIter != mapWithUserId.end()) {
++            for (auto& pidIter : displayIter->second) {
++                // 只回调特定的userID
++                // auto userIdIter = pidIter.second.find(wmsUserId);  // ❌ 只查找特定 userId
++                // if (userIdIter != pidIter.second.end() && userIdIter->second) {
++                //     listeners.push_back({pidIter.first, userIdIter->second});
++                // }
++                for (auto& userIdIter : pidIter.second) {
++                    if (userIdIter.second) {
++                        listeners.push_back({pidIter.first, userIdIter.second});
++                    }
++                }
++            }
+         }
+-        for (auto& iter : *systemAppSmsRecoverListenerMap) {
+-            if (iter.second) {
+-                listeners.push_back(iter);
++    }
++    auto& oldMapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
++    {
++        std::lock_guard<std::mutex> lock(oldMapMutex);
++        auto systemAppSmsRecoverListenerMap = GetSystemAppSMSRecoverListenerMap(screenId, isLite);
++        if (systemAppSmsRecoverListenerMap) {
++            for (auto& iter : *systemAppSmsRecoverListenerMap) {
++                if (iter.second) {
++                    listeners.push_back(iter);
++                }
+             }
+         }
+     }
+@@ -683,7 +807,7 @@ void MockSessionManagerService::NotifyWMSConnectionChangedToClient(int32_t wmsUs
+         " remote count: %{public}zu", wmsUserId, isLite, isConnected, screenId, listeners.size());
+     for (auto& [pid, listener] : listeners) {
+         TLOGI(WmsLogTag::WMS_MULTI_USER, "Call OnWMSConnectionChanged pid: %{public}d", pid);
+-        listener->OnWMSConnectionChanged(wmsUserId, screenId, isConnected, sessionManagerService);
++        listener->OnWMSConnectionChanged(wmsUserId, screenId, isConnected, sessionManagerService, pid);
+     }
+ }
+ 
+@@ -1221,7 +1345,15 @@ ErrCode MockSessionManagerService::NotifyWMSConnectionStatus(int32_t userId,
+             std::lock_guard<std::mutex> lock(userId2ScreenIdMapMutex_);
+             screenId = userId2ScreenIdMap_[userId];
+         }
+-        smsListener->OnWMSConnectionChanged(userId, screenId, true, sessionManagerService);
++        int32_t pid = INVALID_PID;
++        {
++            std::lock_guard<std::mutex> lock(userId2PidMapMutex_);
++            auto iter = userId2PidMap_.find(userId);
++            if (iter != userId2PidMap_.end()) {
++                pid = iter->second;
++            }
++        }
++        smsListener->OnWMSConnectionChanged(userId, screenId, true, sessionManagerService, pid);
+     }
+     return ERR_OK;
+ }
+@@ -1249,5 +1381,89 @@ ErrCode MockSessionManagerService::CheckClientIsSystemUser()
+     }
+     return ERR_OK;
+ }
++
++void MockSessionManagerService::RegisterListenerToMap(DisplayId displayId, int32_t userId, int32_t pid, bool isLite,
++    const sptr<ISessionManagerServiceRecoverListener>& smsListener, int32_t clientUserId)
++{
++    TLOGD(WmsLogTag::WMS_RECOVER, "RegisterListenerToMap enter, displayId=%{public}" PRIu64 ", userId=%{public}d, pid=%{public}d, isLite=%{public}d, clientUserId=%{public}d", displayId, userId, pid, isLite, clientUserId);
++    if (clientUserId == SYSTEM_USERID) {
++        if (userId > INVALID_USER_ID) {
++            auto& mapMutex = isLite ? liteSystemAppRecoverListenerMapWithUserIdMutex_ : systemAppRecoverListenerMapWithUserIdMutex_;
++            {
++                std::lock_guard<std::mutex> lock(mapMutex);
++                auto& map = isLite ? liteSystemAppRecoverListenerMapWithUserId_ : systemAppRecoverListenerMapWithUserId_;
++                map[displayId][pid][userId] = smsListener;
++                TLOGD(WmsLogTag::WMS_RECOVER, "Insert to mapWithUserId success, displayId=%{public}" PRIu64 ", pid=%{public}d, userId=%{public}d, isLite=%{public}d", displayId, pid, userId, isLite);
++            }
++        } else {
++            auto& mapMutex = isLite ? liteSystemAppRecoverListenerMutex_ : systemAppRecoverListenerMutex_;
++            {
++                std::lock_guard<std::mutex> lock(mapMutex);
++                auto& map = isLite ? liteSystemAppRecoverListenerMap_ : systemAppRecoverListenerMap_;
++                map[displayId][pid] = smsListener;
++            }
++        }
++    } else {
++        auto& mapMutex = isLite ? liteRecoverListenerMutex_ : recoverListenerMutex_;
++        {
++            std::lock_guard<std::mutex> lock(mapMutex);
++            auto& map = isLite ? liteRecoverListenerMap_ : recoverListenerMap_;
++            map[clientUserId][pid] = smsListener;
++        }
++    }
++}
++
++void MockSessionManagerService::ProcessPendingListeners(int32_t userId, DisplayId displayId)
++{
++    std::vector<PendingListenerInfo> pendingListeners;
++    
++    {
++        std::lock_guard<std::mutex> lock(pendingListenersMutex_);
++        auto iter = pendingListenersMap_.find(userId);
++        if (iter != pendingListenersMap_.end()) {
++            pendingListeners = std::move(iter->second);
++            pendingListenersMap_.erase(iter);
++        }
++    }
++    
++    if (pendingListeners.empty()) {
++        return;
++    }
++    
++    TLOGI(WmsLogTag::WMS_RECOVER, "Process %{public}zu pending listeners for userId=%{public}d",
++        pendingListeners.size(), userId);
++    int32_t pid = INVALID_PID;
++    {
++        std::lock_guard<std::mutex> lock(userId2PidMapMutex_);
++        auto iter = userId2PidMap_.find(userId);
++        if (iter != userId2PidMap_.end()) {
++            pid = iter->second;
++        }
++    }
++    for (const auto& info : pendingListeners) {
++        auto clientDeathListener = sptr<ClientListenerDeathRecipient>::MakeSptr(SYSTEM_USERID, displayId, info.pid, info.isLite);
++        if (info.listener->AsObject()->IsProxyObject() && 
++            !info.listener->AsObject()->AddDeathRecipient(clientDeathListener)) {
++            TLOGE(WmsLogTag::WMS_RECOVER, "failed to add death recipient for pending listener");
++            continue;
++        }
++        RegisterListenerToMap(displayId, userId, info.pid, info.isLite, info.listener, SYSTEM_USERID);
++        
++        auto sessionManagerService = GetSessionManagerServiceInner(userId);
++        if (sessionManagerService && info.listener) {
++            bool isWMSConnected = false;
++            {
++                std::lock_guard<std::mutex> lock(wmsConnectionStatusLock_);
++                auto iter = wmsConnectionStatusMap_.find(userId);
++                if (iter != wmsConnectionStatusMap_.end()) {
++                    isWMSConnected = iter->second;
++                }
++            }
++            if (isWMSConnected) {
++                info.listener->OnWMSConnectionChanged(userId, displayId, true, sessionManagerService, pid);
++            }
++        }
++    }
++}
+ } // namespace Rosen
+ } // namespace OHOS
+diff --git a/wmserver/src/zidl/session_manager_service_recover_proxy.cpp b/wmserver/src/zidl/session_manager_service_recover_proxy.cpp
+index a72f93c3d2..75cf4d44b1 100644
+--- a/wmserver/src/zidl/session_manager_service_recover_proxy.cpp
++++ b/wmserver/src/zidl/session_manager_service_recover_proxy.cpp
+@@ -52,7 +52,7 @@ void SessionManagerServiceRecoverProxy::OnSessionManagerServiceRecover(
+ }
+ 
+ void SessionManagerServiceRecoverProxy::OnWMSConnectionChanged(
+-    int32_t userId, int32_t screenId, bool isConnected, const sptr<IRemoteObject>& sessionManagerService)
++    int32_t userId, int32_t screenId, bool isConnected, const sptr<IRemoteObject>& sessionManagerService, int32_t pid)
+ {
+     MessageParcel data;
+     MessageParcel reply;
+@@ -73,6 +73,10 @@ void SessionManagerServiceRecoverProxy::OnWMSConnectionChanged(
+         WLOGFE("Write isConnected failed");
+         return;
+     }
++    if (!data.WriteInt32(pid)) {
++        WLOGFE("Write pid failed");
++        return;
++    }
+ 
+     if (isConnected && !data.WriteRemoteObject(sessionManagerService)) {
+         WLOGFE("WriteRemoteObject failed");
