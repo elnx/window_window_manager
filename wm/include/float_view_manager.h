@@ -33,6 +33,9 @@ public:
 
     static void DoActionEvent(const std::string& actionName);
     static void DoActionClose();
+    static void DoActionHide();
+    static void DoActionInSidebar();
+    static void DoActionInFloatingBall();
 
     static void SyncFwWindowInfo(uint32_t windowId, const FloatViewWindowInfo& windowInfo);
     static void SyncFwLimits(uint32_t windowId, const FloatViewLimits& limits);

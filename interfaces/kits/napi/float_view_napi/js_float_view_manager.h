@@ -17,6 +17,7 @@
 
 #include "js_runtime_utils.h"
 #include "float_view_option.h"
+#include "floating_ball_option.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -29,12 +30,21 @@ public:
     static napi_value CreateFloatViewController(napi_env env, napi_callback_info info);
     static napi_value IsFloatViewEnabled(napi_env env, napi_callback_info info);
     static napi_value GetFloatViewLimits(napi_env env, napi_callback_info info);
+    static napi_value Bind(napi_env env, napi_callback_info info);
+    static napi_value UnBind(napi_env env, napi_callback_info info);
 private:
     napi_value OnCreateFloatViewController(napi_env env, napi_callback_info info);
     std::string CheckAndGetParam(napi_env env, napi_callback_info info, FwOption& option);
     napi_value CreateFloatViewControllerTask(napi_env env, const FwOption &option);
     napi_value OnIsFloatViewEnabled(napi_env env, napi_callback_info info);
     napi_value OnGetFloatViewLimits(napi_env env, napi_callback_info info);
+    napi_value OnBind(napi_env env, napi_callback_info info);
+    napi_value OnUnBind(napi_env env, napi_callback_info info);
+
+    bool CheckFbOption(napi_env env, napi_value jsFbOption, const std::weak_ptr<JsFbController>& jsFbControllerWeak,
+        FbOption& option);
+    napi_value BindTask(napi_env env, const std::weak_ptr<JsFloatViewController>& jsFwControllerWeak,
+        const std::weak_ptr<JsFbController>& jsFbControllerWeak, const FbOption &option);
 };
 } // namespace Rosen
 } // namespace OHOS

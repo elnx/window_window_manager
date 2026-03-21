@@ -18,13 +18,14 @@
 #include <set>
 
 #include "float_view_manager.h"
+#include "float_bind_manager.h"
 #include "window_manager_hilog.h"
 
 namespace OHOS {
 namespace Rosen {
 namespace {
 const std::string FW_WINDOW_NAME = "float_view_window";
-const std::set<FwWindowState> STATE_HAS_WINDOW = {
+const std::set<FwWindowState> STATE_WITH_WINDOW = {
     FwWindowState::FW_STATE_STARTED,
     FwWindowState::FW_STATE_HIDDEN,
     FwWindowState::FW_STATE_IN_SIDEBAR,
@@ -57,7 +58,54 @@ FwWindowState FloatViewController::GetCurState()
     return curState_;
 }
 
+void FloatViewController::ChangeState(const FwWindowState &newState)
+{
+    std::lock_guard<std::mutex> lock(controllerMutex_);
+    TLOGI(WmsLogTag::WMS_SYSTEM, "change state from %{public}u to %{public}u, window: %{public}u",
+        curState_, newState, (window_ == nullptr) ? INVALID_WINDOW_ID : window_->GetWindowId());
+    curState_ = newState;
+    // todo: onStateChange callback to js
+}
+
+bool FloatViewController::IsStateWithWindow(FwWindowState state)
+{
+    if (STATE_WITH_WINDOW.find(state) != STATE_WITH_WINDOW.end()) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "window is nullptr when SetUIContext");
+        return true;
+    }
+    return false;
+}
+
+void FloatViewController::SetBindState(bool isBind)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "FloatViewController SetBindState %{public}d", isBind);
+    std::lock_guard<std::mutex> lock(controllerMutex_);
+    bindState_ = isBind;
+}
+
+bool FloatViewController::IsBind() const
+{
+    std::lock_guard<std::mutex> lock(controllerMutex_);
+    return bindState_;
+}
+
+void FloatViewController::SetBindWindowId(uint32_t windowId)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "FloatViewController SetBindWindowId %{public}d", windowId);
+    std::lock_guard<std::mutex> lock(controllerMutex_);
+    bindWindowId_ = windowId;
+}
+
 WMError FloatViewController::StartFloatView()
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "StartFloatView called, bindState_ %{public}d", bindState_);
+    if (isBind()) {
+        return FloatBindManager::StartFloatView(weakRef_);
+    }
+    return StartFloatViewSingle();
+}
+
+WMError FloatViewController::StartFloatViewSingle()
 {
     {
         std::lock_guard<std::mutex> lock(controllerMutex_);
@@ -65,7 +113,6 @@ WMError FloatViewController::StartFloatView()
             TLOGI(WmsLogTag::WMS_SYSTEM, "StartFloatView abort");
             return WMError::WM_ERROR_FW_START_FAILED;
         }
-        TLOGI(WmsLogTag::WMS_SYSTEM, "StartFloatView called");
         templateType_ = option_.GetTemplate();
         if (curState_ == FwWindowState::FW_STATE_STARTING || curState_ == FwWindowState::FW_STATE_STARTED) {
             TLOGW(WmsLogTag::WMS_SYSTEM, "fwWindow state is: %{public}u, id: %{public}u, mainWindow: %{public}u",
@@ -143,6 +190,7 @@ WMError FloatViewController::CreateFloatViewWindow()
     }
     FloatViewTemplateInfo fwTemplateInfo;
     option_.GetFwTemplateInfo(fwTemplateInfo);
+    fwTemplateInfo.bindWindowId_ = bindWindowId_;
     WMError errCode = WMError::WM_OK;
     auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
     if (context == nullptr) {
@@ -170,7 +218,7 @@ WMError FloatViewController::SetFloatViewContext()
 void FloatViewController::WindowLifeCycleListener::AfterDestroyed()
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "float view AfterDestroyed");
-    // FloatViewManager::DoDestroy();
+    FloatViewManager::DoActionClose();
 }
 
 WMError FloatViewController::StopFloatViewFromClient()
@@ -263,7 +311,7 @@ WMError FloatViewController::SetUIContext(const std::string contextUrl,
     option_.SetUIPath(contextUrl);
     option_.SetStorage(contentStorage);
     if (window_ == nullptr) {
-        if (STATE_HAS_WINDOW.find(curState_) != STATE_HAS_WINDOW.end()) {
+        if (IsStateWithWindow(curState_)) {
             TLOGE(WmsLogTag::WMS_SYSTEM, "window is nullptr when SetUIContext");
             return WMError::WM_ERROR_INVALID_WINDOW;
         }
@@ -296,7 +344,7 @@ WMError FloatViewController::SetVisibilityInApp(bool visibleInApp)
     std::lock_guard<std::mutex> lock(optionMutex_);
     option_.SetVisibilityInApp(visibleInApp);
     if (window_ == nullptr) {
-        if (STATE_HAS_WINDOW.find(curState_) != STATE_HAS_WINDOW.end()) {
+        if (IsStateWithWindow(curState_)) {
             TLOGE(WmsLogTag::WMS_SYSTEM, "window is nullptr when SetVisibilityInApp");
             return WMError::WM_ERROR_INVALID_WINDOW;
         }
@@ -319,7 +367,7 @@ WMError FloatViewController::SetWindowSize(const Rect &rect)
     std::lock_guard<std::mutex> lock(optionMutex_);
     option_.SetRect(rect);
     if (window_ == nullptr) {
-        if (STATE_HAS_WINDOW.find(curState_) != STATE_HAS_WINDOW.end()) {
+        if (IsStateWithWindow(curState_)) {
             TLOGE(WmsLogTag::WMS_SYSTEM, "window is nullptr when SetWindowSize");
             return WMError::WM_ERROR_INVALID_WINDOW;
         }

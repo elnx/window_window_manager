@@ -110,6 +110,14 @@ napi_value JsFbController::OnStartFloatingBall(napi_env env, napi_callback_info 
     if (GetFloatingBallOptionFromJs(env, config, option) == nullptr) {
         return NapiGetUndefined(env);
     }
+
+    std::string errMsg = "";
+    if (!CheckParams(env, option, errMsg)) {
+        napi_throw(env, AbilityRuntime::CreateJsError(env,
+            static_cast<int32_t>(WmErrorCode::WM_ERROR_FB_PARAM_INVALID), errMsg));
+        return NapiGetUndefined(env);
+    }
+
     return StartFloatingBallTask(env, option);
 }
 
@@ -177,6 +185,13 @@ napi_value JsFbController::OnUpdateFloatingBall(napi_env env, napi_callback_info
 
     FbOption option;
     if (GetFloatingBallOptionFromJs(env, config, option) == nullptr) {
+        return NapiGetUndefined(env);
+    }
+
+    std::string errMsg = "";
+    if (!CheckParams(env, option, errMsg)) {
+        napi_throw(env, AbilityRuntime::CreateJsError(env,
+            static_cast<int32_t>(WmErrorCode::WM_ERROR_FB_PARAM_INVALID), errMsg));
         return NapiGetUndefined(env);
     }
 
@@ -356,50 +371,44 @@ napi_value JsFbController::GetFloatingBallOptionFromJs(napi_env env, napi_value 
             static_cast<int32_t>(WmErrorCode::WM_ERROR_FB_PARAM_INVALID), "Invalid icon object"));
         return nullptr;
     }
-    return CheckParams(env, option);
+    return NapiGetUndefined(env);
 }
 
-napi_value JsFbController::CheckParams(napi_env env, const FbOption& option)
+bool JsFbController::CheckParams(napi_env env, const FbOption& option, std::string &errMsg)
 {
     if (option.GetTemplate() < static_cast<uint32_t>(FloatingBallTemplate::STATIC) ||
         option.GetTemplate() >= static_cast<uint32_t>(FloatingBallTemplate::END)) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Template %{public}d is invalid", option.GetTemplate());
-        napi_throw(env, AbilityRuntime::CreateJsError(env,
-            static_cast<int32_t>(WmErrorCode::WM_ERROR_FB_PARAM_INVALID), "Template is invalid."));
-        return nullptr;
+        errMsg = "Template is invalid.";
+        return false;
     }
     if (option.GetTitle().length() < TITLE_MIN_LEN || option.GetTitle().length() > TITLE_MAX_LEN) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Title length Exceed the limit %{public}zu", option.GetTitle().length());
-        napi_throw(env, AbilityRuntime::CreateJsError(env,
-            static_cast<int32_t>(WmErrorCode::WM_ERROR_FB_PARAM_INVALID), "Title length Exceed the limit"));
-        return nullptr;
+        errMsg = "Title length Exceed the limit";
+        return false;
     }
     if (option.GetContent().length() > CONTENT_MAX_LEN) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Content length Exceed the limit %{public}zu", option.GetContent().length());
-        napi_throw(env, AbilityRuntime::CreateJsError(env,
-            static_cast<int32_t>(WmErrorCode::WM_ERROR_FB_PARAM_INVALID), "Content length Exceed the limit"));
-        return nullptr;
+        errMsg = "Content length Exceed the limit";
+        return false;
     }
     if (option.GetIcon() != nullptr && option.GetIcon()->GetByteCount() > PIXEL_MAP_MAX_SIZE) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Icon size Exceed the limit %{public}d", option.GetIcon()->GetByteCount());
-        napi_throw(env, AbilityRuntime::CreateJsError(env,
-            static_cast<int32_t>(WmErrorCode::WM_ERROR_FB_PARAM_INVALID), "Icon size Exceed the limit"));
-        return nullptr;
+        errMsg = "Icon size Exceed the limit";
+        return false;
     }
     if (!option.GetBackgroundColor().empty() && !ColorParser::IsValidColorNoAlpha(option.GetBackgroundColor())) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "BackgroundColor is invalid");
-        napi_throw(env, AbilityRuntime::CreateJsError(env,
-            static_cast<int32_t>(WmErrorCode::WM_ERROR_FB_PARAM_INVALID), "BackgroundColor is invalid"));
-        return nullptr;
+        errMsg = "BackgroundColor is invalid";
+        return false;
     }
     if (option.GetTemplate() == static_cast<uint32_t>(FloatingBallTemplate::STATIC) &&
         option.GetIcon() == nullptr) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "Template %{public}u need icon", option.GetTemplate());
-        napi_throw(env, AbilityRuntime::CreateJsError(env,
-            static_cast<int32_t>(WmErrorCode::WM_ERROR_FB_PARAM_INVALID), "Current template need icon"));
-        return nullptr;
+        errMsg = "Current template need icon";
+        return false;
     }
-    return NapiGetUndefined(env);
+    return true;
 }
 
 napi_value JsFbController::GetIcon(napi_env env, const napi_value value, FbOption& option)
@@ -707,6 +716,11 @@ napi_value JsFbController::OnGetFloatingBallWindowInfo(napi_env env, napi_callba
     NapiAsyncTask::Schedule("JsFbController::OnGetFloatingBallWindowInfo",
         env, CreateAsyncTaskWithLastParam(env, nullptr, std::move(execute), std::move(complete), &result));
     return result;
+}
+
+sptr<FloatingBallController> JsFbController::GetController() const
+{
+    return fbController_;
 }
 } // namespace Rosen
 } // namespace OHOS

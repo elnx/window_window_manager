@@ -340,6 +340,10 @@ static napi_value CreateFbTemplateInfo(napi_env env, const FloatingBallTemplateI
         CreateJsValue(env, fbTemplateInfo.content_));
     napi_set_named_property(env, fbTemplateInfoValue, "backgroundColor",
         CreateJsValue(env, fbTemplateInfo.backgroundColor_));
+    napi_set_named_property(env, fbTemplateInfoValue, "bindWithFloatView",
+        CreateJsValue(env, fbTemplateInfo.bindWithFloatView_));
+    napi_set_named_property(env, fbTemplateInfoValue, "bindWindowId",
+        CreateJsValue(env, fbTemplateInfo.bindWindowId_));
 
     if (fbTemplateInfo.icon_ != nullptr) {
         napi_value jsIcon = Media::PixelMapNapi::CreatePixelMap(env, fbTemplateInfo.icon_);
@@ -363,6 +367,8 @@ static napi_value CreateFwTemplateInfo(napi_env env, const FloatViewTemplateInfo
         CreateJsValue(env, fwTemplateInfo.visibleInApp_));
     napi_set_named_property(env, fwTemplateInfoValue, "bindWithFloatingBall",
         CreateJsValue(env, fwTemplateInfo.bindWithFloatingBall_));
+    napi_set_named_property(env, fwTemplateInfoValue, "bindWindowId",
+        CreateJsValue(env, fwTemplateInfo.bindWindowId_));
 
     napi_value jsRect = CreateJsSessionRect(env, fwTemplateInfo.rect_);
     if (jsRect == nullptr) {

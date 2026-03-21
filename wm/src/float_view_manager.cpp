@@ -21,9 +21,15 @@ namespace OHOS {
 namespace Rosen {
 namespace {
 const std::string ACTION_CLOSE = "close";
+const std::string ACTION_HIDE = "hide";
+const std::string ACTION_IN_SIDEBAR = "inSidebar";
+const std::string ACTION_IN_FLOATING_BALL = "inFloatingBall";
 
 const std::map<std::string, std::function<void()>> FW_ACTION_MAP {
     {ACTION_CLOSE, FloatViewManager::DoActionClose},
+    {ACTION_HIDE, FloatViewManager::DoActionHide},
+    {ACTION_IN_SIDEBAR, FloatViewManager::DoActionInSidebar},
+    {ACTION_IN_FLOATING_BALL, FloatViewManager::DoActionInFloatingBall},
 };
 }
 
@@ -71,6 +77,30 @@ void FloatViewManager::DoActionClose()
     TLOGI(WmsLogTag::WMS_SYSTEM, "close in");
     if (auto controller = GetActiveController()) {
         controller->StopFloatView();
+    }
+}
+
+void FloatViewManager::DoActionHide()
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "hide in");
+    if (auto controller = GetActiveController()) {
+        controller->ChangeState(FwWindowState::FW_STATE_HIDDEN);
+    }
+}
+
+void FloatViewManager::DoActionInSidebar()
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "inSidebar in");
+    if (auto controller = GetActiveController()) {
+        controller->ChangeState(FwWindowState::FW_STATE_IN_SIDEBAR);
+    }
+}
+
+void FloatViewManager::DoActionInFloatingBall()
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "inFloatingBall in");
+    if (auto controller = GetActiveController()) {
+        controller->ChangeState(FwWindowState::FW_STATE_IN_FLOATING_BALL);
     }
 }
 

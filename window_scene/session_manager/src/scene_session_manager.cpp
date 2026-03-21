@@ -4606,6 +4606,13 @@ WSError SceneSessionManager::CreateAndConnectSpecificSession(const sptr<ISession
         }
     }
 
+    if (property->GetWindowType() == WindowType::WINDOW_TYPE_FW) {
+        auto ret = CanCreateFloatView(parentSession);
+        if (ret != WSError::WS_OK) {
+            return ret;
+        }
+    }
+
     TLOGI(WmsLogTag::WMS_LIFE, "create specific start, name:%{public}s, type:%{public}d, touchable:%{public}d",
         property->GetWindowName().c_str(), property->GetWindowType(), property->GetTouchable());
 
@@ -4881,6 +4888,27 @@ WSError SceneSessionManager::IsFloatingBallValid(const sptr<SceneSession>& paren
         parentSession->GetSessionState() == SessionState::STATE_BACKGROUND) {
         TLOGE(WmsLogTag::WMS_LIFE, "Parent is null or state invalid");
         return WSError::WS_ERROR_INVALID_PARENT;
+    }
+    return WSError::WS_OK;
+}
+
+WSError SceneSessionManager::CanCreateFloatView(const sptr<SceneSession>& parentSession)
+{
+    if (parentSession == nullptr || parentSession->GetSessionState() == SessionState::STATE_DISCONNECT ||
+        parentSession->GetSessionState() == SessionState::STATE_BACKGROUND) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Parent is null or state invalid");
+        return WSError::WS_ERROR_INVALID_PARENT;
+    }
+    std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
+    for (const auto& [_, session] : sceneSessionMap_) {
+        if (session && session->GetWindowType() == WindowType::WINDOW_TYPE_PIP) {
+            auto pipTemplateType = session->GetPiPTemplateInfo().pipTemplateType;
+            if (pipTemplateType == static_cast<uint32_t>(PiPTemplateType::VIDEO_MEETING) ||
+                pipTemplateType == static_cast<uint32_t>(PiPTemplateType::VIDEO_LIVE)) {
+                TLOGE(WmsLogTag::WMS_LIFE, "Current has high priority pip window, can't create float view");
+                return WSError::WS_DO_NOTHING;
+            }
+        }
     }
     return WSError::WS_OK;
 }

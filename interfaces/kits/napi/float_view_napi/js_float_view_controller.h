@@ -34,6 +34,7 @@ public:
     static napi_value SetWindowSize(napi_env env, napi_callback_info info);
     static napi_value GetWindowProperties(napi_env env, napi_callback_info info);
     static napi_value RestoreMainWindow(napi_env env, napi_callback_info info);
+    sptr<FloatViewController> GetController() const;
 private:
     napi_value OnStartFloatView(napi_env env, napi_callback_info info);
     napi_value OnStopFloatView(napi_env env, napi_callback_info info);

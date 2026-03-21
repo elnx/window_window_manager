@@ -67,4 +67,6 @@ ohos_shared_library("floatingball_napi") {
   if (build_variant == "user") {
     defines += [ "IS_RELEASE_VERSION" ]
   }
+
+  version_script = "libfloatingball_napi.map"
 }

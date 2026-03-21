@@ -27,13 +27,14 @@ public:
     uint32_t template_ {};
     bool visibleInApp_ {false};
     bool bindWithFloatingBall_ {false};
+    uint32_t bindWindowId_ {0};
     Rect rect_ {};
 
     // LCOV_EXCL_START
     bool Marshalling(Parcel& parcel) const override
     {
         if (!parcel.WriteUint32(template_) || !parcel.WriteBool(visibleInApp_) ||
-            !parcel.WriteBool(bindWithFloatingBall_)) {
+            !parcel.WriteBool(bindWithFloatingBall_) || !parcel.WriteUint32(bindWindowId_)) {
             return false;
         }
         if (!parcel.WriteInt32(rect_.posX_) || !parcel.WriteInt32(rect_.posY_) ||
@@ -48,7 +49,8 @@ public:
     {
         std::unique_ptr<FloatViewTemplateInfo> fwTemplateInfo = std::make_unique<FloatViewTemplateInfo>();
         if (!parcel.ReadUint32(fwTemplateInfo->template_) || !parcel.ReadBool(fwTemplateInfo->visibleInApp_) ||
-            !parcel.ReadBool(fwTemplateInfo->bindWithFloatingBall_)) {
+            !parcel.ReadBool(fwTemplateInfo->bindWithFloatingBall_) ||
+            !parcel.ReadUint32(fwTemplateInfo->bindWindowId_)) {
             return nullptr;
         }
         if (!parcel.ReadInt32(fwTemplateInfo->rect_.posX_) || !parcel.ReadInt32(fwTemplateInfo->rect_.posY_) ||

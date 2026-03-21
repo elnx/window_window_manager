@@ -30,6 +30,7 @@ public:
     virtual ~FloatViewController();
     void UpdateMainWindow(const sptr<Window>& mainWindow);
     WMError StartFloatView();
+    WMError StartFloatViewSingle();
     WMError StopFloatViewFromClient();
     WMError StopFloatView();
     WMError RestoreMainWindow(const std::shared_ptr<AAFwk::WantParams>& wantParams);
@@ -41,6 +42,11 @@ public:
     FloatViewWindowInfo GetWindowInfo() const;
     sptr<Window> GetWindow() const;
     FwWindowState GetCurState();
+    void ChangeState(const FwWindowState &newState);
+    bool IsStateWithWindow(FwWindowState state);
+    void SetBindState(bool isBind);
+    bool IsBind() const;
+    void SetBindWindowId(uint32_t windowId);
 private:
     WMError StartFloatViewInner();
     WMError CreateFloatViewWindow();
@@ -57,6 +63,8 @@ private:
     bool stopFromClient_ = false;
     FwOption option_;
     napi_env env_ = nullptr;
+    bool bindState_ = false;
+    uint32_t bindWindowId_ = 0;
 
     class WindowLifeCycleListener : public IWindowLifeCycle {
     public:
@@ -67,7 +75,6 @@ private:
 
     std::mutex controllerMutex_;
     std::mutex optionMutex_;
-    // bool bindWithFloatingBall_ {false};
     FloatViewWindowInfo windowInfo_ {};
 };
 } // namespace Rosen

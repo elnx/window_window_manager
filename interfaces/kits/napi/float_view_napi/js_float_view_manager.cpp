@@ -18,7 +18,9 @@
 #include "js_float_view_utils.h"
 #include "float_view_controller.h"
 #include "float_view_manager.h"
-
+#include "js_fb_window_controller.h"
+#include "floating_ball_manager.h"
+#include "float_bind_manager.h"
 #include "window_manager_hilog.h"
 #include "window_manager.h"
 #include "js_err_utils.h"
@@ -27,6 +29,10 @@
 namespace OHOS {
 namespace Rosen {
 using namespace AbilityRuntime;
+namespace {
+const std::string FLOATING_BALL_PERMISSION = "ohos.permission.USE_FLOAT_BALL";
+const std::string FLOAT_VIEW_PERMISSION = "ohos.permission.FLOAT_VIEW";
+}
 JsFloatViewManager::JsFloatViewManager()
 {
 }
@@ -34,6 +40,26 @@ JsFloatViewManager::JsFloatViewManager()
 JsFloatViewManager::~JsFloatViewManager()
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "JsFloatViewManager release");
+}
+
+napi_value JsFloatViewWMInit(napi_env env, napi_value exportObj)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "JsFloatViewWMInit");
+    if (env == nullptr || exportObj == nullptr) {
+        TLOGI(WmsLogTag::WMS_SYSTEM, "JsFloatViewWMInit env or exportObj is nullptr");
+        return nullptr;
+    }
+    std::unique_ptr<JsFloatViewManager> jsFvManager = std::make_unique<JsFloatViewManager>();
+    napi_wrap(env, exportObj, jsFvManager.release(), JsFloatViewManager::Finalizer, nullptr, nullptr);
+    
+    const char* moduleName = "JsFloatViewManager";
+    BindNativeFunction(env, exportObj, "create", moduleName, JsFloatViewManager::CreateFloatViewController);
+    BindNativeFunction(env, exportObj, "isFloatViewEnabled", moduleName, JsFloatViewManager::IsFloatViewEnabled);
+    BindNativeFunction(env, exportObj, "getFloatViewLimits", moduleName, JsFloatViewManager::GetFloatViewLimits);
+    BindNativeFunction(env, exportObj, "bind", moduleName, JsFloatViewManager::Bind);
+    BindNativeFunction(env, exportObj, "unBind", moduleName, JsFloatViewManager::UnBind);
+    InitFwEnums(env, exportObj);
+    return NapiGetUndefined(env);
 }
 
 void JsFloatViewManager::Finalizer(napi_env env, void* data, void* hint)
@@ -172,6 +198,11 @@ napi_value JsFloatViewManager::GetFloatViewLimits(napi_env env, napi_callback_in
 napi_value JsFloatViewManager::OnGetFloatViewLimits(napi_env env, napi_callback_info info)
 {
     TLOGI(WmsLogTag::WMS_SYSTEM, "OnGetFloatViewLimits");
+    if (!FloatViewManager::IsSupportFloatView()) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Device do not support float view");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT,
+            "Device do not support float view.");
+    }
     FloatViewLimits limits;
     WMError errCode = SingletonContainer::Get<WindowManager>().GetFloatViewLimits(limits);
     if (errCode == WMError::WM_OK) {
@@ -186,21 +217,144 @@ napi_value JsFloatViewManager::OnGetFloatViewLimits(napi_env env, napi_callback_
     return jsObject;
 }
 
-napi_value JsFloatViewWMInit(napi_env env, napi_value exportObj)
+napi_value JsFloatViewManager::Bind(napi_env env, napi_callback_info info)
 {
-    TLOGI(WmsLogTag::WMS_SYSTEM, "JsFloatViewWMInit");
-    if (env == nullptr || exportObj == nullptr) {
-        TLOGI(WmsLogTag::WMS_SYSTEM, "JsFloatViewWMInit env or exportObj is nullptr");
-        return nullptr;
+    JsFloatViewManager* me = CheckParamsAndGetThis<JsFloatViewManager>(env, info);
+    return (me != nullptr) ? me->OnBind(env, info) : nullptr;
+}
+
+napi_value JsFloatViewManager::OnBind(napi_env env, napi_callback_info info)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "OnBind");
+    size_t argc = 3;
+    napi_value argv[3] = {nullptr};
+    // 解析应用传参FloatViewConfiguration对象
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc < 3) {
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, "Missing args when bind.");
     }
-    std::unique_ptr<JsFloatViewManager> jsFvManager = std::make_unique<JsFloatViewManager>();
-    napi_wrap(env, exportObj, jsFvManager.release(), JsFloatViewManager::Finalizer, nullptr, nullptr);
-    
-    const char* moduleName = "JsFloatViewManager";
-    BindNativeFunction(env, exportObj, "create", moduleName, JsFloatViewManager::CreateFloatViewController);
-    BindNativeFunction(env, exportObj, "isFloatViewEnabled", moduleName, JsFloatViewManager::IsFloatViewEnabled);
-    BindNativeFunction(env, exportObj, "getFloatViewLimits", moduleName, JsFloatViewManager::GetFloatViewLimits);
-    InitFwEnums(env, exportObj);
+
+    napi_value fwController = argv[0];
+    if (fwController == nullptr) {
+         TLOGE(WmsLogTag::WMS_LIFE, "Failed to get floatViewController");
+         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, "Failed to get floatViewController.");
+    }
+    void* fwControllerPtr = nullptr;
+    napi_unwrap(env, fwController, &fwControllerPtr);
+    auto jsFwControllerWeak = static_cast<std::weak_ptr<JsFloatViewController>*>(fwControllerPtr);
+    if (jsFwControllerWeak == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Failed to get floatViewController from js object");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "Failed to get floatViewController from js object.");
+    }
+
+    napi_value fbController = argv[1];
+    if (fbController == nullptr) {
+         TLOGE(WmsLogTag::WMS_LIFE, "Failed to get floatingBallController");
+         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, "Failed to get floatingBallController.");
+    }
+    void* fbControllerPtr = nullptr;
+    napi_unwrap(env, fbController, &fbControllerPtr);
+    auto jsFbControllerWeak = static_cast<std::weak_ptr<JsFbController>*>(fbControllerPtr);
+    if (jsFbControllerWeak == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Failed to get floatingBallController from js object");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM,
+            "Failed to get floatingBallController from js object.");
+    }
+
+    napi_value jsFbOption = argv[2];
+    if (jsFbOption == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Failed to get floating ball param");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM, "Failed to get floating ball param.");
+    }
+
+    FbOption fbOption;
+    if (!CheckFbOption(env, jsFbOption, jsFbControllerWeak, fbOption)) {
+        return NapiGetUndefined(env);
+    }
+    return BindTask(env, jsFwControllerWeak, jsFbControllerWeak, fbOption);
+}
+
+bool JsFloatViewManager::CheckFbOption(napi_env env, napi_value jsFbOption,
+    const std::weak_ptr<JsFbController>& jsFbControllerWeak, FbOption& option)
+{
+    auto jsFbController = jsFbControllerWeak.lock();
+    if (jsFbController == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Failed to get floatingBallController from js object");
+        napi_throw(env, AbilityRuntime::CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_INVALID_PARAM),
+            "Failed to get floatingBallController from js object"));
+        return false;
+    }
+
+    if (jsFbController->GetFloatingBallOptionFromJs(env, jsFbOption, option) == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Failed to convert floating ball param");
+        return false;
+    }
+    return true;
+}
+
+napi_value JsFloatViewManager::BindTask(napi_env env, const std::weak_ptr<JsFloatViewController>& jsFwControllerWeak,
+    const std::weak_ptr<JsFbController>& jsFbControllerWeak, const FbOption &option)
+{
+    std::shared_ptr<WmErrorCode> errCodePtr = std::make_shared<WmErrorCode>(WmErrorCode::WM_OK);
+    NapiAsyncTask::ExecuteCallback execute = [errCodePtr, jsFwControllerWeak, jsFbControllerWeak, option] {
+        if (errCodePtr == nullptr) {
+            return;
+        }
+        if (!FloatViewManager::IsSupportFloatView() || !FloatingBallManager::IsSupportFloatingBall()) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "Device do not support float view");
+            *errCodePtr = WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT;
+            return;
+        }
+        if (!Permission::CheckCallingPermission(FLOATING_BALL_PERMISSION) ||
+            !Permission::CheckCallingPermission(FLOATING_BALL_PERMISSION)) {
+            *errCodePtr = WmErrorCode::WM_ERROR_NO_PERMISSION;
+            return;
+        }
+        auto jsFwController = jsFwControllerWeak.lock();
+        auto jsFbController = jsFbControllerWeak.lock();
+        if (jsFwController == nullptr || jsFbController == nullptr) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "jsFwController or jsFbController is null");
+            *errCodePtr = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+            return;
+        }
+        std::string errMsg = "";
+        if (!jsFbController->CheckParams(env, option, errMsg)) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, errMsg);
+            *errCodePtr = WmErrorCode::WM_ERROR_ILLEGAL_PARAM;
+        }
+        auto fwController = jsFwController->GetController();
+        auto fbController = jsFbController->GetController();
+        auto errCode = ConvertErrorToCode(FloatBindManager::Bind(jsFwController, jsFbController, option));
+        if (errCode != WmErrorCode::WM_OK) {
+            task->Reject(env, JsErrUtils::CreateJsError(env, errCode, "JsFloatViewManager::Bind failed."));
+            return;
+        }
+        
+    };
+    NapiAsyncTask::CompleteCallback complete =
+        [errCodePtr, floatViewController](napi_env env, NapiAsyncTask& task, int32_t status) {
+            if (*errCodePtr == WmErrorCode::WM_OK) {
+                task.Resolve(env, NapiGetUndefined(env));
+            } else {
+                task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr, "JsFloatViewManager::BindTask failed."));
+            }
+        };
+    napi_value result = nullptr;
+    NapiAsyncTask::Schedule("JsFloatViewManager::BindTask",
+        env, CreateAsyncTaskWithLastParam(env, nullptr, std::move(execute), std::move(complete), &result));
+    return result;
+}
+
+napi_value JsFloatViewManager::UnBind(napi_env env, napi_callback_info info)
+{
+    JsFloatViewManager* me = CheckParamsAndGetThis<JsFloatViewManager>(env, info);
+    return (me != nullptr) ? me->OnUnBind(env, info) : nullptr;
+}
+
+napi_value JsFloatViewManager::OnUnBind(napi_env env, napi_callback_info info)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "OnUnBind");
     return NapiGetUndefined(env);
 }
 } // namespace Rosen

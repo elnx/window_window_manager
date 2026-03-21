@@ -370,14 +370,17 @@ napi_value JsFloatViewController::OnGetWindowProperties(napi_env env, napi_callb
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "controller is null.");
     }
-
+    auto state = fwbController->GetCurState();
+    if (!fwbController->IsStateWithWindow(state)) {
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_FW_INVALID_STATE,
+            "current state do not support get window properties.");
+    }
     auto fwWindow = fwbController->GetWindow();
     if (fwWindow == nullptr) {
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
             "window is null.");
     }
     auto windowInfo = fwbController->GetWindowInfo();
-    auto state = fwbController->GetCurState();
     auto jsObject = CreateJsFwWindowInfoObject(env, fwWindow, windowInfo, state);
     if (jsObject == nullptr) {
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
@@ -439,5 +442,10 @@ napi_value JsFloatViewController::OnRestoreMainWindow(napi_env env, napi_callbac
         env, CreateAsyncTaskWithLastParam(env, nullptr, std::move(execute), std::move(complete), &result));
     return result;
 }
+sptr<FloatViewController> JsFloatViewController::GetController() const
+{
+    return fwController_;
+}
+
 } // namespace Rosen
 } // namespace OHOS
