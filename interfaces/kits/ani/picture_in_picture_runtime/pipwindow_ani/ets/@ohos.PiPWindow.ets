@@ -441,21 +441,21 @@ export namespace PiPWindow {
   export class Transfer {
     private static native nativeTransferStatic(input: ESValue): Object;
     public static transferStatic(input: Any): Object {
-      hilog.info(DOMAIN, TAG, 'transferStatic is called');
+      hilog.info(DOMAIN, TAG, 'pip transferStatic is called');
       if (!input) {
-        throw new BusinessError(WM_ERROR_INVALID_PARAM, new Error('TransferStatic get invalid input'));
+        throw new BusinessError(WM_ERROR_INVALID_PARAM, new Error('pip TransferStatic get invalid input'));
       }
-      hilog.info(DOMAIN, TAG, 'tranTransferStatic, input is ok');
+      hilog.info(DOMAIN, TAG, 'pip tranTransferStatic, input is ok');
       return Transfer.nativeTransferStatic(ESValue.wrap(input));
     }
 
     private static native nativeTransferDynamic(nativeObj: long): ESValue;
     public static transferDynamic(input: Object): Any {
-      hilog.info(DOMAIN, TAG, 'transferDynamic is called');
+      hilog.info(DOMAIN, TAG, 'pip transferDynamic is called');
       if (!input) {
-        throw new BusinessError(WM_ERROR_INVALID_PARAM, new Error('TransferDynamic get invalid input'));
+        throw new BusinessError(WM_ERROR_INVALID_PARAM, new Error('pip TransferDynamic get invalid input'));
       }
-      hilog.info(DOMAIN, TAG, 'transferDynamic, input is ok');
+      hilog.info(DOMAIN, TAG, 'pip transferDynamic, input is ok');
       return Transfer.nativeTransferDynamic((input as PiPControllerInternal).nativeObj).unwrap();
     }
   }  // class Transfer
