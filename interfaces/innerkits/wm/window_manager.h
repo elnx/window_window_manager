@@ -91,22 +91,42 @@ public:
 class IWMSConnectionChangedListener : virtual public RefBase {
 public:
     /**
-     * @brief Notify caller when WMS connected
+     * @brief Notify caller when WMS connected (2-parameter version for backward compatibility)
      *
-     * @param userId ID of the user who has connected to the WMS.
-     *
-     * @param screenId ID of the screen that is connected to the WMS, screenId is currently always 0.
+     * @param userId ID of the user who has connected to WMS.
+     * @param screenId ID of the screen that is connected to WMS, screenId is currently always 0.
      */
     virtual void OnConnected(int32_t userId, int32_t screenId) = 0;
 
     /**
-     * @brief Notify caller when WMS disconnected
+     * @brief Notify caller when WMS disconnected (2-parameter version for backward compatibility)
      *
-     * @param userId ID of the user who has disconnected to the WMS.
-     *
-     * @param screenId ID of the screen that is disconnected to the WMS, screenId is currently always 0.
+     * @param userId ID of the user who has disconnected to WMS.
+     * @param screenId ID of the screen that is disconnected to WMS, screenId is currently always 0.
      */
     virtual void OnDisconnected(int32_t userId, int32_t screenId) = 0;
+
+    /**
+     * @brief Notify caller when WMS connected (3-parameter version with pid)
+     *
+     * @param userId ID of the user who has connected to WMS.
+     * @param screenId ID of the screen that is connected to WMS, screenId is currently always 0.
+     * @param pid Process ID of the WMS.
+     */
+    virtual void OnConnected(int32_t userId, int32_t screenId, int32_t pid) {
+        OnConnected(userId, screenId);
+    }
+
+    /**
+     * @brief Notify caller when WMS disconnected (3-parameter version with pid)
+     *
+     * @param userId ID of the user who has disconnected to WMS.
+     * @param screenId ID of the screen that is disconnected to WMS, screenId is currently always 0.
+     * @param pid Process ID of the WMS.
+     */
+    virtual void OnDisconnected(int32_t userId, int32_t screenId, int32_t pid) {
+        OnDisconnected(userId, screenId);
+    }
 };
 
 /**
@@ -1577,7 +1597,7 @@ private:
     bool isOutlineRecoverRegistered_ = false;
     WMError CheckOutlineParams(const sptr<IRemoteObject>& remoteObject, const OutlineParams& outlineParams);
     
-    void OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected) const;
+    void OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected, int32_t pid) const;
     void UpdateFocusStatus(uint32_t windowId, const sptr<IRemoteObject>& abilityToken, WindowType windowType,
         DisplayId displayId, bool focused) const;
     void UpdateFocusChangeInfo(const sptr<FocusChangeInfo>& focusChangeInfo, bool focused) const;
