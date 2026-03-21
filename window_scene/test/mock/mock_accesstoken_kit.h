@@ -23,7 +23,7 @@ class MockAccesstokenKit {
 public:
     static void MockIsSystemApp(const bool isSystemApp);
     static void MockIsSACalling(const bool mockGetTokenTypeFlagRet);
-    static void MockTokenType(Security::AccessToken::ATokenTypeEnum tokenType);
+    static void MockTokenType(int32_t tokenType);
     static void MockAccessTokenKitRet(int32_t accessTokenKitRet);
     static void ChangeMockStateToInit();
     static void MockIsUseTokenMap(const bool useTokenMap);

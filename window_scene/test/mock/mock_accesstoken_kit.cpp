@@ -41,10 +41,10 @@ void MockAccesstokenKit::MockIsSACalling(const bool mockGetTokenTypeFlagRet)
         Security::AccessToken::ATokenTypeEnum::TOKEN_INVALID;
 }
 
-void MockAccesstokenKit::MockTokenType(Security::AccessToken::ATokenTypeEnum tokenType)
+void MockAccesstokenKit::MockTokenType(int32_t tokenType)
 {
     g_isMockGetTokenTypeFlagRet = false;
-    g_tokenType = tokenType;
+    g_tokenType = static_cast<ATokenTypeEnum>(tokenType);
 }
 
 void MockAccesstokenKit::MockAccessTokenKitRet(int32_t accessTokenKitRet)

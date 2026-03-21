@@ -1609,7 +1609,7 @@ HWTEST_F(SceneSessionManagerTest10, ListWindowInfo03, TestSize.Level1)
 {
     auto defaultDisplay = DisplayManager::GetInstance().GetDefaultDisplay();
     ASSERT_NE(defaultDisplay, nullptr);
-    MockAccesstokenKit::MockTokenType(Security::AccessToken::ATokenTypeEnum::TOKEN_SHELL);
+    MockAccesstokenKit::MockTokenType(static_cast<int32_t>(Security::AccessToken::ATokenTypeEnum::TOKEN_SHELL));
     ssm_->sceneSessionMap_.clear();
 
     SessionInfo sessionInfo;
