@@ -431,6 +431,49 @@ HWTEST_F(SensorFoldStateMgrTest, TentModeHandleSensorChangeTest03, TestSize.Leve
     SensorFoldStateMgr::GetInstance().TentModeHandleSensorChange(sensorStatus);
     EXPECT_TRUE(g_logMsg.find("Exit tent mode due to angle sensor report angle:180") != std::string::npos);
 }
+
+/**
+ * @tc.name: IsGetFoldStatusByHallsTest01
+ * @tc.desc: test function : IsGetFoldStatusByHalls returns false by default
+ * @tc.type: FUNC
+ */
+HWTEST_F(SensorFoldStateMgrTest, IsGetFoldStatusByHallsTest01, TestSize.Level1)
+{
+    SensorStatus sensorStatus;
+    bool result = SensorFoldStateMgr::GetInstance().IsGetFoldStatusByHalls(sensorStatus);
+    EXPECT_FALSE(result);
+}
+
+/**
+ * @tc.name: GetFoldStatusByHallsTest01
+ * @tc.desc: test function : GetFoldStatusByHalls returns UNKNOWN by default
+ * @tc.type: FUNC
+ */
+HWTEST_F(SensorFoldStateMgrTest, GetFoldStatusByHallsTest01, TestSize.Level1)
+{
+    SensorStatus sensorStatus;
+    FoldStatus result = SensorFoldStateMgr::GetInstance().GetFoldStatusByHalls(sensorStatus);
+    EXPECT_EQ(result, FoldStatus::UNKNOWN);
+}
+
+/**
+ * @tc.name: GetNextFoldStatusByHallsTest01
+ * @tc.desc: test function : GetNextFoldStatus when IsGetFoldStatusByHalls returns true
+ * @tc.type: FUNC
+ */
+HWTEST_F(SensorFoldStateMgrTest, GetNextFoldStatusByHallsTest01, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+
+    SensorStatus sensorStatus;
+    sensorStatus.updateSensorType_ = DmsSensorType::SENSOR_TYPE_POSTURE;
+    ScreenAxis axis = { 90.0, 1 };
+    sensorStatus.axis_.emplace_back(axis);
+
+    FoldStatus result = SensorFoldStateMgr::GetInstance().GetNextFoldStatus(sensorStatus);
+    EXPECT_EQ(result, FoldStatus::UNKNOWN);
+}
 }
 }
 } // namespace Rosen
