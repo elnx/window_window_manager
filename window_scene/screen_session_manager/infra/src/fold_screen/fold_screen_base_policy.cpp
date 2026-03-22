@@ -83,7 +83,7 @@ FoldScreenBasePolicy& FoldScreenBasePolicy::GetInstance()
     return *instance_;
 }
 
-// closed source not depend on open source start ++++++
+// closed source not depend on open source start
 void FoldScreenBasePolicy::NotifyDisplayModeChanged(FoldDisplayMode displayMode)
 {
     ScreenSessionManager::GetInstance().NotifyDisplayModeChanged(displayMode);

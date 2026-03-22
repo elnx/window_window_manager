@@ -108,6 +108,13 @@ void ScreenSensorMgr::RegisterHallCallback()
     }
 }
 
+void ScreenSensorMgr::UnRegisterHallCallback()
+{
+    if (UnRegisterHallCallbackInner()) {
+        registerHall_ = false;
+    }
+}
+
 void ScreenSensorMgr::UnRegisterPostureCallback()
 {
     if (UnRegisterPostureCallbackInner()) {
