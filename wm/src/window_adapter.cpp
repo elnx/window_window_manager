@@ -91,6 +91,7 @@ WindowAdapter& WindowAdapter::GetInstance()
 WindowAdapter& WindowAdapter::GetInstance(const int32_t userId)
 {
     if (userId <= INVALID_USER_ID) {
+        TLOGD(WmsLogTag::WMS_MULTI_USER, "get default instance, userId: %{public}d", userId);
         return GetInstance();
     }
     // multi-instance mode
