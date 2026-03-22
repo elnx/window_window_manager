@@ -165,7 +165,6 @@ bool ScreenSensorMgr::UnRegisterPostureCallbackInner()
 
     int ret = UnSubscribeSensorCallback(SENSOR_TYPE_ID_POSTURE);
     if (ret == SENSOR_SUCCESS) {
- 
         TLOGI(WmsLogTag::DMS, "success.");
         return true;
  
