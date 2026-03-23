@@ -293,7 +293,6 @@ bool AniPipUtils::TransferToPipOptionAni(ani_env* env, const sptr<PipOption>& pi
 
     TLOGI(WmsLogTag::WMS_PIP, "prepare napi scope once for conversions");
 
-
     // convert  ani_ref (node controller, type node and storage) to ani_ref
     // ani_ref nodeAni = nullptr;
     // if (!convertNativeRefToAniRef(pipOption->GetNodeControllerRef(), nodeAni)) {
@@ -340,21 +339,21 @@ void AniPipUtils::TransferToPipControllerAni(sptr<PictureInPictureController>& p
 {
     TLOGI(WmsLogTag::WMS_PIP, "start");
     if (pipController == nullptr || pipControllerAni == nullptr) {
-        TLOGE(WmsLogTag::WMS_PIP, "null pipController or null pipControllerAni");
+        TLOGE(WmsLogTag::WMS_PIP, "pipController or pipControllerAni is nullptr");
         return;
     }
-    pipControllerAni->SetPipWindow(pipController->GetPipWindow());
     pipControllerAni->SetControllerId(pipController->GetControllerId());
+    pipControllerAni->SetPipWindow(pipController->GetPipWindow());
+    pipControllerAni->SetMainWindowLifeCycleListener(pipController->GetMainWindowLifeCycleListener());
+    pipControllerAni->SetWindowRect(pipController->GetWindowRect());
+    pipControllerAni->SetIsAutoStartEnabled(pipController->GetIsAutoStartEnabled());
+    pipControllerAni->SetCurActiveStatus(pipController->GetCurActiveStatus());
+    pipControllerAni->SetPipXComponentController(pipController->GetPipXComponentController());
+    // pipControllerAni->curState_ = pipController->GetControllerState();  // no need
+    pipControllerAni->SetIsStoppedFromClient(pipController->GetIsStoppedFromClient());
+    pipControllerAni->SetHandleId(pipController->GetHandleId());
     pipControllerAni->SetSurfaceId(pipController->GetSurfaceId());
     pipControllerAni->SetStateChangeReason(pipController->GetStateChangeReason());
-    // pipControllerAni->curState_ = pipController->GetControllerState();
-    // pipControllerAni->mainWindowLifeCycleListener_ = pipController->mainWindowLifeCycleListener_;
-    // pipControllerAni->windowRect_ = pipController->windowRect_;
-    // pipControllerAni->isAutoStartEnabled_ = pipController->isAutoStartEnabled_;
-    // pipControllerAni->curActiveStatus_ = pipController->curActiveStatus_;
-    // pipControllerAni->pipXComponentController_ = pipController->pipXComponentController_;
-    // pipControllerAni->isStoppedFromClient_ = pipController->isStoppedFromClient_;
-    // pipControllerAni->handleId_ = pipController->handleId_;
     TLOGI(WmsLogTag::WMS_PIP, "finish");
 }
 

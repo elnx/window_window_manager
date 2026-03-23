@@ -116,6 +116,20 @@ public:
     PiPStateChangeReason GetStateChangeReason() const;
     virtual std::string GetPiPNavigationId() const { return ""; };
     sptr<PipOption> GetPipOption() const { return pipOption_; }
+    sptr<IWindowLifeCycle> GetMainWindowLifeCycleListener() const { return mainWindowLifeCycleListener_; }
+    void SetMainWindowLifeCycleListener(sptr<IWindowLifeCycle> listener) { mainWindowLifeCycleListener_ = listener; }
+    Rect GetWindowRect() const { return windowRect_; }
+    void SetWindowRect(const Rect& rect) { windowRect_ = rect; }
+    bool GetIsAutoStartEnabled() const { return isAutoStartEnabled_; }
+    void SetIsAutoStartEnabled(bool enable) { isAutoStartEnabled_ = enable; }
+    bool GetCurActiveStatus() const { return curActiveStatus_; }
+    void SetCurActiveStatus(bool status) { curActiveStatus_ = status; }
+    std::shared_ptr<XComponentController> GetPipXComponentController() const { return pipXComponentController_; }
+    void SetPipXComponentController(std::shared_ptr<XComponentController> controller) { pipXComponentController_ = controller; }
+    bool GetIsStoppedFromClient() const { return isStoppedFromClient_; }
+    void SetIsStoppedFromClient(bool stopped) { isStoppedFromClient_ = stopped; }
+    int32_t GetHandleId() const { return handleId_; }
+    void SetHandleId(int32_t id) { handleId_ = id; }
 
     // diffrent between normal and web
     virtual WMError StartPictureInPicture(StartPipType startType) = 0;

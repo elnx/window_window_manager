@@ -610,7 +610,7 @@ ani_object AniPiPWindow::NativeTransferStatic(ani_env* aniEnv, ani_class cls, an
     // get PictureInPictureController
     sptr<PictureInPictureController> pipController = jsPipController->GetController();
 
-    // get PipOption, and transfer it to PipOptionAni
+    // get PipOption and transfer it to PipOptionAni
     sptr<PipOption> pipOption = pipController->GetPipOption();
     sptr<PipOptionAni> pipOptionAni = new PipOptionAni();
     if (!AniPipUtils::TransferToPipOptionAni(aniEnv, pipOption, pipOptionAni)) {
@@ -619,19 +619,19 @@ ani_object AniPiPWindow::NativeTransferStatic(ani_env* aniEnv, ani_class cls, an
         return AniPipUtils::AniGetUndefined(aniEnv);
     }
 
-    // get pipControllerAni_
-    // sptr<Window> mainWindow = pipController->GetPipWindow();
-    // uint32_t mainWindowId = pipController->GetMainWindowId();
-    // sptr<PictureInPictureControllerAni> pipControllerAni =
-    //         new PictureInPictureControllerAni(pipOptionAni, mainWindow, mainWindowId, aniEnv);
+    // get PictureInPictureControllerAni
+    sptr<Window> mainWindow = pipController->GetPipWindow();
+    uint32_t mainWindowId = pipController->GetMainWindowId();
+    sptr<PictureInPictureControllerAni> pipControllerAni =
+            new PictureInPictureControllerAni(pipOptionAni, mainWindow, mainWindowId, aniEnv);
 
-    // pipControllerAni_ get attributes from pipController
-    // AniPipUtils::TransferToPipControllerAni(pipController, pipControllerAni);
+    // PictureInPictureControllerAni get attributes from pipController
+    AniPipUtils::TransferToPipControllerAni(pipController, pipControllerAni);  // consider to remove
 
-    // Create AniPiPControllerObject 
-    // return CreateAniPiPControllerObject(aniEnv, pipControllerAni_);
+    // Create AniPiPControllerObject
+    return CreateAniPiPControllerObject(aniEnv, pipControllerAni);
     TLOGI(WmsLogTag::WMS_PIP, "end");
-    return AniPipUtils::AniGetUndefined(aniEnv);
+    // return AniPipUtils::AniGetUndefined(aniEnv);
 }
 
 ani_object AniPiPWindow::NativeTransferDynamic(ani_env* aniEnv, ani_class cls, ani_long nativeObj)
