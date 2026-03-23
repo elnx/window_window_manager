@@ -608,10 +608,10 @@ ani_object AniPiPWindow::NativeTransferStatic(ani_env* aniEnv, ani_class cls, an
     }
 
     // get PictureInPictureController
-    // sptr<PictureInPictureController> pipController = jsPipController->pipController_;
+    sptr<PictureInPictureController> pipController = jsPipController->GetController();
 
-    // get PipOption, transfer to PipOptionAni
-    // sptr<PipOption> pipOption = pipController->pipOption;
+    // get PipOption, and transfer it to PipOptionAni
+    sptr<PipOption> pipOption = pipController->GetPipOption();
     // sptr<PipOptionAni> pipOptionAni = new PipOptionAni();
     // if (!AniPipUtils::TransferToPipOptionAni(env, pipOption, pipOptionAni)) {
     //     TLOGE(WmsLogTag::WMS_PIP, "fail to transfer PipOption to PipOptionAni");

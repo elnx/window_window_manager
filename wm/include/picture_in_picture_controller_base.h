@@ -115,6 +115,7 @@ public:
     void SetStateChangeReason(PiPStateChangeReason reason);
     PiPStateChangeReason GetStateChangeReason() const;
     virtual std::string GetPiPNavigationId() const { return ""; };
+    sptr<PipOption> GetPipOption() const { return pipOption_; }
 
     // diffrent between normal and web
     virtual WMError StartPictureInPicture(StartPipType startType) = 0;
