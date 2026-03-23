@@ -611,13 +611,13 @@ ani_object AniPiPWindow::NativeTransferStatic(ani_env* aniEnv, ani_class cls, an
     sptr<PictureInPictureController> pipController = jsPipController->GetController();
 
     // get PipOption, and transfer it to PipOptionAni
-    // sptr<PipOption> pipOption = pipController->GetPipOption();
-    // sptr<PipOptionAni> pipOptionAni = new PipOptionAni();
-    // if (!AniPipUtils::TransferToPipOptionAni(env, pipOption, pipOptionAni)) {
-    //     TLOGE(WmsLogTag::WMS_PIP, "fail to transfer PipOption to PipOptionAni");
-    //     AniPipUtils::AniThrowError(aniEnv, WMError::WM_ERROR_INVALID_PARAM);
-    //     return AniPipUtils::AniGetUndefined(aniEnv);
-    // }
+    sptr<PipOption> pipOption = pipController->GetPipOption();
+    sptr<PipOptionAni> pipOptionAni = new PipOptionAni();
+    if (!AniPipUtils::TransferToPipOptionAni(aniEnv, pipOption, pipOptionAni)) {
+        TLOGE(WmsLogTag::WMS_PIP, "fail to transfer PipOption to PipOptionAni");
+        AniPipUtils::AniThrowError(aniEnv, WMError::WM_ERROR_INVALID_PARAM);
+        return AniPipUtils::AniGetUndefined(aniEnv);
+    }
 
     // get pipControllerAni_
     // sptr<Window> mainWindow = pipController->GetPipWindow();

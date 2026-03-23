@@ -21,6 +21,7 @@
 #include "js_runtime_utils.h"
 #include "window.h"
 #include "ani.h"
+#include "napi/native_api.h"
 
 #include "picture_in_picture_option.h"
 #include "picture_in_picture_option_ani.h"
@@ -42,8 +43,11 @@ public:
     static ani_status GetAniString(ani_env* env, const std::string& str, ani_string* result);
     static bool TransferToPipOptionAni(ani_env* env, const sptr<PipOption>& pipOption,
         sptr<PipOptionAni>& pipOptionAni);
+    static bool convertNativeRefToAniRef(ani_env* env, const std::shared_ptr<NativeReference>& nativeRef,
+        ani_ref& outAniRef);
     static void TransferToPipControllerAni(sptr<PictureInPictureController>& pipController,
-                                           sptr<PictureInPictureControllerAni>& pipControllerAni);
+        sptr<PictureInPictureControllerAni>& pipControllerAni);
+
 private:
     static ani_status CreateBusinessError(ani_env* env, int32_t error, std::string message, ani_object* err);
 };
