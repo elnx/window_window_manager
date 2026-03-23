@@ -293,6 +293,24 @@ public:
     void OnDisconnected(int32_t userId, int32_t screenId) override {}
 };
 
+class TestWMSConnectionChangedListener3Params : public IWMSConnectionChangedListener {
+public:
+    void OnConnected(int32_t userId, int32_t screenId) override {}
+    void OnDisconnected(int32_t userId, int32_t screenId) override {}
+    void OnConnected(int32_t userId, int32_t screenId, int32_t pid) override
+    {
+        lastPid_ = pid;
+        connected_ = true;
+    }
+    void OnDisconnected(int32_t userId, int32_t screenId, int32_t pid) override
+    {
+        lastPid_ = pid;
+        connected_ = false;
+    }
+    int32_t lastPid_ = INVALID_PID;
+    bool connected_ = false;
+};
+
 class TestInterestWindowIdsListener : public IWindowInfoChangedListener {
 public:
     void OnWindowInfoChanged(const WindowInfoList& windowInfoList) override
@@ -699,7 +717,7 @@ HWTEST_F(WindowManagerTest, RegisterWindowUpdateListener01, TestSize.Level1)
     ASSERT_NE(nullptr, windowAdapter);
     windowAdapter->isProxyValid_ = true;
     windowAdapter->windowManagerServiceProxy_ = nullptr;
-    
+
     instance_->RegisterWindowUpdateListener(listener);
     ASSERT_EQ(0, instance_->pImpl_->windowUpdateListeners_.size());
 
@@ -1786,12 +1804,12 @@ HWTEST_F(WindowManagerTest, NotifyWMSConnected, TestSize.Level1)
 
     // branch 1: wmsConnectionChangedListener_ is null
     instance_->pImpl_->wmsConnectionChangedListener_ = nullptr;
-    instance_->pImpl_->NotifyWMSConnected(userId, screenId);
+    instance_->pImpl_->NotifyWMSConnected(userId, screenId, INVALID_PID);
     EXPECT_TRUE(g_errLog.find("listener is null") != std::string::npos);
 
     // branch 2: on connected
     instance_->pImpl_->wmsConnectionChangedListener_ = listener;
-    instance_->pImpl_->NotifyWMSConnected(userId, screenId);
+    instance_->pImpl_->NotifyWMSConnected(userId, screenId, INVALID_PID);
     EXPECT_TRUE(g_errLog.find("WMS on connected") != std::string::npos);
 
     LOG_SetCallback(nullptr);
@@ -1812,12 +1830,12 @@ HWTEST_F(WindowManagerTest, NotifyWMSDisconnected, TestSize.Level1)
 
     // branch 1: wmsConnectionChangedListener_ is null
     instance_->pImpl_->wmsConnectionChangedListener_ = nullptr;
-    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId);
+    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId, INVALID_PID);
     EXPECT_TRUE(g_errLog.find("listener is null") != std::string::npos);
 
     // branch 2: On disconnected
     instance_->pImpl_->wmsConnectionChangedListener_ = listener;
-    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId);
+    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId, INVALID_PID);
     EXPECT_TRUE(g_errLog.find("WMS on disconnected") != std::string::npos);
 
     LOG_SetCallback(nullptr);
@@ -1892,12 +1910,12 @@ HWTEST_F(WindowManagerTest, OnWMSConnectionChanged, TestSize.Level1)
 
     WMError ret_1 = WindowManager::GetInstance().ShiftAppWindowFocus(0, 1);
     ASSERT_NE(WMError::WM_OK, ret_1);
-    WindowManager::GetInstance().OnWMSConnectionChanged(userId, screenId, isConnected);
+    WindowManager::GetInstance().OnWMSConnectionChanged(userId, screenId, isConnected, INVALID_PID);
 
     isConnected = 0;
     WMError ret_2 = WindowManager::GetInstance().ShiftAppWindowFocus(0, 1);
     ASSERT_NE(WMError::WM_OK, ret_2);
-    WindowManager::GetInstance().OnWMSConnectionChanged(userId, screenId, isConnected);
+    WindowManager::GetInstance().OnWMSConnectionChanged(userId, screenId, isConnected, INVALID_PID);
 }
 
 /**
@@ -2470,7 +2488,7 @@ HWTEST_F(WindowManagerTest, NotifyWindowModeChangeForPropertyChange, TestSize.Le
     auto& windowManager = WindowManager::GetInstance();
     windowManager.pImpl_->windowModeChangeListeners_.clear();
     windowManager.pImpl_->NotifyWindowModeChangeForPropertyChange(windowInfoList);
- 
+
     windowManager.pImpl_->windowModeChangeListeners_.push_back(nullptr);
     windowManager.pImpl_->NotifyWindowModeChangeForPropertyChange(windowInfoList);
 
@@ -2504,7 +2522,7 @@ HWTEST_F(WindowManagerTest, NotifyDisplayIdChange, TestSize.Level1)
     auto& windowManager = WindowManager::GetInstance();
     windowManager.pImpl_->windowDisplayIdChangeListeners_.clear();
     windowManager.pImpl_->NotifyDisplayIdChange(windowInfoList);
- 
+
     windowManager.pImpl_->windowDisplayIdChangeListeners_.push_back(nullptr);
     windowManager.pImpl_->NotifyDisplayIdChange(windowInfoList);
 
@@ -3104,6 +3122,51 @@ HWTEST_F(WindowManagerTest, NotifySupportRotationChange, Function | SmallTest | 
     EXPECT_EQ(supportRotationInfo.persistentId_, listener->listenerSupportRotationInfo.persistentId_);
     EXPECT_EQ(supportRotationInfo.supportRotationChangeReason_,
         listener->listenerSupportRotationInfo.supportRotationChangeReason_);
+}
+
+/**
+ * @tc.name: WMSConnectionChangedListener3Params
+ * @tc.desc: Test 3-parameter version OnConnected/OnDisconnected with pid
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, WMSConnectionChangedListener3Params, TestSize.Level1)
+{
+    int32_t userId = 100;
+    int32_t screenId = 0;
+    int32_t testPid = 12345;
+    sptr<TestWMSConnectionChangedListener3Params> listener =
+        sptr<TestWMSConnectionChangedListener3Params>::MakeSptr();
+    ASSERT_NE(nullptr, listener);
+
+    instance_->pImpl_->wmsConnectionChangedListener_ = listener;
+    instance_->pImpl_->NotifyWMSConnected(userId, screenId, testPid);
+    EXPECT_EQ(testPid, listener->lastPid_);
+    EXPECT_TRUE(listener->connected_);
+
+    listener->lastPid_ = INVALID_PID;
+    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId, testPid);
+    EXPECT_EQ(testPid, listener->lastPid_);
+    EXPECT_FALSE(listener->connected_);
+}
+
+/**
+ * @tc.name: WMSConnectionChangedListenerBackwardCompat
+ * @tc.desc: Test backward compatibility of 2-parameter version
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, WMSConnectionChangedListenerBackwardCompat, TestSize.Level1)
+{
+    int32_t userId = 100;
+    int32_t screenId = 0;
+    int32_t testPid = 54321;
+    sptr<TestWMSConnectionChangedListener> listener =
+        sptr<TestWMSConnectionChangedListener>::MakeSptr();
+    ASSERT_NE(nullptr, listener);
+
+    instance_->pImpl_->wmsConnectionChangedListener_ = listener;
+    // Should not crash, 3-param version calls 2-param version by default
+    instance_->pImpl_->NotifyWMSConnected(userId, screenId, testPid);
+    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId, testPid);
 }
 }
 } // namespace
