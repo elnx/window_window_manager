@@ -630,7 +630,6 @@ ani_object AniPiPWindow::NativeTransferStatic(ani_env* aniEnv, ani_class cls, an
 
     // Create AniPiPControllerObject
     return CreateAniPiPControllerObject(aniEnv, pipControllerAni);
-    TLOGI(WmsLogTag::WMS_PIP, "end");
     // return AniPipUtils::AniGetUndefined(aniEnv);
 }
 
