@@ -77,7 +77,7 @@ void AniPipController::OnstartPiPAni(ani_env* env)
     pipController_->SetStateChangeReason(PiPStateChangeReason::REQUEST_START);
     WMError error = pipController_->StartPictureInPicture(StartPipType::USER_START);
     if (error != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_PIP, "pipController is nullptr %{public}u",
+        TLOGE(WmsLogTag::WMS_PIP, "start pip failed, code is %{public}u",
             static_cast<int32_t>(WM_JS_TO_ERROR_CODE_MAP.at(error)));
         AniPipUtils::AniThrowError(env, error, "");
         return;
