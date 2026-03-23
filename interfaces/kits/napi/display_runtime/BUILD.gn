@@ -61,9 +61,8 @@ ohos_shared_library("display_napi") {
     "hilog:libhilog",
     "hitrace:hitrace_meter",
     "napi:ace_napi",
+    "image_framework:image_native" 
   ]
-
-  public_external_deps = [ "image_framework:image_native" ]
 
   relative_install_dir = "module"
   part_name = "window_manager"
