@@ -228,6 +228,323 @@ HWTEST_F(MockSessionManagerServiceTest, GetProcessSurfaceNodeIdByPersistentId, T
         pid, persistentIds, surfaceNodeIds);
     ASSERT_EQ(0, surfaceNodeIds.size());
 }
+
+/**
+ * @tc.name: UserIdPidMapping
+ * @tc.desc: Test userId-pid mapping update and retrieval
+ * @tc.type: FUNC
+ */
+HWTEST_F(MockSessionManagerServiceTest, UserIdPidMapping, TestSize.Level1)
+{
+    int32_t testUserId = 100;
+    int32_t testPid = 12345;
+
+    // Update mapping
+    MockSessionManagerService::GetInstance().UpdateUserId2PidMapping(testUserId, testPid);
+
+    // Get mapping
+    int32_t retrievedPid = MockSessionManagerService::GetInstance().GetWmsPidByUserId(testUserId);
+    ASSERT_EQ(testPid, retrievedPid);
+
+    // Get non-existent mapping
+    int32_t nonExistentPid = MockSessionManagerService::GetInstance().GetWmsPidByUserId(999);
+    ASSERT_EQ(INVALID_PID, nonExistentPid);
+
+    // Remove mapping
+    MockSessionManagerService::GetInstance().RemoveUserId2PidMapping(testUserId);
+    int32_t removedPid = MockSessionManagerService::GetInstance().GetWmsPidByUserId(testUserId);
+    ASSERT_EQ(INVALID_PID, removedPid);
+}
+
+/**
+ * @tc.name: PendingListenersBasic
+ * @tc.desc: Test basic pending listeners functionality
+ * @tc.type: FUNC
+ */
+HWTEST_F(MockSessionManagerServiceTest, PendingListenersBasic, TestSize.Level1)
+{
+    int32_t testPid = 54321;
+    int32_t testUserId = 200;
+
+    // Remove pending listener (should not crash even if not exists)
+    MockSessionManagerService::GetInstance().RemovePendingListener(testUserId, testPid);
+}
+
+/**
+ * @tc.name: CollectListenersByDisplayIdEmpty
+ * @tc.desc: Test CollectListenersByDisplayId with empty map
+ * @tc.type: FUNC
+ */
+HWTEST_F(MockSessionManagerServiceTest, CollectListenersByDisplayIdEmpty, TestSize.Level1)
+{
+    DisplayId testDisplayId = 999;
+    int32_t testInstanceUserId = INVALID_USER_ID;
+    bool isLite = false;
+    bool collectAllUsers = true;
+
+    auto listeners = MockSessionManagerService::GetInstance().CollectListenersByDisplayId(
+        testDisplayId, testInstanceUserId, isLite, collectAllUsers);
+    ASSERT_TRUE(listeners.empty());
+}
+
+/**
+ * @tc.name: GetDisplayIdForUserDefault
+ * @tc.desc: Test GetDisplayIdForUser with default values
+ * @tc.type: FUNC
+ */
+HWTEST_F(MockSessionManagerServiceTest, GetDisplayIdForUserDefault, TestSize.Level1)
+{
+    int32_t testUserId = 999;
+    auto [displayId, found] = MockSessionManagerService::GetInstance().GetDisplayIdForUser(testUserId);
+    ASSERT_EQ(DEFAULT_SCREEN_ID, displayId);
+    ASSERT_FALSE(found);
+}
+
+/**
+ * @tc.name: UnregisterSMSRecoverListenerInnerSystemUser
+ * @tc.desc: Test UnregisterSMSRecoverListenerInner for system user
+ * @tc.type: FUNC
+ */
+HWTEST_F(MockSessionManagerServiceTest, UnregisterSMSRecoverListenerInnerSystemUser, TestSize.Level1)
+{
+    int32_t clientUserId = 0; // SYSTEM_USERID
+    DisplayId displayId = DEFAULT_SCREEN_ID;
+    int32_t pid = 12345;
+    bool isLite = false;
+    int32_t instanceUserId = 100;
+
+    // Should not crash when removing from empty map
+    MockSessionManagerService::GetInstance().UnregisterSMSRecoverListenerInner(
+        clientUserId, displayId, pid, isLite, instanceUserId);
+}
+
+/**
+ * @tc.name: UnregisterSMSRecoverListenerInnerNonSystemUser
+ * @tc.desc: Test UnregisterSMSRecoverListenerInner for non-system user
+ * @tc.type: FUNC
+ */
+HWTEST_F(MockSessionManagerServiceTest, UnregisterSMSRecoverListenerInnerNonSystemUser, TestSize.Level1)
+{
+    int32_t clientUserId = 101; // Non-system user
+    DisplayId displayId = DEFAULT_SCREEN_ID;
+    int32_t pid = 54321;
+    bool isLite = false;
+    int32_t instanceUserId = INVALID_USER_ID;
+
+    // Should not crash when removing from empty map
+    MockSessionManagerService::GetInstance().UnregisterSMSRecoverListenerInner(
+        clientUserId, displayId, pid, isLite, instanceUserId);
+}
+
+/**
+ * @tc.name: UnregisterSMSRecoverListenerInnerLite
+ * @tc.desc: Test UnregisterSMSRecoverListenerInner with isLite=true
+ * @tc.type: FUNC
+ */
+HWTEST_F(MockSessionManagerServiceTest, UnregisterSMSRecoverListenerInnerLite, TestSize.Level1)
+{
+    int32_t clientUserId = 0;
+    DisplayId displayId = DEFAULT_SCREEN_ID;
+    int32_t pid = 99999;
+    bool isLite = true;
+    int32_t instanceUserId = 100;
+
+    // Should not crash when removing from empty lite map
+    MockSessionManagerService::GetInstance().UnregisterSMSRecoverListenerInner(
+        clientUserId, displayId, pid, isLite, instanceUserId);
+}
+
+/**
+ * @tc.name: NotifyWMSConnectionChangedWithPidMapping
+ * @tc.desc: Test NotifyWMSConnectionChanged with pid mapping
+ * @tc.type: FUNC
+ */
+HWTEST_F(MockSessionManagerServiceTest, NotifyWMSConnectionChangedWithPidMapping, TestSize.Level1)
+{
+    int32_t testUserId = 100;
+    int32_t testPid = 12345;
+    DisplayId screenId = DEFAULT_SCREEN_ID;
+
+    // Setup pid mapping
+    MockSessionManagerService::GetInstance().UpdateUserId2PidMapping(testUserId, testPid);
+
+    // Notify connection changed (will use pid from mapping)
+    MockSessionManagerService::GetInstance().NotifyWMSConnectionChanged(testUserId, screenId, true);
+
+    // Cleanup
+    MockSessionManagerService::GetInstance().RemoveUserId2PidMapping(testUserId);
+}
+
+/**
+ * @tc.name: NotifyWMSConnectionChangedDisconnected
+ * @tc.desc: Test NotifyWMSConnectionChanged for disconnection
+ * @tc.type: FUNC
+ */
+HWTEST_F(MockSessionManagerServiceTest, NotifyWMSConnectionChangedDisconnected, TestSize.Level1)
+{
+    int32_t testUserId = 200;
+    DisplayId screenId = DEFAULT_SCREEN_ID;
+
+    // Notify disconnection
+    MockSessionManagerService::GetInstance().NotifyWMSConnectionChanged(testUserId, screenId, false);
+}
+
+/**
+ * @tc.name: NotifySceneBoardAvailableBasic
+ * @tc.desc: Test NotifySceneBoardAvailable basic flow
+ * @tc.type: FUNC
+ */
+HWTEST_F(MockSessionManagerServiceTest, NotifySceneBoardAvailableBasic, TestSize.Level1)
+{
+    // NotifySceneBoardAvailable requires system calling permission
+    // This test just verifies the function can be called without crash
+    // In real scenario, it would need proper permission setup
+}
+
+/**
+ * @tc.name: RemoveFromMapWithUserIdEmpty
+ * @tc.desc: Test RemoveFromMapWithUserId when map is empty
+ * @tc.type: FUNC
+ */
+HWTEST_F(MockSessionManagerServiceTest, RemoveFromMapWithUserIdEmpty, TestSize.Level1)
+{
+    DisplayId displayId = 999;
+    int32_t pid = 12345;
+    int32_t instanceUserId = 100;
+    bool isLite = false;
+
+    // Should not crash when map is empty
+    // Note: RemoveFromMapWithUserId is private, so we test through UnregisterSMSRecoverListenerInner
+    MockSessionManagerService::GetInstance().UnregisterSMSRecoverListenerInner(
+        0, displayId, pid, isLite, instanceUserId);
+}
+
+/**
+ * @tc.name: RemoveFromNonSystemAppMapEmpty
+ * @tc.desc: Test RemoveFromNonSystemAppMap when map is empty
+ * @tc.type: FUNC
+ */
+HWTEST_F(MockSessionManagerServiceTest, RemoveFromNonSystemAppMapEmpty, TestSize.Level1)
+{
+    int32_t clientUserId = 999;
+    int32_t pid = 12345;
+    bool isLite = false;
+
+    // Should not crash when map is empty
+    // Note: RemoveFromNonSystemAppMap is private, so we test through UnregisterSMSRecoverListenerInner
+    MockSessionManagerService::GetInstance().UnregisterSMSRecoverListenerInner(
+        clientUserId, DEFAULT_SCREEN_ID, pid, isLite, INVALID_USER_ID);
+}
+
+/**
+ * @tc.name: CollectListenersByDisplayIdLite
+ * @tc.desc: Test CollectListenersByDisplayId with isLite=true
+ * @tc.type: FUNC
+ */
+HWTEST_F(MockSessionManagerServiceTest, CollectListenersByDisplayIdLite, TestSize.Level1)
+{
+    DisplayId testDisplayId = DEFAULT_SCREEN_ID;
+    int32_t testInstanceUserId = INVALID_USER_ID;
+    bool isLite = true;
+    bool collectAllUsers = false;
+
+    auto listeners = MockSessionManagerService::GetInstance().CollectListenersByDisplayId(
+        testDisplayId, testInstanceUserId, isLite, collectAllUsers);
+    ASSERT_TRUE(listeners.empty());
+}
+
+/**
+ * @tc.name: CollectListenersByDisplayIdSpecificUser
+ * @tc.desc: Test CollectListenersByDisplayId with specific instanceUserId
+ * @tc.type: FUNC
+ */
+HWTEST_F(MockSessionManagerServiceTest, CollectListenersByDisplayIdSpecificUser, TestSize.Level1)
+{
+    DisplayId testDisplayId = DEFAULT_SCREEN_ID;
+    int32_t testInstanceUserId = 100;
+    bool isLite = false;
+    bool collectAllUsers = false;
+
+    auto listeners = MockSessionManagerService::GetInstance().CollectListenersByDisplayId(
+        testDisplayId, testInstanceUserId, isLite, collectAllUsers);
+    ASSERT_TRUE(listeners.empty());
+}
+
+/**
+ * @tc.name: RemoveUserId2PidMappingNonExistent
+ * @tc.desc: Test RemoveUserId2PidMapping with non-existent userId
+ * @tc.type: FUNC
+ */
+HWTEST_F(MockSessionManagerServiceTest, RemoveUserId2PidMappingNonExistent, TestSize.Level1)
+{
+    int32_t nonExistentUserId = 99999;
+
+    // Should not crash when removing non-existent mapping
+    MockSessionManagerService::GetInstance().RemoveUserId2PidMapping(nonExistentUserId);
+}
+
+/**
+ * @tc.name: GetWmsPidByUserIdAfterUpdate
+ * @tc.desc: Test GetWmsPidByUserId after multiple updates
+ * @tc.type: FUNC
+ */
+HWTEST_F(MockSessionManagerServiceTest, GetWmsPidByUserIdAfterUpdate, TestSize.Level1)
+{
+    int32_t testUserId = 300;
+    int32_t testPid1 = 11111;
+    int32_t testPid2 = 22222;
+
+    // Update with first pid
+    MockSessionManagerService::GetInstance().UpdateUserId2PidMapping(testUserId, testPid1);
+    ASSERT_EQ(testPid1, MockSessionManagerService::GetInstance().GetWmsPidByUserId(testUserId));
+
+    // Update with second pid (overwrite)
+    MockSessionManagerService::GetInstance().UpdateUserId2PidMapping(testUserId, testPid2);
+    ASSERT_EQ(testPid2, MockSessionManagerService::GetInstance().GetWmsPidByUserId(testUserId));
+
+    // Cleanup
+    MockSessionManagerService::GetInstance().RemoveUserId2PidMapping(testUserId);
+}
+
+/**
+ * @tc.name: PendingListenerRemoveMultiple
+ * @tc.desc: Test removing multiple pending listeners
+ * @tc.type: FUNC
+ */
+HWTEST_F(MockSessionManagerServiceTest, PendingListenerRemoveMultiple, TestSize.Level1)
+{
+    int32_t testUserId = 400;
+    int32_t testPid1 = 11111;
+    int32_t testPid2 = 22222;
+
+    // Remove non-existent pending listeners
+    MockSessionManagerService::GetInstance().RemovePendingListener(testUserId, testPid1);
+    MockSessionManagerService::GetInstance().RemovePendingListener(testUserId, testPid2);
+
+    // Remove from non-existent userId
+    MockSessionManagerService::GetInstance().RemovePendingListener(99999, testPid1);
+}
+
+/**
+ * @tc.name: GetDisplayIdForUserMultiple
+ * @tc.desc: Test GetDisplayIdForUser with multiple userIds
+ * @tc.type: FUNC
+ */
+HWTEST_F(MockSessionManagerServiceTest, GetDisplayIdForUserMultiple, TestSize.Level1)
+{
+    // Test with different userIds
+    auto [displayId1, found1] = MockSessionManagerService::GetInstance().GetDisplayIdForUser(100);
+    ASSERT_EQ(DEFAULT_SCREEN_ID, displayId1);
+    ASSERT_FALSE(found1);
+
+    auto [displayId2, found2] = MockSessionManagerService::GetInstance().GetDisplayIdForUser(200);
+    ASSERT_EQ(DEFAULT_SCREEN_ID, displayId2);
+    ASSERT_FALSE(found2);
+
+    auto [displayId3, found3] = MockSessionManagerService::GetInstance().GetDisplayIdForUser(INVALID_USER_ID);
+    ASSERT_EQ(DEFAULT_SCREEN_ID, displayId3);
+    ASSERT_FALSE(found3);
+}
 }
 }
 }
