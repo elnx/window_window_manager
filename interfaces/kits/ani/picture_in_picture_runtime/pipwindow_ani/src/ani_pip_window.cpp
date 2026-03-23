@@ -620,7 +620,7 @@ ani_object AniPiPWindow::NativeTransferStatic(ani_env* aniEnv, ani_class cls, an
     }
 
     // get PictureInPictureControllerAni
-    sptr<Window> mainWindow = pipController->GetPipWindow();
+    sptr<Window> mainWindow = pipController->GetMainWindow();
     uint32_t mainWindowId = pipController->GetMainWindowId();
     sptr<PictureInPictureControllerAni> pipControllerAni =
             new PictureInPictureControllerAni(pipOptionAni, mainWindow, mainWindowId, aniEnv);

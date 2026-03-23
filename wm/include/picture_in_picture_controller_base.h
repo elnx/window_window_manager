@@ -130,6 +130,7 @@ public:
     void SetIsStoppedFromClient(bool stopped) { isStoppedFromClient_ = stopped; }
     int32_t GetHandleId() const { return handleId_; }
     void SetHandleId(int32_t id) { handleId_ = id; }
+    sptr<Window> GetMainWindow() const { return mainWindow_; }
 
     // diffrent between normal and web
     virtual WMError StartPictureInPicture(StartPipType startType) = 0;
