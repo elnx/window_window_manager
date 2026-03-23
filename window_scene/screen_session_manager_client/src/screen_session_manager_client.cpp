@@ -267,10 +267,13 @@ void ScreenSessionManagerClient::OnScreenPropertyChanged(ScreenId screenId, floa
         return;
     }
     screenSession->ModifyScreenPropertyWithLock(rotation, bounds);
+    currentstate_ = GetSuperFoldStatus();
     if (currentstate_ != SuperFoldStatus::KEYBOARD) {
         screenSession->SetValidHeight(bounds.rect_.GetHeight());
         screenSession->SetValidWidth(bounds.rect_.GetWidth());
     }
+    TLOGI(WmsLogTag::DMS, "validWidth:%{public}u, validHeight:%{public}u, ",
+        screenSession->GetValidWidth(), screenSession->GetValidHeight(), currentstate_);
     if (!screenSessionManager_) {
         TLOGE(WmsLogTag::DMS, "screenSessionManager_ is null");
         return;
