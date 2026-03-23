@@ -556,6 +556,8 @@ void JsSceneSession::BindNativeMethod(napi_env env, napi_value objValue, const c
     BindNativeFunction(env, objValue, "removeSnapshot", moduleName, JsSceneSession::RemoveSnapshot);
     BindNativeFunction(env, objValue, "setBufferAvailableCallbackEnable", moduleName,
         JsSceneSession::SetBufferAvailableCallbackEnable);
+    BindNativeFunction(env, objValue, "registerWindowFirstFrameCallback", moduleName,
+        JsSceneSession::RegisterWindowFirstFrameCallback);
     BindNativeFunction(env, objValue, "syncDefaultRequestedOrientation", moduleName,
         JsSceneSession::SyncDefaultRequestedOrientation);
     BindNativeFunction(env, objValue, "setIsPcAppInPad", moduleName,
@@ -693,6 +695,10 @@ JsSceneSession::~JsSceneSession()
     if (session == nullptr) {
         TLOGI(WmsLogTag::WMS_LIFE, "session is nullptr, id:%{public}d", persistentId_);
         return;
+    }
+    auto surfaceNode = session->GetSurfaceNode();
+    if (surfaceNode != nullptr) {
+        surfaceNode->SetBufferAvailableCallback({});
     }
     session->UnregisterSessionChangeListeners();
     SceneSessionManager::GetInstance().UnregisterSpecificSessionCreateListener(session->GetPersistentId());
@@ -2832,6 +2838,13 @@ napi_value JsSceneSession::SetBufferAvailableCallbackEnable(napi_env env, napi_c
     TLOGD(WmsLogTag::WMS_SCB, "[NAPI]");
     JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
     return (me != nullptr) ? me->OnSetBufferAvailableCallbackEnable(env, info) : nullptr;
+}
+
+napi_value JsSceneSession::RegisterWindowFirstFrameCallback(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_SCB, "[NAPI]");
+    JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
+    return (me != nullptr) ? me->OnRegisterWindowFirstFrameCallback(env, info) : nullptr;
 }
 
 napi_value JsSceneSession::SyncDefaultRequestedOrientation(napi_env env, napi_callback_info info)
@@ -7046,6 +7059,84 @@ napi_value JsSceneSession::OnSetBufferAvailableCallbackEnable(napi_env env, napi
         return NapiGetUndefined(env);
     }
     session->SetBufferAvailableCallbackEnable(enable);
+    return NapiGetUndefined(env);
+}
+
+napi_value JsSceneSession::OnRegisterWindowFirstFrameCallback(napi_env env, napi_callback_info info)
+{
+    size_t argc = ARGC_ONE;
+    napi_value argv[ARGC_ONE] = { nullptr };
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc != ARGC_ONE) {
+        TLOGE(WmsLogTag::WMS_SCB, "Argc is invalid: %{public}zu", argc);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    napi_value callback = argv[ARG_INDEX_ZERO];
+    if (callback == nullptr || !NapiIsCallable(env, callback)) {
+        TLOGE(WmsLogTag::WMS_SCB, "callback is nullptr or not callable");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_SCB, "session is nullptr, id:%{public}d", persistentId_);
+        return NapiGetUndefined(env);
+    }
+    auto surfaceNode = session->GetSurfaceNode();
+    if (surfaceNode == nullptr) {
+        TLOGE(WmsLogTag::WMS_SCB, "surfaceNode is null, id:%{public}d", persistentId_);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_STATE_ABNORMALLY),
+            "Window state is abnormal"));
+        return NapiGetUndefined(env);
+    }
+
+    std::shared_ptr<NativeReference> callbackRef;
+    napi_ref result = nullptr;
+    napi_create_reference(env, callback, 1, &result);
+    callbackRef.reset(reinterpret_cast<NativeReference*>(result));
+    {
+        std::lock_guard<std::mutex> lock(firstFrameCbMutex_);
+        firstFrameCbRef_ = callbackRef;
+    }
+
+    bool regResult = surfaceNode->SetBufferAvailableCallback([weakThis = wptr(this), where = __func__]() {
+        auto jsSceneSession = weakThis.promote();
+        if (jsSceneSession == nullptr) {
+            TLOGNE(WmsLogTag::WMS_SCB, "%{public}s jsSceneSession is nullptr", where);
+            return;
+        }
+        auto targetSession = jsSceneSession->weakSession_.promote();
+        if (targetSession != nullptr) {
+            auto targetSurfaceNode = targetSession->GetSurfaceNode();
+            if (targetSurfaceNode != nullptr) {
+                targetSurfaceNode->SetBufferAvailableCallback({});
+            }
+        }
+        std::shared_ptr<NativeReference> jsCallback = nullptr;
+        {
+            std::lock_guard<std::mutex> lock(jsSceneSession->firstFrameCbMutex_);
+            jsCallback = jsSceneSession->firstFrameCbRef_;
+            jsSceneSession->firstFrameCbRef_ = nullptr;
+        }
+        if (jsCallback == nullptr || jsSceneSession->taskScheduler_ == nullptr) {
+            return;
+        }
+        jsSceneSession->taskScheduler_->PostMainThreadTask([jsCallback, env = jsSceneSession->env_]() {
+            napi_call_function(env, NapiGetUndefined(env), jsCallback->GetNapiValue(), 0, nullptr, nullptr);
+        }, "OnWindowFirstFrame");
+    });
+    if (!regResult) {
+        {
+            std::lock_guard<std::mutex> lock(firstFrameCbMutex_);
+            firstFrameCbRef_ = nullptr;
+        }
+        TLOGE(WmsLogTag::WMS_SCB, "SetBufferAvailableCallback failed, id:%{public}d", persistentId_);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_STATE_ABNORMALLY),
+            "Register first frame callback failed"));
+    }
     return NapiGetUndefined(env);
 }
 

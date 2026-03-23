@@ -17,6 +17,7 @@
 #define OHOS_WINDOW_SCENE_JS_SCENE_SESSION_H
 
 #include <map>
+#include <mutex>
 
 #include <js_runtime_utils.h>
 #include <native_engine/native_engine.h>
@@ -244,6 +245,7 @@ private:
     static napi_value AddSnapshot(napi_env env, napi_callback_info info);
     static napi_value RemoveSnapshot(napi_env env, napi_callback_info info);
     static napi_value SetBufferAvailableCallbackEnable(napi_env env, napi_callback_info info);
+    static napi_value RegisterWindowFirstFrameCallback(napi_env env, napi_callback_info info);
     static napi_value SyncDefaultRequestedOrientation(napi_env env, napi_callback_info info);
     static napi_value SetIsPcAppInPad(napi_env env, napi_callback_info info);
     static napi_value SetStartingWindowExitAnimationFlag(napi_env env, napi_callback_info info);
@@ -345,6 +347,7 @@ private:
     napi_value OnAddSnapshot(napi_env env, napi_callback_info info);
     napi_value OnRemoveSnapshot(napi_env env, napi_callback_info info);
     napi_value OnSetBufferAvailableCallbackEnable(napi_env env, napi_callback_info info);
+    napi_value OnRegisterWindowFirstFrameCallback(napi_env env, napi_callback_info info);
     napi_value OnSyncDefaultRequestedOrientation(napi_env env, napi_callback_info info);
     napi_value OnSetIsPcAppInPad(napi_env env, napi_callback_info info);
     napi_value OnSetStartingWindowExitAnimationFlag(napi_env env, napi_callback_info info);
@@ -604,6 +607,8 @@ private:
     int32_t persistentId_ = -1;
     std::shared_mutex jsCbMapMutex_;
     std::map<std::string, std::shared_ptr<NativeReference>> jsCbMap_;
+    std::mutex firstFrameCbMutex_;
+    std::shared_ptr<NativeReference> firstFrameCbRef_;
     std::shared_ptr<MainThreadScheduler> taskScheduler_;
     static std::map<int32_t, napi_ref> jsSceneSessionMap_;
 };

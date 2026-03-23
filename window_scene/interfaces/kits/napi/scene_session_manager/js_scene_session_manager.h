@@ -17,8 +17,6 @@
 #define OHOS_WINDOW_SCENE_JS_SCENE_SESSION_MANAGER_H
 
 #include <map>
-#include <mutex>
-#include <unordered_map>
 
 #include "interfaces/include/ws_common.h"
 #include <native_engine/native_engine.h>
@@ -150,7 +148,6 @@ public:
     static napi_value GetAllJsonProfile(napi_env env, napi_callback_info info);
     static napi_value GetJsonProfile(napi_env env, napi_callback_info info);
     static napi_value SetAppForceLandscapeConfigEnable(napi_env env, napi_callback_info info);
-    static napi_value RegisterWindowFirstFrameCallback(napi_env env, napi_callback_info info);
 
     /*
      * PC Window
@@ -296,7 +293,6 @@ private:
     napi_value OnGetAllJsonProfile(napi_env env, napi_callback_info info);
     napi_value OnGetJsonProfile(napi_env env, napi_callback_info info);
     napi_value OnSetAppForceLandscapeConfigEnable(napi_env env, napi_callback_info info);
-    napi_value OnRegisterWindowFirstFrameCallback(napi_env env, napi_callback_info info);
     
     /*
      * PC Window
@@ -446,8 +442,6 @@ private:
     napi_env env_;
     std::shared_mutex jsCbMapMutex_;
     std::map<std::string, std::shared_ptr<NativeReference>> jsCbMap_;
-    std::mutex windowFirstFrameCbMutex_;
-    std::unordered_map<int32_t, std::shared_ptr<NativeReference>> windowFirstFrameCbMap_;
 
     sptr<RootScene> rootScene_;
     std::shared_ptr<MainThreadScheduler> taskScheduler_;
