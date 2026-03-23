@@ -10875,6 +10875,13 @@ int SceneSessionManager::GetRemoteSessionInfos(const std::string& deviceId, int3
 #endif
 
 WSError SceneSessionManager::GetSessionInfo(const std::string& deviceId,
+                                            int32_t persistentId, SessionInfoBean& sessionInfo)
+{
+    AAFwk::DisplayInfo displayInfo;
+    return GetSessionInfo(deviceId, persistentId, sessionInfo, displayInfo);
+}
+
+WSError SceneSessionManager::GetSessionInfo(const std::string& deviceId,
                                             int32_t persistentId, SessionInfoBean& sessionInfo,
                                             AAFwk::DisplayInfo& displayInfo)
 {
