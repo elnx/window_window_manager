@@ -342,6 +342,7 @@ void AniPipUtils::TransferToPipControllerAni(sptr<PictureInPictureController>& p
         TLOGE(WmsLogTag::WMS_PIP, "pipController or pipControllerAni is nullptr");
         return;
     }
+    // get fields from PictureInPictureControllerBase (exclude curState_)
     pipControllerAni->SetControllerId(pipController->GetControllerId());
     pipControllerAni->SetPipWindow(pipController->GetPipWindow());
     pipControllerAni->SetMainWindowLifeCycleListener(pipController->GetMainWindowLifeCycleListener());
@@ -349,11 +350,13 @@ void AniPipUtils::TransferToPipControllerAni(sptr<PictureInPictureController>& p
     pipControllerAni->SetIsAutoStartEnabled(pipController->GetIsAutoStartEnabled());
     pipControllerAni->SetCurActiveStatus(pipController->GetCurActiveStatus());
     pipControllerAni->SetPipXComponentController(pipController->GetPipXComponentController());
-    // pipControllerAni->curState_ = pipController->GetControllerState();  // no need
     pipControllerAni->SetIsStoppedFromClient(pipController->GetIsStoppedFromClient());
     pipControllerAni->SetHandleId(pipController->GetHandleId());
     pipControllerAni->SetSurfaceId(pipController->GetSurfaceId());
     pipControllerAni->SetStateChangeReason(pipController->GetStateChangeReason());
+    // get fields from PictureInPictureController
+    pipControllerAni->SetMainWindowXComponentController(pipController->GetMainWindowXComponentController());
+    pipControllerAni->SetFirstHandleId(pipController->GetFirstHandleId());
     TLOGI(WmsLogTag::WMS_PIP, "finish");
 }
 

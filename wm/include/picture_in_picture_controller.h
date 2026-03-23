@@ -44,6 +44,10 @@ public:
     bool IsTypeNodeEnabled() const override;
     bool IsPullPiPAndHandleNavigation();
     std::string GetPiPNavigationId() const override;
+    std::shared_ptr<XComponentController> GetMainWindowXComponentController() const { return mainWindowXComponentController_; }
+    void SetMainWindowXComponentController(std::shared_ptr<XComponentController> controller) { mainWindowXComponentController_ = controller; }
+    int32_t GetFirstHandleId() const { return firstHandleId_; }
+    void SetFirstHandleId(int32_t id) { firstHandleId_ = id; }
 
 protected:
     WMError CreatePictureInPictureWindow(StartPipType startType) override;
