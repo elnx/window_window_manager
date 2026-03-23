@@ -14,7 +14,9 @@
  */
 
 #include "scene_session_converter.h"
+
 #include "ability_info.h"
+#include "display_manager.h"
 
 using namespace std;
 namespace OHOS {
@@ -80,6 +82,23 @@ WSError SceneSessionConverter::ConvertToMissionInfo(const sptr<SceneSession>& sc
     missionInfo.time = sceneSession->GetSessionInfo().time;
     missionInfo.continueState = (AAFwk::ContinueState) (AAFwk::ContinueState::CONTINUESTATE_UNKNOWN +
         (sceneSession->GetSessionInfo().continueState - Rosen::ContinueState::CONTINUESTATE_UNKNOWN));
+    return WSError::WS_OK;
+}
+
+WSError SceneSessionConverter::ConvertToMissionInfo(const sptr<SceneSession>& sceneSession,
+                                                    AAFwk::MissionInfo& missionInfo, std::optional<DisplayInfo>& info)
+{
+    WSError ret = ConvertToMissionInfo(sceneSession, missionInfo);
+    if (ret != WSError::WS_OK || sceneSession == nullptr) {
+        return ret;
+    }
+    DisplayInfo displayInfo;
+    displayInfo.SetDisplayId(sceneSession->GetSessionProperty()->GetDisplayId());
+    auto display = DisplayManager::GetInstance().GetDisplayById(displayInfo.GetDisplayId());
+    if (display != nullptr) {
+        displayInfo.SetName(display->GetName());
+    }
+    info = displayInfo;
     return WSError::WS_OK;
 }
 }
