@@ -285,7 +285,9 @@ struct WindowCreateParams : public Parcelable {
         } else {
             windowCreateParams->needAnimation = nullptr;
         }
-        parcel.ReadBool(windowCreateParams->isWindowLimitsForcible);
+        if (!parcel.ReadBool(windowCreateParams->isWindowLimitsForcible)) {
+            return nullptr;
+        }
         return windowCreateParams.release();
     }
 };

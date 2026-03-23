@@ -421,7 +421,7 @@ bool ConvertWindowCreateParamsFromJsValue(napi_env env, napi_value jsObject,
     } else {
         windowCreateParams.isWindowLimitsForcible = false;
         TLOGW(WmsLogTag::WMS_LAYOUT,
-            "[ANI] isWindowLimitsForcible is only for system calling, set to false by default.");
+            "isWindowLimitsForcible is only for system calling, set to false by default.");
     }
     return true;
 }

@@ -1555,7 +1555,7 @@ std::pair<WindowLimits, WindowLimits> WindowSceneSessionImpl::GetSystemSizeLimit
     SetMinimumDimensions(systemLimits, systemLimitsVP, displayWidth, displayHeight, vpr);
 
     bool isWindowLimitsForcible = property_->GetIsWindowLimitsForcible();
-    if (isWindowLimitsForcible) {
+    if (isWindowLimitsForcible && SessionPermission::IsSystemCalling()) {
         // Break system limits: System constraints are effectively bypassed by
         // widening the allowed range, rather than removing limits entirely.
         // This is implemented by expanding the max bounds and relaxing the min bounds.
