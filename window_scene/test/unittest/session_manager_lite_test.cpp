@@ -228,16 +228,17 @@ HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChangedCallback, TestSize.Level1
     int32_t userId = 100;
     int32_t screenId = DEFAULT_SCREEN_ID;
     bool isConnected = false;
-    auto callback = [](int32_t userId, int32_t screenId, bool isConnected) {};
+    int32_t pid = INVALID_PID;
+    auto callback = [](int32_t userId, int32_t screenId, bool isConnected, int32_t pid) {};
 
     // branch 1
     instance_->wmsConnectionChangedFunc_ = nullptr;
-    instance_->OnWMSConnectionChangedCallback(userId, screenId, isConnected);
+    instance_->OnWMSConnectionChangedCallback(userId, screenId, isConnected, pid);
     EXPECT_TRUE(g_errLog.find("Callback is null") != std::string::npos);
 
     // branch 2
     instance_->wmsConnectionChangedFunc_ = callback;
-    instance_->OnWMSConnectionChangedCallback(userId, screenId, isConnected);
+    instance_->OnWMSConnectionChangedCallback(userId, screenId, isConnected, pid);
     EXPECT_TRUE(g_errLog.find("WMS connection changed") != std::string::npos);
 
     LOG_SetCallback(nullptr);
@@ -254,16 +255,17 @@ HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChanged1, TestSize.Level1)
     int32_t screenId = DEFAULT_SCREEN_ID;
     sptr<ISessionManagerService> service = nullptr;
     bool isConnected = true;
+    int32_t pid = 12345;
 
     // branch 1: Into all 'if' branch
     instance_->currentWMSUserId_ = 200;
-    instance_->OnWMSConnectionChanged(userId, screenId, isConnected, service);
+    instance_->OnWMSConnectionChanged(userId, screenId, isConnected, service, pid);
     EXPECT_EQ(instance_->currentWMSUserId_, userId);
 
     // branch 2: Cover all branches
     isConnected = false;
     userId = 300;
-    instance_->OnWMSConnectionChanged(userId, screenId, isConnected, service);
+    instance_->OnWMSConnectionChanged(userId, screenId, isConnected, service, pid);
     EXPECT_NE(instance_->currentWMSUserId_, userId);
 }
 
@@ -681,6 +683,54 @@ HWTEST_F(SessionManagerLiteTest, InitScreenSessionManagerLiteProxy, TestSize.Lev
     mockInstance.screenSessionManagerLiteProxy_ = proxy;
     ret = mockInstance.InitScreenSessionManagerLiteProxy();
     EXPECT_EQ(WMError::WM_OK, ret);
+}
+
+/**
+ * @tc.name: OnWMSConnectionChangedMultiInstanceCondition
+ * @tc.desc: Test userId_ == INVALID_USER_ID condition for user switch
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChangedMultiInstanceCondition, TestSize.Level1)
+{
+    int32_t userId = 100;
+    int32_t screenId = DEFAULT_SCREEN_ID;
+    sptr<ISessionManagerService> service = nullptr;
+    bool isConnected = true;
+    int32_t pid = 12345;
+
+    // Set userId_ to non-default value (multi-instance mode)
+    instance_->userId_ = 200;
+    instance_->currentWMSUserId_ = 300;
+    instance_->isWMSConnected_ = true;
+
+    // In multi-instance mode, user switch should not be triggered
+    instance_->OnWMSConnectionChanged(userId, screenId, isConnected, service, pid);
+    EXPECT_EQ(instance_->currentWMSUserId_, userId);
+    EXPECT_TRUE(instance_->isWMSConnected_);
+}
+
+/**
+ * @tc.name: OnWMSConnectionChangedDefaultInstance
+ * @tc.desc: Test userId_ == INVALID_USER_ID for default instance
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerLiteTest, OnWMSConnectionChangedDefaultInstance, TestSize.Level1)
+{
+    int32_t userId = 100;
+    int32_t screenId = DEFAULT_SCREEN_ID;
+    sptr<ISessionManagerService> service = nullptr;
+    bool isConnected = true;
+    int32_t pid = 54321;
+
+    // Set userId_ to INVALID_USER_ID (default instance)
+    instance_->userId_ = INVALID_USER_ID;
+    instance_->currentWMSUserId_ = 200;
+    instance_->isWMSConnected_ = false;
+
+    // In default instance, user switch logic should be triggered
+    instance_->OnWMSConnectionChanged(userId, screenId, isConnected, service, pid);
+    EXPECT_EQ(instance_->currentWMSUserId_, userId);
+    EXPECT_TRUE(instance_->isWMSConnected_);
 }
 } // namespace
 } // namespace OHOS::Rosen
