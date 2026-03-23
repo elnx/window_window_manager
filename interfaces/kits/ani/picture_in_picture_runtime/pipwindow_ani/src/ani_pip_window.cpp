@@ -83,7 +83,7 @@ ani_status AniPiPWindow::Init(ani_env* env, ani_namespace nsp)
     return ANI_OK;
 }
 
-ani_ref AniPiPWindow::CreateAniPiPControllerObject(ani_env* env, sptr<PictureInPictureControllerAni>& pipController)
+ani_object AniPiPWindow::CreateAniPiPControllerObject(ani_env* env, sptr<PictureInPictureControllerAni>& pipController)
 {
     TLOGI(WmsLogTag::WMS_PIP, "start");
 

@@ -38,7 +38,7 @@ public:
     static ani_object NativeTransferDynamic(ani_env* aniEnv, ani_class cls, ani_long nativeObj);
 
 private:
-    static ani_ref CreateAniPiPControllerObject(ani_env* env, sptr<PictureInPictureControllerAni>& pipController);
+    static ani_object CreateAniPiPControllerObject(ani_env* env, sptr<PictureInPictureControllerAni>& pipController);
     static inline std::unordered_map<AniPipController*, ani_object> localObjs;
     static inline std::mutex mtxLocalObjs_;
     static void AddAniPiPControllerObj(AniPipController* pipController, ani_object obj);
