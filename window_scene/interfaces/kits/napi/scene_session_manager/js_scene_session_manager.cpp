@@ -373,6 +373,8 @@ napi_value JsSceneSessionManager::Init(napi_env env, napi_value exportObj)
         JsSceneSessionManager::GetAllJsonProfile);
     BindNativeFunction(env, exportObj, "getJsonProfile", moduleName,
         JsSceneSessionManager::GetJsonProfile);
+    BindNativeFunction(env, exportObj, "registerWindowFirstFrameCallback", moduleName,
+        JsSceneSessionManager::RegisterWindowFirstFrameCallback);
     BindNativeFunction(env, exportObj, "sendAxisEvent", moduleName, JsSceneSessionManager::SendAxisEvent);
     return NapiGetUndefined(env);
 }
@@ -6116,6 +6118,13 @@ napi_value JsSceneSessionManager::GetJsonProfile(napi_env env, napi_callback_inf
     return (me != nullptr) ? me->OnGetJsonProfile(env, info) : nullptr;
 }
 
+napi_value JsSceneSessionManager::RegisterWindowFirstFrameCallback(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_LIFE, "[NAPI]");
+    JsSceneSessionManager* me = CheckParamsAndGetThis<JsSceneSessionManager>(env, info);
+    return (me != nullptr) ? me->OnRegisterWindowFirstFrameCallback(env, info) : nullptr;
+}
+
 napi_value JsSceneSessionManager::OnGetAllJsonProfile(napi_env env, napi_callback_info info)
 {
     size_t argc = ARGC_TWO;
@@ -6219,6 +6228,94 @@ napi_value JsSceneSessionManager::OnGetJsonProfile(napi_env env, napi_callback_i
     napi_value result = nullptr;
     napi_create_string_utf8(env, profileInfo.c_str(), profileInfo.length(), &result);
     return result;
+}
+
+napi_value JsSceneSessionManager::OnRegisterWindowFirstFrameCallback(napi_env env, napi_callback_info info)
+{
+    size_t argc = ARGC_TWO;
+    napi_value argv[ARGC_TWO] = { nullptr };
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc != ARGC_TWO) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Argc count is invalid: %{public}zu", argc);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+
+    int32_t windowId = static_cast<int32_t>(INVALID_SESSION_ID);
+    if (!ConvertFromJsValue(env, argv[ARG_INDEX_ZERO], windowId)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Failed to convert parameter to windowId");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    napi_value callback = argv[ARG_INDEX_ONE];
+    if (callback == nullptr || !NapiIsCallable(env, callback)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "callback is nullptr or not callable");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+
+    auto sceneSession = SceneSessionManager::GetInstance().GetSceneSession(windowId);
+    if (sceneSession == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "sceneSession is null, windowId: %{public}d", windowId);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    auto surfaceNode = sceneSession->GetSurfaceNode();
+    if (surfaceNode == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "surfaceNode is null, windowId: %{public}d", windowId);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_STATE_ABNORMALLY),
+            "Window state is abnormal"));
+        return NapiGetUndefined(env);
+    }
+
+    std::shared_ptr<NativeReference> callbackRef;
+    napi_ref result = nullptr;
+    napi_create_reference(env, callback, 1, &result);
+    callbackRef.reset(reinterpret_cast<NativeReference*>(result));
+    {
+        std::lock_guard<std::mutex> lock(windowFirstFrameCbMutex_);
+        windowFirstFrameCbMap_[windowId] = callbackRef;
+    }
+
+    bool regResult = surfaceNode->SetBufferAvailableCallback([this, windowId]() {
+        auto targetSceneSession = SceneSessionManager::GetInstance().GetSceneSession(windowId);
+        if (targetSceneSession != nullptr) {
+            auto targetSurfaceNode = targetSceneSession->GetSurfaceNode();
+            if (targetSurfaceNode != nullptr) {
+                targetSurfaceNode->SetBufferAvailableCallback({});
+            }
+        }
+
+        std::shared_ptr<NativeReference> jsCallback = nullptr;
+        {
+            std::lock_guard<std::mutex> lock(windowFirstFrameCbMutex_);
+            auto iter = windowFirstFrameCbMap_.find(windowId);
+            if (iter != windowFirstFrameCbMap_.end()) {
+                jsCallback = iter->second;
+                windowFirstFrameCbMap_.erase(iter);
+            }
+        }
+        if (jsCallback == nullptr || taskScheduler_ == nullptr) {
+            return;
+        }
+        taskScheduler_->PostMainThreadTask([jsCallback, env = env_]() {
+            napi_call_function(env, NapiGetUndefined(env), jsCallback->GetNapiValue(), 0, nullptr, nullptr);
+        }, "OnWindowFirstFrame");
+    });
+    if (!regResult) {
+        {
+            std::lock_guard<std::mutex> lock(windowFirstFrameCbMutex_);
+            windowFirstFrameCbMap_.erase(windowId);
+        }
+        TLOGE(WmsLogTag::WMS_LIFE, "SetBufferAvailableCallback failed, windowId: %{public}d", windowId);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_STATE_ABNORMALLY),
+            "Register first frame callback failed"));
+    }
+    return NapiGetUndefined(env);
 }
 
 void JsSceneSessionManager::RegisterMinimizeAllCallback()
