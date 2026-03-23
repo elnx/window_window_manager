@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#ifdef BUNDLE_INFO_HELPER_H
+#ifndef BUNDLE_INFO_HELPER_H
 #define BUNDLE_INFO_HELPER_H
 
 #include <string>

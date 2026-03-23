@@ -923,7 +923,7 @@ bool FoldScreenBasePolicy::IsHoverBlockApp()
 {
     {
         std::lock_guard<std::mutex> lock(hoverBlockListMutex_);
-        if(hoverBlockList_.empty()) {
+        if (hoverBlockList_.empty()) {
             return false;
         }
     }
@@ -939,7 +939,7 @@ bool FoldScreenBasePolicy::IsHoverBlockPid(const int32_t agentPid)
 {
     {
         std::lock_guard<std::mutex> lock(hoverBlockListMutex_);
-        if(hoverBlockList_.empty()) {
+        if (hoverBlockList_.empty()) {
             return false;
         }
     }
