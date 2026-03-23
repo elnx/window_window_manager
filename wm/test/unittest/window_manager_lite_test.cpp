@@ -996,12 +996,12 @@ HWTEST_F(WindowManagerLiteTest, NotifyWMSConnected, TestSize.Level1)
 
     // branch 1: wmsConnectionChangedListener_ is null
     instance_->pImpl_->wmsConnectionChangedListener_ = nullptr;
-    instance_->pImpl_->NotifyWMSConnected(userId, screenId);
+    instance_->pImpl_->NotifyWMSConnected(userId, screenId, INVALID_PID);
     EXPECT_TRUE(g_errLog.find("listener is null") != std::string::npos);
 
     // branch 2: on connected
     instance_->pImpl_->wmsConnectionChangedListener_ = listener;
-    instance_->pImpl_->NotifyWMSConnected(userId, screenId);
+    instance_->pImpl_->NotifyWMSConnected(userId, screenId, INVALID_PID);
     EXPECT_TRUE(g_errLog.find("WMS on connected") != std::string::npos);
 
     LOG_SetCallback(nullptr);
@@ -1022,12 +1022,12 @@ HWTEST_F(WindowManagerLiteTest, NotifyWMSDisconnected, TestSize.Level1)
 
     // branch 1: wmsConnectionChangedListener_ is null
     instance_->pImpl_->wmsConnectionChangedListener_ = nullptr;
-    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId);
+    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId, INVALID_PID);
     EXPECT_TRUE(g_errLog.find("listener is null") != std::string::npos);
 
     // branch 2: On disconnected
     instance_->pImpl_->wmsConnectionChangedListener_ = listener;
-    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId);
+    instance_->pImpl_->NotifyWMSDisconnected(userId, screenId, INVALID_PID);
     EXPECT_TRUE(g_errLog.find("WMS on disconnected") != std::string::npos);
 
     LOG_SetCallback(nullptr);
@@ -1048,11 +1048,11 @@ HWTEST_F(WindowManagerLiteTest, OnWMSConnectionChanged, TestSize.Level1)
 
     // branch 1: Set isConnected=true
     isConnected = true;
-    instance_->OnWMSConnectionChanged(userId, screenId, isConnected);
+    instance_->OnWMSConnectionChanged(userId, screenId, isConnected, INVALID_PID);
 
     // branch 2: Set isConnected=false
     isConnected = false;
-    instance_->OnWMSConnectionChanged(userId, screenId, isConnected);
+    instance_->OnWMSConnectionChanged(userId, screenId, isConnected, INVALID_PID);
 }
 
 /**
@@ -1907,25 +1907,25 @@ HWTEST_F(WindowManagerLiteTest, RegisterAllGroupInfoChangedListener, TestSize.Le
 {
     WMError ret;
     sptr<IAllGroupInfoChangedListener> listener = nullptr;
- 
+
     // branch 1
     ret = instance_->RegisterAllGroupInfoChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
- 
+
     // branch 2: Not use mock adapter and return failed.
     listener = sptr<TestAllGroupInfoChangedListener>::MakeSptr();
     ret = instance_->RegisterAllGroupInfoChangedListener(listener);
     EXPECT_NE(WMError::WM_OK, ret);
- 
+
     // branch 3: use mock and return ok
     ret = mockInstance_->RegisterAllGroupInfoChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
- 
+
     // branch 4: branch overried
     ret = mockInstance_->RegisterAllGroupInfoChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
 }
- 
+
 /**
  * @tc.name: UnregisterAllGroupInfoChangedListener
  * @tc.desc: check UnregisterAllGroupInfoChangedListener
@@ -1935,22 +1935,22 @@ HWTEST_F(WindowManagerLiteTest, UnregisterAllGroupInfoChangedListener, TestSize.
 {
     WMError ret;
     sptr<IAllGroupInfoChangedListener> listener = nullptr;
- 
+
     // branch 1: Nullptr
     ret = instance_->UnregisterAllGroupInfoChangedListener(listener);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
- 
+
     // branch 2: Not find listener and return ok.
     listener = sptr<TestAllGroupInfoChangedListener>::MakeSptr();
     ret = instance_->UnregisterAllGroupInfoChangedListener(listener);
     EXPECT_EQ(WMError::WM_OK, ret);
- 
+
     // branch 3: Into windowAdapter and unregister failed.
     instance_->pImpl_->allGroupInfoChangedListenerAgent_ = sptr<WindowManagerAgentLite>::MakeSptr();
     instance_->pImpl_->allGroupInfoChangedListeners_.emplace_back(listener);
     ret = instance_->UnregisterAllGroupInfoChangedListener(listener);
     EXPECT_NE(WMError::WM_OK, ret);
- 
+
     // branch 4: Into windowAdapter and use mock to unregister success.
     mockInstance_->pImpl_->allGroupInfoChangedListenerAgent_ = sptr<WindowManagerAgentLite>::MakeSptr();
     mockInstance_->pImpl_->allGroupInfoChangedListeners_.emplace_back(listener);
