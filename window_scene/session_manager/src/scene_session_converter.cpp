@@ -86,19 +86,18 @@ WSError SceneSessionConverter::ConvertToMissionInfo(const sptr<SceneSession>& sc
 }
 
 WSError SceneSessionConverter::ConvertToMissionInfo(const sptr<SceneSession>& sceneSession,
-                                                    AAFwk::MissionInfo& missionInfo, std::optional<DisplayInfo>& info)
+                                                    AAFwk::MissionInfo& missionInfo,
+                                                    AAFwk::DisplayInfo& displayInfo)
 {
     WSError ret = ConvertToMissionInfo(sceneSession, missionInfo);
     if (ret != WSError::WS_OK || sceneSession == nullptr) {
         return ret;
     }
-    DisplayInfo displayInfo;
-    displayInfo.SetDisplayId(sceneSession->GetSessionProperty()->GetDisplayId());
-    auto display = DisplayManager::GetInstance().GetDisplayById(displayInfo.GetDisplayId());
+    displayInfo.id = static_cast<int32_t>(sceneSession->GetSessionProperty()->GetDisplayId());
+    auto display = DisplayManager::GetInstance().GetDisplayById(displayInfo.id);
     if (display != nullptr) {
-        displayInfo.SetName(display->GetName());
+        displayInfo.displayName = display->GetName();
     }
-    info = displayInfo;
     return WSError::WS_OK;
 }
 }

@@ -16,11 +16,9 @@
 #ifndef OHOS_SESSION_MANAGER_SCENE_SESSION_CONVERTER_H
 #define OHOS_SESSION_MANAGER_SCENE_SESSION_CONVERTER_H
 
-#include <optional>
 #include <string>
 #include <vector>
 
-#include "display_info.h"
 #include "mission_info.h"
 #include "session/host/include/scene_session.h"
 #include "ws_common.h"
@@ -33,7 +31,7 @@ public:
         std::vector<AAFwk::MissionInfo>& missionInfos);
     static WSError ConvertToMissionInfo(const sptr<SceneSession>& sceneSession, AAFwk::MissionInfo& missionInfo);
     static WSError ConvertToMissionInfo(const sptr<SceneSession>& sceneSession, AAFwk::MissionInfo& missionInfo,
-        std::optional<DisplayInfo>& info);
+        AAFwk::DisplayInfo& displayInfo);
 };
 }
 }

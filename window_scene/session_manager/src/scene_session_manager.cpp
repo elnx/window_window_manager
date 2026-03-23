@@ -10875,7 +10875,8 @@ int SceneSessionManager::GetRemoteSessionInfos(const std::string& deviceId, int3
 #endif
 
 WSError SceneSessionManager::GetSessionInfo(const std::string& deviceId,
-                                            int32_t persistentId, SessionInfoBean& sessionInfo, std::optional<DisplayInfo>& info)
+                                            int32_t persistentId, SessionInfoBean& sessionInfo,
+                                            AAFwk::DisplayInfo& displayInfo)
 {
     TLOGI(WmsLogTag::DEFAULT, "id %{public}d", persistentId);
     if (!SessionPermission::JudgeCallerIsAllowedToUseSystemAPI()) {
@@ -10886,7 +10887,7 @@ WSError SceneSessionManager::GetSessionInfo(const std::string& deviceId,
         TLOGE(WmsLogTag::DEFAULT, "The caller has not permission granted");
         return WSError::WS_ERROR_INVALID_PERMISSION;
     }
-    return taskScheduler_->PostSyncTask([this, &deviceId, persistentId, &sessionInfo, &info]() {
+    return taskScheduler_->PostSyncTask([this, &deviceId, persistentId, &sessionInfo, &displayInfo]() {
         if (CheckIsRemote(deviceId)) {
             if (GetRemoteSessionInfo(deviceId, persistentId, sessionInfo) != ERR_OK) {
                 return WSError::WS_ERROR_INVALID_PARAM;
@@ -10916,7 +10917,7 @@ WSError SceneSessionManager::GetSessionInfo(const std::string& deviceId,
             }
             TLOGND(WmsLogTag::WMS_LIFE, "GetSessionInfo sessionId:%{public}d bundleName:%{public}s", persistentId,
                 sceneSessionInfo.bundleName_.c_str());
-            return SceneSessionConverter::ConvertToMissionInfo(sceneSession, sessionInfo, info);
+            return SceneSessionConverter::ConvertToMissionInfo(sceneSession, sessionInfo, displayInfo);
         } else {
             TLOGNW(WmsLogTag::WMS_LIFE, "sessionId: %{public}d not found", persistentId);
             return WSError::WS_ERROR_INVALID_PARAM;

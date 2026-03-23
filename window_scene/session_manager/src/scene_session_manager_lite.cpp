@@ -81,10 +81,10 @@ WSError SceneSessionManagerLite::GetSessionInfo(const std::string& deviceId,
 }
 
 WSError SceneSessionManagerLite::GetSessionInfo(const std::string& deviceId,
-    int32_t persistentId, SessionInfoBean& sessionInfo,  std::optional<DisplayInfo>& info)
+    int32_t persistentId, SessionInfoBean& sessionInfo, AAFwk::DisplayInfo& displayInfo)
 {
     WLOGFD("in");
-    return SceneSessionManager::GetInstance().GetSessionInfo(deviceId, persistentId, sessionInfo, info);
+    return SceneSessionManager::GetInstance().GetSessionInfo(deviceId, persistentId, sessionInfo, displayInfo);
 }
 
 WSError SceneSessionManagerLite::GetSessionInfoByContinueSessionId(
