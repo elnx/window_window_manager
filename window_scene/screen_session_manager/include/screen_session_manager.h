@@ -509,7 +509,6 @@ public:
     void SetLastScreenMode(sptr<ScreenSession> firstSession, sptr<ScreenSession> secondarySession);
     void SetHoverBlockList(const std::vector<std::string>& hoverBlockList) override;
     bool IsHoverBlockPid(const int32_t agentPid);
-
     /*
      * multi user
      */

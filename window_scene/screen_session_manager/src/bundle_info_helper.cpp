@@ -29,7 +29,9 @@ ScreenCache<int32_t, std::string> g_uidVersionMap(MAP_SIZE, NO_EXIST_BUNDLE_NAME
 std::string BundleInfoHelper::GetCurBundleName()
 {
     std::string bundleName = NO_EXIST_BUNDLE_NAME;
-    if (SessionPermission::IsSACalling())
+    if (SessionPermission::IsSACalling()) {
+        return bundleName;
+    }
     static std::chrono::steady_clock::time_point lastRequestTime = std::chrono::steady_clock::now();
     auto currentTime = std::chrono::steady_clock::now();
     auto interval = std::chrono::duration_cast<std::chrono::microseconds>(currentTime - lastRequestTime).count();
