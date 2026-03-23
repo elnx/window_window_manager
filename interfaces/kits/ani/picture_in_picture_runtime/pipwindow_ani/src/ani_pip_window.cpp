@@ -630,7 +630,6 @@ ani_object AniPiPWindow::NativeTransferStatic(ani_env* aniEnv, ani_class cls, an
 
     // Create AniPiPControllerObject
     return CreateAniPiPControllerObject(aniEnv, pipControllerAni);
-    // return AniPipUtils::AniGetUndefined(aniEnv);
 }
 
 ani_object AniPiPWindow::NativeTransferDynamic(ani_env* aniEnv, ani_class cls, ani_long nativeObj)
