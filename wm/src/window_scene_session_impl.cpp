@@ -1538,7 +1538,8 @@ uint32_t WindowSceneSessionImpl::UpdateConfigValInVP(uint32_t minVal, uint32_t m
     return validConfig ? configVal : defaultVal;
 }
 
-void WindowSceneSessionImpl::ApplyForcibleLimits(WindowLimits& sysLimitsPX, WindowLimits& sysLimitsVP, float vpr)
+void WindowSceneSessionImpl::ApplyForcibleLimits(
+    WindowLimits& sysLimitsPX, WindowLimits& sysLimitsVP, float vpr, SystemPermissionChecker systemPermChecker)
 {
     bool isWindowLimitsForcible = property_->GetIsWindowLimitsForcible();
     if (!isWindowLimitsForcible) {
@@ -1546,7 +1547,8 @@ void WindowSceneSessionImpl::ApplyForcibleLimits(WindowLimits& sysLimitsPX, Wind
             "The window limits are not forcible, no need to break system limits.");
         return;
     }
-    if (!SessionPermission::IsSystemCalling()) {
+    // Only system apps can break system limits; others are currently restricted.
+    if (!systemPermChecker()) {
         TLOGW(WmsLogTag::WMS_LAYOUT,
             "The caller doesn't have system permissions, cannot to break system limits.");
         return;
@@ -1586,7 +1588,7 @@ std::pair<WindowLimits, WindowLimits> WindowSceneSessionImpl::GetSystemSizeLimit
     systemLimitsVP.maxHeight_ = configMaxSize;
 
     SetMinimumDimensions(systemLimits, systemLimitsVP, displayWidth, displayHeight, vpr);
-    ApplyForcibleLimits(systemLimits, systemLimitsVP, vpr);
+    ApplyForcibleLimits(systemLimits, systemLimitsVP, vpr, SessionPermission::IsSystemCalling);
     TLOGI(WmsLogTag::WMS_LAYOUT,
           "systemLimitsPX: %{public}s, systemLimitsVP: %{public}s, configMaxSize: %{public}u, "
           "vpr: %{public}f, winType: %{public}u",
